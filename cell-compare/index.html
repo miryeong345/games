@@ -162,6 +162,15 @@ h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.2vw,34px);m
 .sheet img{display:block;width:100%;height:auto}
 .sheet p{margin:0;font-size:16px;color:var(--ink2);line-height:1.5}
 .sheet .ghost{color:var(--ink2);border-color:#a9b8bb}
+.pads.big{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pads.big .pad{align-items:center}
+.pads.big .pad h3{align-self:flex-start}
+.pads.big .lens{width:min(340px,100%)}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
+.tagrow button{border:2px solid #d99a20;background:#fff1d2;border-radius:10px;min-height:40px;padding:2px 12px;font-family:var(--display);font-size:17px}
+.tagrow button[aria-pressed=true]{background:#d99a20;color:#fff}
+.pentools button[data-act=size][aria-pressed=true]{background:#e3ebfc;border-color:var(--mb)}
+@media (max-width:700px){.pads.big{grid-template-columns:minmax(0,1fr)}}
 @keyframes breathe{50%{transform:scale(1.04)}}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -632,7 +641,8 @@ function eyeHTML(inner,prog,blur){ return `<div class="eye" style="--prog:${prog
 function render(){
   if(st.cur<0) return renderStart();
   if(st.cur===SCREENS.length) return renderThink();
-  if(st.cur>SCREENS.length) return renderFinal();
+  if(st.cur===SCREENS.length+1) return renderDraw();
+  if(st.cur>SCREENS.length+1) return renderFinal();
   const i=st.cur,sc=SCREENS[i],p=prog(i),sec=SECS[sc.sec],step=sc.steps[p],complete=!step;
   if(step){ const k=i+'-'+step.ii; if(!ORDERS[k]) ORDERS[k]=shuffle(step.opts); order=ORDERS[k]; }
   let bub,cls='',mood='happy';
@@ -703,7 +713,7 @@ function renderStart(){
     </div></div></main>`;
   const nm=document.getElementById('nm');
   nm.oninput=()=>{ st.name=nm.value.trim(); save(); };
-  document.getElementById('go').onclick=()=>{ st.name=nm.value.trim(); let first=SCREENS.findIndex((s,k)=>!done(k)); if(first<0) first=(st.think||'').trim()?SCREENS.length+1:SCREENS.length; go(started?first:0); };
+  document.getElementById('go').onclick=()=>{ st.name=nm.value.trim(); let first=SCREENS.findIndex((s,k)=>!done(k)); if(first<0) first=(st.think||'').trim()?(st.drawn?SCREENS.length+2:SCREENS.length+1):SCREENS.length; go(started?first:0); };
   const r=document.getElementById('reset');
   if(r) r.onclick=()=>{ if(!resetArm){ resetArm=true; renderStart(); setTimeout(()=>{resetArm=false; if(st.cur<0) renderStart();},3000); return; }
     resetArm=false; st={name:'',cur:-1,prog:{},fav:null,think:'',draw:{}}; save(); renderStart(); };
@@ -728,7 +738,7 @@ function renderThink(){
       <span class="sub">문장 카드를 누르면 위 칸에 들어가요</span>
       <div class="starters">${STARTERS.map((t,k)=>`<button class="starter" data-st="${k}">${t}</button>`).join('')}</div></div>
   </div></main>
-  <footer class="dock"><div class="dock-in"><button class="next" id="next" ${ok?'':'disabled'}>관찰 보고서 만들기 ★</button></div></footer>`;
+  <footer class="dock"><div class="dock-in"><button class="next" id="next" ${ok?'':'disabled'}>관찰 기록지 그리러 가기 ▶</button></div></footer>`;
   const ta=document.getElementById('think'),nx=document.getElementById('next');
   const sync=()=>{ st.think=ta.value; save(); nx.disabled=!ta.value.trim(); };
   ta.oninput=sync;
@@ -737,27 +747,68 @@ function renderThink(){
   app.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{ st.fav=+b.dataset.fav; save(); app.querySelectorAll('[data-fav]').forEach(x=>x.classList.toggle('on',+x.dataset.fav===st.fav)); });
   app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ const t=STARTERS[+b.dataset.st]; if(ta.value.includes(t)) return; ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+' ':'')+t; sync(); });
 }
-function setupPad(k){
-  const cv=document.getElementById('cv-'+k),x=cv.getContext('2d'),tools=app.querySelector(`[data-pad="${k}"]`);
-  let color=k==='cheek'?'#2d4fb0':'#3f9a45',hist=[],drawing=false,last=null;
-  const blank=()=>{ x.fillStyle='#fff'; x.fillRect(0,0,520,520); };
-  blank(); if(st.draw[k]){ const im=new Image(); im.onload=()=>x.drawImage(im,0,0,520,520); im.src=st.draw[k]; }
-  const store=()=>{ try{ st.draw[k]=cv.toDataURL('image/jpeg',.85); save(); }catch(e){} };
-  const pos=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*520,(e.clientY-r.top)/r.height*520]; };
-  cv.addEventListener('pointerdown',e=>{ hist.push(x.getImageData(0,0,520,520)); if(hist.length>15) hist.shift(); drawing=true; last=pos(e); cv.setPointerCapture(e.pointerId); x.fillStyle=color; x.beginPath(); x.arc(last[0],last[1],3.5,0,7); x.fill(); });
-  cv.addEventListener('pointermove',e=>{ if(!drawing) return; const q=pos(e); x.strokeStyle=color; x.lineWidth=7; x.lineCap='round'; x.beginPath(); x.moveTo(...last); x.lineTo(...q); x.stroke(); last=q; });
+/* ============ 관찰 기록지 (직접 그리기) ============ */
+const DRAW=[
+  {k:'cheek',t:'동물세포',sub:'구강 상피세포 · ×400',pen:'#2d4fb0',tags:['핵','세포막','세포질'],tip:'파랗게 물든 핵과 울퉁불퉁한 테두리를 그려요'},
+  {k:'elodea',t:'식물세포',sub:'검정말 잎 세포 · ×400',pen:'#3f9a45',tags:['세포벽','엽록체','핵','액포'],tip:'반듯한 세포벽과 초록 엽록체를 그려요'}
+];
+const PENS=['#2d4fb0','#3f9a45','#b44fb8','#e2508f','#24382a'];
+function renderDraw(){
+  app.innerHTML=topBar('관찰 기록지')+`
+  <main class="main"><div class="think">
+    <div class="coach">${mascot()}<div class="bubble">현미경으로 본 세포를 동그란 시야 안에 그려요!<span class="hint">다 그리면 이름표를 누르고, 그림 속 알맞은 곳을 눌러 붙여요.</span></div></div>
+    <div><div class="sec">마무리 · 관찰 기록지</div><h2>동물세포와 식물세포 그리기</h2></div>
+    <div class="pads big">${DRAW.map((d,di)=>`<div class="panel pad">
+      <h3>${d.t} <span class="sub">${d.sub}</span></h3>
+      <div class="lens"><canvas width="560" height="560" id="cv-${d.k}" aria-label="${d.t} 그리기"></canvas></div>
+      <span class="sub" style="text-align:center">${d.tip}</span>
+      <div class="pentools" data-pad="${d.k}">
+        ${PENS.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="펜 색" aria-pressed="${c===d.pen}"></button>`).join('')}
+        <button data-act="size" aria-pressed="false">굵게</button><button data-act="undo">되돌리기</button><button data-act="clear">지우기</button>
+      </div>
+      <div class="tagrow" data-tags="${d.k}"><span class="sub">이름표</span>${d.tags.map(t=>`<button data-tag="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
+    </div>`).join('')}</div>
+  </div></main>
+  <footer class="dock"><div class="dock-in"><button class="next" id="next">관찰 보고서 만들기 ★</button></div></footer>`;
+  document.getElementById('back').onclick=()=>go(SCREENS.length);
+  document.getElementById('next').onclick=()=>{ st.drawn=true; save(); go(SCREENS.length+2); };
+  DRAW.forEach(d=>setupPad(d.k,d.pen));
+}
+function setupPad(k,pen){
+  const N=560,cv=document.getElementById('cv-'+k),x=cv.getContext('2d'),tools=app.querySelector(`[data-pad="${k}"]`),tagrow=app.querySelector(`[data-tags="${k}"]`);
+  let color=pen,size=6,hist=[],drawing=false,last=null,stamp=null;
+  const blank=()=>{ x.fillStyle='#fff'; x.fillRect(0,0,N,N); };
+  blank(); if(st.draw[k]){ const im=new Image(); im.onload=()=>x.drawImage(im,0,0,N,N); im.src=st.draw[k]; }
+  const store=()=>{ try{ st.draw[k]=cv.toDataURL('image/jpeg',.88); save(); }catch(e){} };
+  const snap=()=>{ hist.push(x.getImageData(0,0,N,N)); if(hist.length>20) hist.shift(); };
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*N,(e.clientY-r.top)/r.height*N]; };
+  const setStamp=t=>{ stamp=t; tagrow.querySelectorAll('[data-tag]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tag===t)); cv.style.cursor=t?'copy':'crosshair'; };
+  function putTag(t,[px,py]){
+    x.font=`30px ${FD}`; const w=x.measureText(t).width+24,h=42;
+    let bx=Math.min(Math.max(px-w/2,40),N-40-w), by=Math.min(Math.max(py-h-16,40),N-40-h);
+    x.strokeStyle='#24382a'; x.lineWidth=3; x.beginPath(); x.moveTo(px,py); x.lineTo(bx+w/2,by+h); x.stroke();
+    x.fillStyle='#24382a'; x.beginPath(); x.arc(px,py,5,0,7); x.fill();
+    rr(x,bx,by,w,h,12); x.fillStyle='#fff1d2'; x.fill(); x.lineWidth=3; x.strokeStyle='#d99a20'; x.stroke();
+    x.fillStyle='#24382a'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,bx+w/2,by+h/2+1); x.textAlign='left'; x.textBaseline='alphabetic';
+  }
+  cv.addEventListener('pointerdown',e=>{ snap(); const p=pos(e);
+    if(stamp){ putTag(stamp,p); setStamp(null); store(); return; }
+    drawing=true; last=p; cv.setPointerCapture(e.pointerId); x.fillStyle=color; x.beginPath(); x.arc(p[0],p[1],size/2,0,7); x.fill(); });
+  cv.addEventListener('pointermove',e=>{ if(!drawing) return; const q=pos(e); x.strokeStyle=color; x.lineWidth=size; x.lineCap='round'; x.lineJoin='round'; x.beginPath(); x.moveTo(...last); x.lineTo(...q); x.stroke(); last=q; });
   const end=()=>{ if(drawing){ drawing=false; store(); } };
   cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
   tools.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.c){ color=b.dataset.c; tools.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s===b)); }
+    if(b.dataset.c){ color=b.dataset.c; setStamp(null); tools.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s===b)); }
+    else if(b.dataset.act==='size'){ size=size===6?12:6; b.setAttribute('aria-pressed',size===12); b.textContent=size===12?'가늘게':'굵게'; }
     else if(b.dataset.act==='undo'){ const h=hist.pop(); if(h){ x.putImageData(h,0,0); store(); } }
-    else if(b.dataset.act==='clear'){ hist.push(x.getImageData(0,0,520,520)); blank(); delete st.draw[k]; save(); } });
+    else if(b.dataset.act==='clear'){ snap(); blank(); delete st.draw[k]; save(); } });
+  tagrow.addEventListener('click',e=>{ const b=e.target.closest('[data-tag]'); if(b) setStamp(stamp===b.dataset.tag?null:b.dataset.tag); });
 }
 
 /* ============ 결과 카드 ============ */
 const RES=[
-  {k:'cheek',h:'실험 1 · 구강 상피세포',art:()=>frame(viewCircle(200,150,128,cheekCells(200,150,true),'rc1')),li:['메틸렌 블루로 염색 → 핵이 파랗게','모양이 불규칙적, 세포벽 없음','정리 : 동물세포']},
-  {k:'elodea',h:'실험 2 · 검정말 잎 세포',art:()=>frame(viewCircle(200,150,128,elodeaCells(200,150),'rc2')),li:['초록색 엽록체가 가득','모양이 규칙적, 세포벽 있음','정리 : 식물세포']}
+  {k:'cheek',h:'동물세포 · 구강 상피세포',art:()=>frame(viewCircle(200,150,128,cheekCells(200,150,true),'rc1')),li:['메틸렌 블루로 염색 → 핵이 파랗게','모양이 불규칙적, 세포벽 없음','정리 : 동물세포']},
+  {k:'elodea',h:'식물세포 · 검정말 잎 세포',art:()=>frame(viewCircle(200,150,128,elodeaCells(200,150),'rc2')),li:['초록색 엽록체가 가득','모양이 규칙적, 세포벽 있음','정리 : 식물세포']}
 ];
 const drawnArt=k=>`<svg viewBox="0 0 400 300" role="img"><defs><clipPath id="dc-${k}"><circle cx="200" cy="150" r="128"/></clipPath></defs><image href="${st.draw[k]}" x="72" y="22" width="256" height="256" clip-path="url(#dc-${k})"/><circle cx="200" cy="150" r="128" fill="none" stroke="#2f353b" stroke-width="10"/></svg>`;
 function renderFinal(){
@@ -779,11 +830,13 @@ function renderFinal(){
       <button class="save" id="savePng">사진으로 저장 (PNG)</button>
       <button class="save jpg" id="saveJpg">사진으로 저장 (JPG)</button>
       <button class="ghost" id="edit">내 생각 고치기</button>
+      <button class="ghost" id="redraw">그림 고치기</button>
     </div>
     <div class="shot"><b>관찰 끝!</b> 저장한 사진을 패들렛에 올려요.</div>
   </div></div></main>`;
-  document.getElementById('back').onclick=()=>go(SCREENS.length);
+  document.getElementById('back').onclick=()=>go(SCREENS.length+1);
   document.getElementById('edit').onclick=()=>go(SCREENS.length);
+  document.getElementById('redraw').onclick=()=>go(SCREENS.length+1);
   document.getElementById('savePng').onclick=e=>saveImage('png',e.currentTarget);
   document.getElementById('saveJpg').onclick=e=>saveImage('jpg',e.currentTarget);
 }
@@ -828,7 +881,7 @@ async function buildCanvas(){
     rr(x,bx,by,bw,bh,18); x.fillStyle='#ffffff'; x.fill(); x.lineWidth=2.5; x.strokeStyle='#dbe3e5'; x.stroke();
     x.fillStyle=ink; x.textAlign='left'; x.font=`31px ${FD}`; x.fillText(r.h,bx+20,by+46);
     const iw=bw-40,ih=iw*.75;
-    if(st.draw[r.k]){ const cx=bx+20+iw/2,cy=by+64+ih/2,rad=ih*.43; x.save(); x.beginPath(); x.arc(cx,cy,rad,0,7); x.clip(); x.drawImage(img,cx-rad,cy-rad,rad*2,rad*2); x.restore(); x.lineWidth=12; x.strokeStyle='#2f353b'; x.beginPath(); x.arc(cx,cy,rad,0,7); x.stroke(); x.fillStyle='#3566d8'; x.font=`700 24px ${FH}`; x.textAlign='right'; x.fillText('내가 그린 시야',bx+bw-20,by+46); x.textAlign='left'; }
+    if(st.draw[r.k]){ const cx=bx+20+iw/2,cy=by+64+ih/2,rad=ih*.43; x.save(); x.beginPath(); x.arc(cx,cy,rad,0,7); x.clip(); x.drawImage(img,cx-rad,cy-rad,rad*2,rad*2); x.restore(); x.lineWidth=12; x.strokeStyle='#2f353b'; x.beginPath(); x.arc(cx,cy,rad,0,7); x.stroke(); x.fillStyle='#3566d8'; x.font=`700 24px ${FH}`; x.textAlign='right'; x.fillText('✎ 내가 그린 그림',bx+bw-24,by+64+ih-4); x.textAlign='left'; }
     else x.drawImage(img,bx+20,by+64,iw,ih);
     x.font=`23px ${FB}`; r.li.forEach((t,k)=>{ x.fillStyle=ri?'#4fb348':'#3566d8'; x.beginPath(); x.arc(bx+28,by+64+ih+34+k*38-8,5.5,0,7); x.fill(); x.fillStyle=ink; x.fillText(t,bx+44,by+64+ih+34+k*38); });
   });
@@ -877,7 +930,7 @@ async function saveImage(kind,btn){
   finally{ btn.disabled=false; btn.textContent=label; }
 }
 
-if(st.cur>SCREENS.length+1) st.cur=-1;
+if(st.cur>SCREENS.length+2) st.cur=-1;
 render();
 })();
 </script>
