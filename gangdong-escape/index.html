@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강동중앙도서관 탈출 미션</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly escape-room game for middle-school special-ed students — big, clear, encouraging, never rushed.
+   IDEA: the library is a locked building; each '곳' hides a key; collect 7 keys to open the escape door.
+   PICTURE: an isometric stacked building (B2→3F) you tap floor by floor, then isometric room maps you tap room by room.
+   COLOUR and TYPE: the library's own orange as the field, warm ink, one colour per floor; Jua for game lettering, Noto Sans KR for reading.
+   LAYOUT: one column, game card on an orange field, big 56px+ buttons, sticky key counter at the top. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F26B2E,#2A1A12);--field2:light-dark(#FF8A4C,#3A2417);
+--card:light-dark(#ffffff,#221d1a);--ink:light-dark(#2A211C,#F6EEE8);--soft:light-dark(#6E625A,#BCAFA5);
+--line:light-dark(#EDE3DB,#3A322D);--chip:light-dark(#FFF3EA,#30271F);
+--or:#E8582A;--ok:#1FA36B;--bad:#E0414B;--key:#FFC531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 15% 10%,var(--field2) 0 120px,transparent 121px),radial-gradient(circle at 90% 30%,var(--field2) 0 80px,transparent 81px)}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(3vw,12px) 60px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);background:var(--bg)}
+.top .who{font-family:Jua;color:#fff;font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys{display:flex;gap:4px;background:rgba(0,0,0,.22);padding:6px 10px;border-radius:99px}
+.keys svg{width:22px;height:22px}
+.tbtn{background:#fff;color:#2A211C;border:0;border-radius:99px;padding:8px 14px;font-weight:700;min-height:44px}
+.card{background:var(--card);border-radius:28px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.15);margin-bottom:18px}
+.hero{color:#fff;text-align:center;padding:18px 0 14px}
+.hero h1{font-size:clamp(34px,8vw,52px)}
+.hero p{margin:6px 0 0;font-size:18px;opacity:.95}
+.lock{width:110px;margin:0 auto 6px;display:block}
+.qnum{display:inline-block;background:var(--or);color:#fff;font-family:Jua;padding:4px 14px;border-radius:99px;font-size:17px}
+.qt{font-family:Jua;font-size:clamp(24px,5vw,30px);margin:12px 0 16px;line-height:1.35}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;border:3px solid var(--line);background:var(--card);border-radius:20px;padding:14px 18px;min-height:64px;font-size:20px;font-weight:700;transition:transform .15s}
+.opt:hover{border-color:var(--or)}
+.opt b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-family:Jua;font-size:20px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{opacity:.4}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.sent{font-family:Jua;font-size:clamp(24px,5vw,32px);line-height:1.6;margin:10px 0 18px}
+.blank{display:inline-block;min-width:4.5em;border-bottom:4px dashed var(--or);text-align:center;color:var(--or);padding:0 6px}
+.blank.ok{border-bottom-style:solid;color:var(--ok);border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:3px solid var(--line);background:var(--chip);border-radius:99px;padding:10px 20px;min-height:52px;font-size:19px;font-weight:700}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.chip.big{font-family:Jua;font-size:24px;padding:10px 26px}
+.mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px}
+.mcols .opt{font-size:17px;min-height:58px;padding:10px 12px}
+.opt.sel{border-color:var(--or);box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 30%,transparent)}
+.hintbox{display:none;background:color-mix(in srgb,var(--key) 22%,var(--card));border:3px solid var(--key);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:18px}
+.fb{min-height:34px;font-family:Jua;font-size:22px;margin-top:14px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:20px;background:var(--or);color:#fff;font-family:Jua;font-size:24px;padding:14px 28px;min-height:62px;box-shadow:0 6px 0 #B23E15;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #B23E15}
+.btn[disabled]{background:#BDB3AB!important;box-shadow:0 6px 0 #9B918A!important;cursor:not-allowed}
+.btn.w{width:100%}
+.btn.ghost{background:var(--chip);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.btn.green{background:var(--ok);box-shadow:0 6px 0 #127A4F}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:15px;padding:12px;min-height:44px}
+.speak{border:0;background:var(--chip);border-radius:50%;width:48px;height:48px;display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px}
+.speak svg{width:24px;height:24px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;font-size:19px;border:3px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:4px solid var(--key);outline-offset:2px}
+label.f{display:block;font-weight:700;margin:16px 0 6px;font-size:18px}
+.hint{color:var(--soft);font-size:15px;margin:4px 0 0}
+.fig{position:relative}
+.fig svg{display:block;width:100%;height:auto}
+.floor{cursor:pointer;transition:transform .2s}
+.floor:hover,.floor:focus{transform:translateY(-8px);outline:none}
+.room.tap{cursor:pointer}.room.tap:hover polygon:first-child{filter:brightness(1.1)}
+.bob{animation:bob 1.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.order button{display:flex;align-items:center;gap:8px;border:3px solid var(--line);background:var(--chip);border-radius:16px;padding:8px 12px;min-height:50px;font-weight:700}
+.order button i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-family:Jua}
+.order button.done{opacity:.55}.order button.done i{background:var(--ok)}
+.order button.next{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--card))}
+.order small{color:var(--soft);font-weight:400}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.rlist button{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px;text-align:left;min-height:64px;font-weight:700;font-size:17px}
+.rlist button.m{border-color:var(--key);background:color-mix(in srgb,var(--key) 16%,var(--card))}
+.rlist button.d{border-color:var(--ok)}
+.rlist small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.door{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.door .slots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.door .slots svg{width:38px;height:38px}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(20,12,6,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet>.card{width:min(820px,100%);max-height:94vh;overflow:auto;margin:0;border-radius:28px 28px 0 0;padding-bottom:30px}
+@media(min-width:700px){.sheet{align-items:center}.sheet>.card{border-radius:28px}}
+.shead{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.shead h2{font-size:clamp(28px,6vw,38px)}
+.shead .x{margin-left:auto;border:0;background:var(--chip);border-radius:50%;width:48px;height:48px;font-size:22px;flex:none}
+.role{background:var(--chip);border-radius:18px;padding:12px 16px;font-size:18px;margin:8px 0 12px}
+.steps{display:flex;gap:6px;margin:10px 0 4px}
+.steps span{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.steps span.on{background:var(--or)}.steps span.ok{background:var(--ok)}
+.photo{margin-top:12px;border:3px dashed var(--line);border-radius:22px;min-height:220px;display:grid;place-items:center;overflow:hidden;background:var(--chip)}
+.photo img{width:100%;max-height:360px;object-fit:contain;display:block}
+.timer{font-family:Jua;font-size:clamp(56px,14vw,84px);text-align:center;color:var(--or);margin:8px 0}
+.laps{display:flex;justify-content:center;gap:16px;margin:16px 0}
+.laps span{width:64px;height:64px;border-radius:50%;border:5px dashed var(--line);display:grid;place-items:center;font-family:Jua;font-size:28px;color:var(--soft)}
+.laps span.ok{border:5px solid var(--ok);background:var(--ok);color:#fff}
+.won{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,12,6,.7);color:#fff;text-align:center}
+.won[hidden]{display:none}
+.won svg{width:160px;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+.won h2{font-size:44px;margin-top:10px}
+.cf{position:fixed;top:-20px;width:12px;height:18px;z-index:61;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.res-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-top:2px solid var(--line)}
+.res-row img,.res-row .noimg{width:110px;height:110px;object-fit:cover;border-radius:16px;background:var(--chip);display:grid;place-items:center;color:var(--soft);font-size:13px}
+.res-row h3{font-size:22px}
+.res-row p{margin:2px 0;font-size:16px}
+.tag{display:inline-block;background:var(--chip);border-radius:99px;padding:0 10px;font-size:14px;margin-left:6px;font-family:"Noto Sans KR";vertical-align:middle}
+.saveimg{width:100%;border-radius:16px;border:2px solid var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+@media(max-width:600px){.mcols .opt{font-size:15px}.res-row{grid-template-columns:80px minmax(0,1fr)}.res-row img,.res-row .noimg{width:80px;height:80px}.opt{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top" id="top" hidden>
+  <div class="who" id="who"></div>
+  <div class="keys" id="keybar" aria-label="모은 열쇠"></div>
+  <button class="tbtn" id="homeBtn">건물 보기</button>
+</div>
+
+<main class="wrap">
+  <!-- 1. 첫 화면 : 도서관 이름 퀴즈 -->
+  <section id="s-start">
+    <div class="hero">
+      <svg class="lock" viewBox="0 0 120 130" aria-hidden="true"><path d="M30 60V40a30 30 0 0 1 60 0v20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="14" y="56" width="92" height="70" rx="18" fill="#FFC531"/><rect x="14" y="56" width="92" height="14" rx="7" fill="#FFDD7A"/><circle cx="60" cy="88" r="10" fill="#7A4A00"/><rect x="55" y="92" width="10" height="20" rx="5" fill="#7A4A00"/></svg>
+      <h1>도서관 탈출 미션</h1>
+      <p>문제를 풀면 도서관 문이 열려요!</p>
+    </div>
+    <div class="card" id="startCard"></div>
+  </section>
+
+  <!-- 2. 건물 전체(입체) -->
+  <section id="s-building" hidden>
+    <div class="card">
+      <h2 style="font-size:clamp(28px,6vw,38px)">강동중앙도서관 지도</h2>
+      <p style="margin:6px 0 0">가고 싶은 <b>층을 눌러요</b>. 노란 <b>열쇠</b>가 숨은 곳을 찾아요!</p>
+      <div class="fig" id="bldFig"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:26px">나의 탐험 순서</h2>
+      <p class="hint" style="font-size:16px">친구마다 순서가 달라요. 번호 순서대로 가 보세요.</p>
+      <div class="order" id="orderList"></div>
+    </div>
+    <div class="card door">
+      <svg width="64" viewBox="0 0 64 80" aria-hidden="true"><rect x="6" y="4" width="52" height="74" rx="6" fill="#8A4B2A"/><rect x="12" y="10" width="40" height="62" rx="4" fill="#B5683F"/><circle cx="44" cy="44" r="4" fill="#FFC531"/></svg>
+      <div style="flex:1;min-width:200px">
+        <h2 style="font-size:26px">탈출문</h2>
+        <div class="slots" id="doorSlots"></div>
+      </div>
+      <button class="btn green" id="doorBtn" disabled>탈출문 열기</button>
+    </div>
+  </section>
+
+  <!-- 3. 층별 세부 구조도 -->
+  <section id="s-floor" hidden>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="btn ghost" id="backBld" style="font-size:19px;min-height:52px;padding:8px 16px">◀ 건물</button>
+        <h2 id="floorTitle" style="font-size:clamp(28px,6vw,40px)"></h2>
+      </div>
+      <p style="margin:8px 0 0" id="floorSub"></p>
+      <div class="fig" id="floorFig"></div>
+      <div class="legend"><span><i style="background:var(--key)"></i>열쇠 미션</span><span><i style="background:#ccc"></i>계단·화장실</span><span><i style="background:var(--ok)"></i>미션 성공</span></div>
+      <div class="rlist" id="roomList"></div>
+    </div>
+  </section>
+
+  <!-- 4. 탈출 : 연결하기 + 책 읽기 -->
+  <section id="s-final" hidden><div class="card" id="finalCard"></div></section>
+
+  <!-- 5. 결과지 -->
+  <section id="s-result" hidden>
+    <div class="hero"><h1>탈출 성공!</h1><p>나의 도서관 탐험 결과지</p></div>
+    <div class="card" id="resultCard"></div>
+    <div class="card" style="text-align:center">
+      <button class="btn w" id="saveBtn">결과지 사진으로 저장하기</button>
+      <p class="hint" id="saveMsg"></p>
+      <div id="saveOut"></div>
+      <button class="link" id="resetBtn">새 탐험가로 처음부터 시작</button>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="card" id="sheetCard" role="dialog" aria-modal="true"></div></div>
+<div class="won" id="won" hidden><div><svg viewBox="0 0 100 100"><use href="#keyI"/></svg><h2 id="wonT">열쇠 획득!</h2><p id="wonS" style="font-size:20px"></p></div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="keyI" viewBox="0 0 100 100"><circle cx="30" cy="50" r="22" fill="#FFC531" stroke="#B5830A" stroke-width="5"/><circle cx="30" cy="50" r="8" fill="#B5830A"/><rect x="48" y="44" width="46" height="12" rx="4" fill="#FFC531" stroke="#B5830A" stroke-width="4"/><rect x="74" y="54" width="9" height="16" rx="2" fill="#FFC531" stroke="#B5830A" stroke-width="4"/><rect x="86" y="54" width="7" height="11" rx="2" fill="#FFC531" stroke="#B5830A" stroke-width="4"/></symbol>
+<symbol id="keyO" viewBox="0 0 100 100"><circle cx="30" cy="50" r="22" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-dasharray="7 6"/><rect x="48" y="44" width="46" height="12" rx="4" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-dasharray="7 6"/></symbol>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LS='gdlib-escape-v3';
+
+/* ---------- 미션 데이터 ---------- */
+const M={
+ sangsang:{name:'상상곳',floor:'1F',role:'더 많은 상상을 품을 수 있는 곳',role2:'작은 음악회, 낭독회',mission:'둘러보기',
+  qs:[{t:'text',blank:'더 많은 ___을 품을 수 있는 곳',a:['상상'],hint:'이 장소 이름의 앞 두 글자예요. (ㅅㅅ)'},
+      {t:'choose',q:'상상곳에서 열리는 행사는 무엇일까요?',opts:['작은 음악회, 낭독회','축구 경기','요리 대회'],a:0}],
+  act:{t:'see',prompt:'상상곳을 둘러보고, 본 것을 2가지 이상 써요.',ph:'예: 의자, 무대'}},
+ sori:{name:'소리곳',floor:'2F',role:'더 다양한 소리에 귀 기울일 수 있는 곳',role2:'LP, CD, 온라인 콘텐츠 등 다양한 음악',mission:'LP 듣기 (3분)',
+  qs:[{t:'text',blank:'더 다양한 ___에 귀 기울일 수 있는 곳',a:['소리'],hint:'귀로 듣는 것이에요. (ㅅㄹ)'},
+      {t:'choose',q:'소리곳에서 들을 수 있는 것은 무엇일까요?',opts:['자동차 경주','LP와 CD 음악','수영 강습'],a:1}],
+  act:{t:'timer',min:3,prompt:'헤드폰을 쓰고 LP 음악을 3분 동안 들어요.'}},
+ saenggak:{name:'생각곳',floor:'3F',role:'더 넓은 생각을 마주하는 곳',role2:'좋은 책과 필사 도구',mission:'필사하기',
+  qs:[{t:'text',blank:'더 넓은 ___을 마주하는 곳',a:['생각'],hint:'머리로 하는 것이에요. (ㅅㄱ)'},
+      {t:'choose',q:'책의 문장을 보고 그대로 따라 쓰는 것을 무엇이라고 할까요?',opts:['필사','복사','낙서'],a:0}],
+  act:{t:'write',prompt:'작은 엽서에 책 속 문장을 따라 써요(필사).'}},
+ baram:{name:'바람곳',floor:'B2',role:'위로가 바람처럼 스며드는 곳',role2:'쉼터, 야외 책토크 및 영화 상영',mission:'세 바퀴 돌아보기',
+  qs:[{t:'text',blank:'위로가 ___처럼 스며드는 곳',a:['바람'],hint:'나뭇잎을 흔드는 것이에요. (ㅂㄹ)'},
+      {t:'choose',q:'바람곳(야외)에서 할 수 있는 것은 무엇일까요?',opts:['장보기','야외 책토크, 영화 보기','수영하기'],a:1}],
+  act:{t:'laps',n:3}},
+ baeum:{name:'배움곳',floor:'B1',role:'더 많은 배움을 만날 수 있는 곳',role2:'독서 문화 프로그램 커뮤니티',mission:'둘러보기',
+  qs:[{t:'text',blank:'더 많은 ___을 만날 수 있는 곳',a:['배움'],hint:'공부하고 익히는 것이에요. (ㅂㅇ)'},
+      {t:'text',q:'배움곳은 모두 몇 개일까요? 숫자로 써요.',a:['4','네','넷','사'],exact:1,show:'4',hint:'지도에서 배움곳1, 2, 3 … 을 세어 봐요.'}],
+  act:{t:'see',prompt:'배움곳을 둘러보고, 본 것을 2가지 이상 써요.',ph:'예: 책상, 화면'}},
+ gallery:{name:'열린미술관',floor:'B2',role:'누구나 미술 작품을 볼 수 있는 곳',role2:'그림, 사진 등 전시',mission:'작품 감상하고 소개하기',
+  qs:[{t:'text',blank:'열린 ___관',a:['미술'],hint:'그림, 조각 같은 것을 하는 과목이에요. (ㅁㅅ)'},
+      {t:'choose',q:'열린미술관에서 하는 일은 무엇일까요?',opts:['달리기 시합','미술 작품 감상하기','낮잠 자기'],a:1}],
+  act:{t:'art'}},
+ cafe:{name:'북카페 스위트',floor:'1F',role:'책과 함께 음료를 마실 수 있는 곳',role2:'책 읽으며 쉬어 가는 카페',mission:'마시고 싶은 음료 정하기',
+  qs:[{t:'text',blank:'북카페의 이름은 ‘___’',a:['스위트','sweet','suite'],hint:'달콤하다는 뜻의 영어예요. (ㅅㅇㅌ)'},
+      {t:'text',q:'오늘 음료는 얼마 이하로 골라야 할까요? 숫자로 써요.',a:['5000','오천','5천'],exact:1,show:'5000원',hint:'천 원짜리 다섯 장이에요.'}],
+  act:{t:'cafe'}}
+};
+const MIDS=Object.keys(M);
+
+/* ---------- 층 데이터 (12 x 8 평면) ---------- */
+const F=(n,x,y,w,h,k,o={})=>({n,x,y,w,h,k,...o});
+const FAC=[F('계단·EV',0,0,2,1.6,'fac'),F('화장실',4,0,3,1.4,'fac'),F('계단·EV',10,0,2,1.6,'fac')];
+const FLOORS=[
+ {id:'3F',label:'3층',color:'#4BA3E3',list:'열린자료실Ⅱ(언어, 문학, 역사) · 생각곳',rooms:[...FAC,
+  F('생각곳',0,2.2,3.2,3.2,'m',{m:'saenggak'}),
+  F('열린자료실Ⅱ',3.8,2,8.2,6,'i',{info:'언어, 문학, 역사 책이 있는 자료실이에요. 소설과 시도 여기 있어요.'})]},
+ {id:'2F',label:'2층',color:'#F0A92A',list:'열린자료실Ⅰ · 소리곳 · 대형 독서테이블 · 아트북 · 신문·잡지',rooms:[...FAC,
+  F('열린자료실Ⅰ',0,2,4.5,3.6,'i',{info:'총류, 철학, 종교, 사회과학, 자연과학, 기술과학, 예술 책이 있어요.'}),
+  F('아트북',0,6,4.5,2,'i',{info:'그림과 사진이 가득한 예술 책(아트북)을 볼 수 있어요.'}),
+  F('신문·잡지',5,2,3.2,3.2,'i',{info:'오늘의 신문과 여러 가지 잡지를 읽을 수 있어요.'}),
+  F('소리곳',8.8,2,3.2,3.2,'m',{m:'sori'}),
+  F('대형 독서테이블',5,5.8,7,2.2,'i',{info:'넓고 긴 책상에서 편하게 책을 읽을 수 있어요.'})]},
+ {id:'1F',label:'1층',color:'#EF6B4A',list:'어린이자료실 · 유아자료실 · 어린이작업실 모야 · 상상곳 · 북카페',rooms:[...FAC,
+  F('상상곳',0,2,3.2,3,'m',{m:'sangsang'}),
+  F('북카페',0,5.4,3.2,2.6,'m',{m:'cafe'}),
+  F('어린이자료실',3.8,2,4.6,4,'i',{info:'어린이를 위한 책이 모여 있는 자료실이에요.'}),
+  F('유아자료실',9,2,3,3.2,'i',{info:'아기와 어린 동생들이 보는 그림책이 있어요.'}),
+  F('어린이작업실 모야',3.8,6.4,8.2,1.6,'i',{info:'어린이들이 만들기와 활동을 하는 작업실이에요.'})]},
+ {id:'B1',label:'지하 1층',color:'#22AE9D',list:'출입문 · 스마트도서관 · 배움곳 1~4 · 사무실',rooms:[
+  F('출입문',2,0,2.6,1.4,'door',{info:'도서관 출입문은 지하 1층에 있어요! 여기로 들어와요.'}),F('계단·EV',0,0,1.6,1.6,'fac'),F('화장실',6,0,2.6,1.4,'fac'),F('계단·EV',10,0,2,1.6,'fac'),
+  F('스마트도서관',0,2,3.8,2,'i',{info:'기계로 책을 빌리고 돌려줄 수 있는 곳이에요.'}),
+  F('사무실',0,4.6,3.8,3.4,'i',{info:'도서관 선생님들이 일하는 곳이에요. 궁금한 것은 물어봐요.'}),
+  F('배움곳4',4.6,2,3.4,2.6,'m',{m:'baeum'}),F('배움곳1',8.6,2,3.4,2.6,'m',{m:'baeum'}),
+  F('배움곳3',4.6,5.2,3.4,2.8,'m',{m:'baeum'}),F('배움곳2',8.6,5.2,3.4,2.8,'m',{m:'baeum'})]},
+ {id:'B2',label:'지하 2층',color:'#9B7BE0',list:'바람곳(야외) · 열린미술관 · 다목적홀',rooms:[
+  F('바람곳(야외)',0,0,4.6,5,'m',{m:'baram',out:1}),
+  F('열린미술관',5.2,0.4,4.2,2.4,'m',{m:'gallery'}),F('계단·EV',10,0,2,1.6,'fac'),
+  F('다목적홀',5.2,3.4,6.8,4.6,'i',{info:'강연, 공연 같은 큰 행사가 열리는 넓은 홀이에요.'})]}
+];
+
+/* ---------- 상태 ---------- */
+let S=load()||fresh();
+function fresh(){return{name:'',unlocked:false,order:shuffle(MIDS),done:{},seen:{},match:false,reading:null,finished:false}}
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){try{const t={...S,done:Object.fromEntries(Object.entries(S.done).map(([k,v])=>[k,{...v,photo:null,act:{...v.act,card:null}}]))};localStorage.setItem(LS,JSON.stringify(t))}catch(e2){}}}
+const keysN=()=>MIDS.filter(id=>S.done[id]).length;
+
+/* ---------- 소리 & 읽어주기 ---------- */
+let AC=null;
+function tone(fs,d=.14,type='sine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const sOk=()=>tone([523,659,784]),sBad=()=>tone([220,180],.18,'square'),sKey=()=>tone([523,659,784,1046,1318],.16,'triangle');
+let TTS=null;
+if(window.claude&&claude.use)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
+function speak(text){
+  if(TTS){TTS.speak(text,{language:'ko'}).catch(()=>webSpeak(text));return}
+  webSpeak(text)}
+function webSpeak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const spk=t=>`<button class="speak" data-say="${esc(t)}" aria-label="읽어주기"><svg><use href="#spk"/></svg></button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+/* ---------- 화면 전환 ---------- */
+const SCREENS=['start','building','floor','final','result'];
+function show(n){SCREENS.forEach(s=>$('#s-'+s).hidden=s!==n);$('#top').hidden=n==='start';topBar();window.scrollTo(0,0)}
+function topBar(){$('#who').textContent=(S.name||'탐험가')+' 탐험가';
+  $('#keybar').innerHTML=MIDS.map((_,i)=>`<svg><use href="#${i<keysN()?'keyI':'keyO'}"/></svg>`).join('')}
+
+/* ---------- 문제 컴포넌트 (주관식) ---------- */
+const norm=s=>String(s||'').toLowerCase().replace(/[\s.,!?·'"‘’“”()~\-]/g,'').replace(/원$/,'').replace(/개$/,'').replace(/층$/,'');
+const right=(q,v)=>{const n=norm(v);if(!n)return false;return q.a.some(a=>{const k=norm(a);return q.exact?n===k:n.includes(k)})};
+function ansBox(id,ph){return`<div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="${id}" autocomplete="off" placeholder="${esc(ph||'여기에 답을 써요')}" style="flex:1 1 220px;font-size:22px"><button class="btn" data-chk="${id}" style="flex:none">확인</button></div>`}
+function solvedView(q,box,onNext){
+  const ans=q.t==='choose'?q.opts[q.a]:q.t==='multi'?q.items.map((it,i)=>`${i+1}. ${it.a[0]}곳`).join('   '):(q.show||q.a[0]);
+  const title=q.blank?q.blank.replace('___',`[ ${ans} ]`):q.q;
+  box.innerHTML=`<div class="qt">${esc(title)}</div><div class="hintbox" style="display:block;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))"><b>이미 맞힌 문제예요!</b><br>정답: <span class="jua" style="font-size:22px">${esc(ans)}</span></div><div style="margin-top:18px"><button class="btn w" id="solvedNext">다음 ▶</button></div>`;
+  box.querySelector('#solvedNext').onclick=onNext;
+}
+const backBtn=(id,label='◀ 이전')=>`<button class="btn ghost" id="${id}" style="font-size:19px;min-height:50px;padding:6px 18px;margin-bottom:10px">${label}</button>`;
+function renderQ(q,box,onOk){
+  const say=q.blank?q.blank.replace('___','빈칸')+'. 빈칸에 들어갈 말을 써요.':q.q;
+  let h='';
+  if(q.t==='text'){
+    if(q.blank){const [a,b]=q.blank.split('___');h=`<div class="qnum">빈칸에 알맞은 말을 써요</div> ${spk(say)}<div class="sent">${esc(a)}<span class="blank" id="bl">?</span>${esc(b)}</div>`}
+    else h=`<div class="qt">${esc(q.q)} ${spk(say)}</div>`;
+    h+=ansBox('qa')+`<div class="hintbox" id="hb"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="link" id="hbtn">힌트 보기</button></div>`;
+  }else if(q.t==='choose'){
+    h=`<div class="qnum">알맞은 답을 골라요</div><div class="qt">${esc(q.q)} ${spk(q.q+' '+q.opts.map((o,i)=>(i+1)+'번 '+o).join(', '))}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b>${esc(o)}</button>`).join('')}</div>`;
+  }else if(q.t==='multi'){
+    h=`<div class="qt">${esc(q.q)} ${spk(q.q)}</div>`+q.items.map((it,i)=>`<label class="f" for="mq${i}"><span class="qnum" style="font-size:15px">${i+1}</span> ${esc(it.q)}</label>
+      <div style="display:flex;gap:10px;align-items:center"><input type="text" id="mq${i}" autocomplete="off" placeholder="○○곳" style="font-size:20px"><span class="mk" id="mk${i}" style="flex:none;width:40px;font-family:Jua;font-size:26px"></span></div>`).join('')
+      +`<div style="margin-top:18px"><button class="btn w" data-chk="multi">모두 확인</button></div><div class="hintbox" id="hb"></div><button class="link" id="hbtn">힌트 보기</button>`;
+  }
+  box.innerHTML=h+`<div class="fb" aria-live="polite"></div>`;
+  const fb=box.querySelector('.fb'),hb=box.querySelector('#hb');let tries=0;
+  const good=()=>{sOk();fb.className='fb ok';fb.textContent='딩동댕! 정답이에요!';setTimeout(onOk,800)};
+  const bad=(el,msg)=>{sBad();tries++;fb.className='fb bad';fb.textContent=msg;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    if(tries===2)showHint();if(tries>=4)showAnswer()};
+  const showHint=()=>{hb.innerHTML=`<b>힌트</b> ${esc(q.t==='multi'?q.hint:q.hint)}`;hb.style.display='block'};
+  const showAnswer=()=>{const t=q.t==='multi'?q.items.map((it,i)=>`${i+1}. ${it.a[0]}`).join('  '):(q.show||q.a[0]);
+    hb.innerHTML=`<b>정답을 보고 똑같이 써 봐요</b><br><span class="jua" style="font-size:24px">${esc(t)}</span>`;hb.style.display='block'};
+  const hbtn=box.querySelector('#hbtn');if(hbtn)hbtn.onclick=showHint;
+  if(q.t==='choose')box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i===q.a){b.classList.add('ok');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);good()}else{b.classList.add('no');b.disabled=true;sBad();fb.className='fb bad';fb.textContent='다시 골라 볼까요?'}});
+  if(q.t==='text'){
+    const inp=box.querySelector('#qa');
+    const chk=()=>{const v=inp.value;if(!norm(v)){fb.className='fb bad';fb.textContent='답을 먼저 써 주세요.';inp.focus();return}
+      if(right(q,v)){const bl=box.querySelector('#bl');if(bl){bl.textContent=q.show||q.a[0];bl.classList.add('ok')}inp.disabled=true;box.querySelector('[data-chk]').disabled=true;good()}
+      else bad(inp,tries>=1?'아쉬워요! 힌트를 보고 다시 써 볼까요?':'다시 생각해 볼까요?')};
+    box.querySelector('[data-chk]').onclick=chk;
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chk()}};
+    setTimeout(()=>inp.focus({preventScroll:true}),50);
+  }
+  if(q.t==='multi'){
+    box.querySelector('[data-chk]').onclick=()=>{let ok=0,first=null;
+      q.items.forEach((it,i)=>{const inp=box.querySelector('#mq'+i),mk=box.querySelector('#mk'+i),r=right(it,inp.value);
+        mk.textContent=r?'O':'X';mk.style.color=r?'var(--ok)':'var(--bad)';inp.style.borderColor=r?'var(--ok)':'var(--bad)';if(r){ok++;inp.disabled=true}else if(!first)first=inp});
+      if(ok===q.items.length)good();else bad(first,`${ok}개 맞았어요! X 표시된 칸을 다시 써 봐요.`)};
+  }
+}
+
+/* ---------- 1. 시작 화면 퀴즈 ---------- */
+const START_Q=[
+ {t:'text',blank:'강동 ___ 도서관',a:['중앙'],hint:'가운데라는 뜻이에요. (ㅈㅇ)'},
+ {t:'choose',q:'강동중앙도서관에는 특별한 ‘곳’이 몇 개 있을까요?',opts:['3개','5개','10개'],a:1,hint:'상상곳, 소리곳, 생각곳, 바람곳, 배움곳을 세어 봐요.'},
+ {t:'choose',q:'도서관 출입문은 몇 층에 있을까요?',opts:['3층','지하 1층','옥상'],a:1}];
+const MANNER_Q=[
+ {t:'choose',q:'도서관에서는 어떤 목소리로 말해야 할까요?',opts:['큰 목소리','작은 목소리','소리 지르기'],a:1},
+ {t:'text',blank:'도서관에서는 뛰지 않고 ___ 다녀요.',a:['걸어','천천히','걷'],show:'걸어',hint:'발로 한 걸음씩 ○○ 다녀요. (ㄱㅇ)'},
+ {t:'choose',q:'다 읽은 책은 어떻게 해야 할까요?',opts:['아무 곳에나 둬요','몰래 가방에 넣어요','제자리나 반납대(북트럭)에 둬요'],a:2}];
+let startMax=0,mannerMax=0;
+function renderStart(step=0){
+  const c=$('#startCard');startMax=Math.max(startMax,step);
+  if(step<START_Q.length){
+    c.innerHTML=`${step>0?backBtn('bkS'):''}<div class="steps">${START_Q.map((_,i)=>`<span class="${i<step?'ok':i===step?'on':''}"></span>`).join('')}</div><p class="hint">자물쇠 비밀번호 ${step+1} / ${START_Q.length}</p><div id="sq"></div>`;
+    const nx=()=>renderStart(step+1);
+    if(step<startMax)solvedView(START_Q[step],$('#sq'),nx);else renderQ(START_Q[step],$('#sq'),nx);
+    if(step>0)$('#bkS').onclick=()=>renderStart(step-1);return}
+  c.innerHTML=`${backBtn('bkS')}<h2 style="font-size:32px">자물쇠가 풀렸어요!</h2><p>여기는 <b>강동중앙도서관</b>이에요. 책을 넘어 공간 하나하나에 이야기를 담은 곳, 다섯 개의 ‘곳’이 여러분을 기다려요.</p>
+  <label class="f" for="nm">탐험가 이름을 적어요</label><input type="text" id="nm" maxlength="12" placeholder="예: 김하늘" value="${esc(S.name)}">
+  <div style="margin-top:20px"><button class="btn w" id="goIn">도서관 안으로 들어가기 ▶</button></div><div class="fb bad" id="nmfb"></div>`;
+  $('#goIn').onclick=()=>{const v=$('#nm').value.trim();if(!v){$('#nmfb').textContent='이름을 적어 주세요!';return}
+    S.name=v;save();sKey();renderManners(0)};
+  $('#bkS').onclick=()=>{S.name=$('#nm').value.trim();renderStart(START_Q.length-1)};
+}
+
+function renderManners(step){
+  const c=$('#startCard');window.scrollTo(0,0);mannerMax=Math.max(mannerMax,step);
+  if(step<MANNER_Q.length){
+    c.innerHTML=`${backBtn('bkM')}<br><span class="qnum" style="background:#22AE9D">도서관 약속 퀴즈</span><h2 style="font-size:28px;margin:10px 0 4px">들어가기 전에, 도서관 약속을 지켜요!</h2>
+    <div class="steps">${MANNER_Q.map((_,i)=>`<span class="${i<step?'ok':i===step?'on':''}"></span>`).join('')}</div><p class="hint">${step+1} / ${MANNER_Q.length}</p><div id="sq"></div>`;
+    const nx=()=>renderManners(step+1);
+    if(step<mannerMax)solvedView(MANNER_Q[step],$('#sq'),nx);else renderQ(MANNER_Q[step],$('#sq'),nx);
+    $('#bkM').onclick=()=>step>0?renderManners(step-1):renderStart(START_Q.length);return}
+  c.innerHTML=`${backBtn('bkM')}<h2 style="font-size:30px">약속을 모두 알았어요!</h2>
+  <ul style="font-size:19px;line-height:1.9;padding-left:22px;margin:12px 0"><li>작은 목소리로 말해요.</li><li>뛰지 않고 걸어 다녀요.</li><li>다 읽은 책은 제자리나 반납대에 둬요.</li></ul>
+  <button class="btn w" id="enter">${esc(S.name)} 탐험가, 출발! ▶</button>`;
+  $('#enter').onclick=()=>{S.unlocked=true;save();sKey();renderBuilding();show('building')};
+  $('#bkM').onclick=()=>renderManners(MANNER_Q.length-1);
+}
+
+/* ---------- 아이소메트릭 그리기 ---------- */
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.round(a<0?v*(1+a):v+(255-v)*a).toString(16).padStart(2,'0');return'#'+f(n>>16)+f(n>>8&255)+f(n&255)};
+function iso(s,ox,oy){return(x,y,z=0)=>[ox+(x-y)*s*.866,oy+(x+y)*s*.5-z]}
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+function block(P,x,y,w,h,z0,z1,col,extra=''){
+  const top=[P(x,y,z1),P(x+w,y,z1),P(x+w,y+h,z1),P(x,y+h,z1)];
+  const R=[P(x+w,y,z1),P(x+w,y+h,z1),P(x+w,y+h,z0),P(x+w,y,z0)];
+  const L=[P(x,y+h,z1),P(x+w,y+h,z1),P(x+w,y+h,z0),P(x,y+h,z0)];
+  return`<polygon points="${pts(top)}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1" ${extra}/><polygon points="${pts(R)}" fill="${shade(col,-.18)}"/><polygon points="${pts(L)}" fill="${shade(col,-.32)}"/>`;
+}
+
+/* ---------- 2. 건물 전체 ---------- */
+function floorKeys(f){const ms=[...new Set(f.rooms.filter(r=>r.k==='m').map(r=>r.m))];return{ms,d:ms.filter(m=>S.done[m]).length}}
+function renderBuilding(){
+  const s=14,gap=112,P0=4;let svg='';
+  const order=[...FLOORS].reverse();let ground=0; // B2 아래부터 그려야 위층이 앞에 보여요
+  order.forEach((f,i)=>{
+    const oy=20+(P0-i)*gap,P=iso(s,0,oy+18);
+    const {ms,d}=floorKeys(f);
+    let g=block(P,0,0,12,8,0,18,f.color);
+    [...f.rooms].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(r=>{
+      const c=r.k==='fac'?'#d9d2cc':r.k==='m'?(S.done[r.m]?'#7FD8AE':'#FFE07A'):shade(f.color,.55);
+      g+=block(P,r.x+.15,r.y+.15,r.w-.3,r.h-.3,18,r.k==='m'?27:22,c)});
+    const [rx,ry]=P(12,0,18);
+    g+=`<text x="${rx+22}" y="${ry+4}" font-family="Jua" font-size="34" fill="#fff" stroke="${shade(f.color,-.35)}" stroke-width="5" paint-order="stroke">${f.id}</text>
+    <text x="${rx+24}" y="${ry+30}" font-family="Jua" font-size="17" fill="var(--ink)">${esc(f.label)}</text>`;
+    let bx=rx+24;ms.forEach(m=>{const nm=M[m].name.replace(' 스위트',''),bw=nm.length*15+22;g+=`<g transform="translate(${bx},${ry+40})"><rect width="${bw}" height="28" rx="14" fill="${S.done[m]?'#1FA36B':'#FFC531'}"/><text x="${bw/2}" y="19" text-anchor="middle" font-family="Jua" font-size="14" fill="${S.done[m]?'#fff':'#5a3d00'}">${esc(nm)}</text></g>`;bx+=bw+6});
+    if(f.id==='B1')g+=`<g><text x="${P(3,0,18)[0]-70}" y="${P(3,0,18)[1]-30}" font-family="Jua" font-size="15" fill="var(--ink)">출입문 ↓ 여기로 들어와요</text></g>`;
+    if(f.id==='1F')ground=oy+gap+56;
+    svg+=`<g class="floor" tabindex="0" role="button" aria-label="${esc(f.label)} 보기" data-f="${f.id}">${g}</g>`;
+  });
+  // 위층이 아래층을 가리도록 아래(B2)부터 그림
+  svg+=`<g style="pointer-events:none"><line x1="-130" x2="160" y1="${ground}" y2="${ground}" stroke="#8A4B2A" stroke-width="3" stroke-dasharray="10 7"/><rect x="-132" y="${ground-15}" width="150" height="30" rx="15" fill="#8A4B2A"/><text x="-57" y="${ground+6}" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">▼ 여기부터 땅 아래</text></g>`;
+  $('#bldFig').innerHTML=`<svg viewBox="-135 0 590 ${20+P0*gap+170}" role="img" aria-label="강동중앙도서관 입체 구조도">${svg}</svg>`;
+  $('#bldFig').querySelectorAll('.floor').forEach(g=>{g.onclick=()=>openFloor(g.dataset.f);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openFloor(g.dataset.f)}});
+  // 탐험 순서
+  const next=S.order.find(id=>!S.done[id]);
+  $('#orderList').innerHTML=S.order.map((id,i)=>`<button data-go="${id}" class="${S.done[id]?'done':id===next?'next':''}"><i>${S.done[id]?'✓':i+1}</i>${esc(M[id].name)} <small>${M[id].floor}</small></button>`).join('');
+  $('#orderList').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openFloor(M[b.dataset.go].floor));
+  $('#doorSlots').innerHTML=MIDS.map((_,i)=>`<svg viewBox="0 0 100 100" style="background:${i<keysN()?'transparent':'#c9bfb7'};border-radius:50%"><use href="#${i<keysN()?'keyI':'keyO'}"/></svg>`).join('')+`<span class="jua" style="font-size:22px;align-self:center;margin-left:6px">${keysN()} / 7</span>`;
+  $('#doorBtn').disabled=keysN()<7;
+  topBar();
+}
+
+/* ---------- 3. 층 세부 ---------- */
+let curFloor=null;
+function openFloor(id){curFloor=id;renderFloor();show('floor')}
+function renderFloor(){
+  const f=FLOORS.find(x=>x.id===curFloor),s=36,P=iso(s,262,70);
+  $('#floorTitle').textContent=`${f.id} · ${f.label}`;$('#floorSub').textContent=f.list;
+  let g=block(P,0,0,12,8,-16,0,shade(f.color,.25));
+  const rooms=f.rooms.map((r,i)=>({...r,i})).sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+  let marks='';
+  rooms.forEach(r=>{
+    const done=r.k==='m'&&S.done[r.m],seen=S.seen[f.id+r.n];
+    const col=r.k==='fac'?'#d9d2cc':r.k==='door'?'#FF9B6B':r.k==='m'?(done?'#7FD8AE':(r.out?'#B9E58C':'#FFE07A')):(seen?shade(f.color,.35):shade(f.color,.6));
+    const z=r.k==='m'?26:r.k==='fac'?8:16;
+    const [cx,cy]=P(r.x+r.w/2,r.y+r.h/2,z);
+    const words=r.n.length>5&&r.w<6?r.n.split(/(?=[(Ⅰ])| /):[r.n];
+    const fs=r.k==='fac'?12:Math.min(19,Math.max(13,r.w*4.6));
+    const txt=`<text x="${cx}" y="${cy-(words.length-1)*fs*.55+fs*.35}" text-anchor="middle" font-family="Jua" font-size="${fs}" fill="#2A211C">${words.map((w,j)=>`<tspan x="${cx}" dy="${j?fs*1.1:0}">${esc(w)}</tspan>`).join('')}</text>`;
+    const tap=r.k!=='fac';
+    g+=`<g class="room ${tap?'tap':''}" ${tap?`data-r="${r.i}" role="button" tabindex="0" aria-label="${esc(r.n)}"`:''}>${block(P,r.x+.08,r.y+.08,r.w-.16,r.h-.16,0,z,col)}${txt}</g>`;
+    if(r.k==='m'&&!(f.id==='B1'&&r.n!=='배움곳1')){
+      const [mx,my]=P(r.x+r.w/2,r.y+r.h/2,z);
+      marks+=`<g class="${done?'':'bob'}" style="pointer-events:none"><g transform="translate(${mx-22},${my-78})">${done?`<circle cx="22" cy="22" r="22" fill="#1FA36B"/><path d="M11 23l8 8 15-17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`:`<circle cx="22" cy="22" r="23" fill="#fff" stroke="#B5830A" stroke-width="3"/><use href="#keyI" x="4" y="4" width="36" height="36"/>`}</g></g>`}
+  });
+  $('#floorFig').innerHTML=`<svg viewBox="0 -10 640 470" role="img" aria-label="${esc(f.label)} 구조도">${g}${marks}</svg>`;
+  $('#floorFig').querySelectorAll('[data-r]').forEach(el=>{const go=()=>openRoom(f,f.rooms[+el.dataset.r]);el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
+  const seenM=new Set();
+  $('#roomList').innerHTML=f.rooms.map((r,i)=>{if(r.k==='fac')return'';if(r.k==='m'){if(seenM.has(r.m))return'';seenM.add(r.m)}
+    const nm=r.k==='m'?M[r.m].name:r.n,d=r.k==='m'&&S.done[r.m];
+    return`<button data-r="${i}" class="${r.k==='m'?'m':''} ${d?'d':''}">${d?'✓ ':r.k==='m'?'🔑 ':''}${esc(nm)}<small>${r.k==='m'?(d?'미션 성공!':'열쇠 미션: '+esc(M[r.m].mission)):S.seen[f.id+r.n]?'구경했어요':'눌러서 알아보기'}</small></button>`}).join('');
+  $('#roomList').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRoom(f,f.rooms[+b.dataset.r]));
+}
+function openRoom(f,r){if(r.k==='m')openMission(r.m);else openInfo(f,r)}
+
+/* ---------- 시트(팝업) ---------- */
+const sheet=$('#sheet'),sc=$('#sheetCard');
+function openSheet(h){sc.innerHTML=h;sheet.hidden=false;sc.scrollTop=0;sc.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}
+function closeSheet(){sheet.hidden=true;clearInterval(timerId);if(!$('#s-floor').hidden)renderFloor();if(!$('#s-building').hidden)renderBuilding();topBar()}
+sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+
+function openInfo(f,r){
+  const key=f.id+r.n;
+  openSheet(`<div class="shead"><div><span class="qnum">${f.id}</span><h2 style="margin-top:6px">${esc(r.n)}</h2></div><button class="x" data-close aria-label="닫기">✕</button></div>
+  <div class="role">${esc(r.info||'')} ${spk(r.n+'. '+(r.info||''))}</div>
+  <button class="btn w ${S.seen[key]?'green':''}" id="seenBtn">${S.seen[key]?'구경했어요 ✓':'여기 구경했어요!'}</button>`);
+  $('#seenBtn').onclick=()=>{S.seen[key]=1;save();tone([700]);closeSheet()};
+}
+
+/* ---------- 4. 미션 ---------- */
+let MS=null,timerId=null;
+function openMission(id){
+  const m=M[id];
+  if(S.done[id]){openSheet(`<div class="shead"><div><span class="qnum">${m.floor}</span><h2 style="margin-top:6px">${esc(m.name)}</h2></div><button class="x" data-close aria-label="닫기">✕</button></div>
+    <p class="jua" style="font-size:26px;color:var(--ok)">이미 열쇠를 찾았어요!</p>${S.done[id].photo?`<div class="photo"><img src="${S.done[id].photo}" alt="인증샷"></div>`:''}
+    <p>${recLines(id).map(esc).join('<br>')}</p><button class="btn w ghost" id="redo">미션 다시 하기</button>`);
+    $('#redo').onclick=()=>{delete S.done[id];save();openMission(id)};return}
+  MS={id,step:0,act:{},photo:null};renderMission();
+}
+function renderMission(){
+  const m=M[MS.id],st=MS.step,N=4;
+  const head=`<div class="shead"><div><span class="qnum">${m.floor} · 열쇠 미션</span><h2 style="margin-top:6px">${esc(m.name)}</h2></div><button class="x" data-close aria-label="닫기">✕</button></div>
+  <div class="role"><b>${esc(m.role)}</b><br>${esc(m.role2)} ${spk(m.name+'. '+m.role+'. '+m.role2)}</div>
+  ${backBtn('bkMi',st===0?'◀ 지도로 돌아가기':'◀ 이전')}
+  <div class="steps">${[0,1,2,3].map(i=>`<span class="${i<st?'ok':i===st?'on':''}"></span>`).join('')}</div>
+  <p class="hint">${['퀴즈 1','퀴즈 2','활동 미션','인증샷'][st]} · ${st+1} / ${N}</p><div id="mbody"></div>`;
+  openSheet(head);MS.max=Math.max(MS.max||0,st);
+  $('#bkMi').onclick=()=>{clearInterval(timerId);if(st===0)closeSheet();else{MS.step--;renderMission()}};
+  const box=$('#mbody');
+  if(st<2){const nx=()=>{MS.step++;renderMission()};if(st<MS.max)solvedView(m.qs[st],box,nx);else renderQ(m.qs[st],box,nx);return}
+  if(st===2){renderAct(m,box);return}
+  // 인증샷
+  box.innerHTML=`<div class="qt">${esc(m.name)}에서 인증샷을 찍어요! ${spk(m.name+'에서 인증샷을 찍어요')}</div>
+  <label class="btn w ghost" style="cursor:pointer">사진 찍기 / 고르기<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>
+  <div class="photo" id="pv">${MS.photo?`<img src="${MS.photo}" alt="인증샷">`:'<span class="hint">사진이 여기에 보여요</span>'}</div>
+  <div style="margin-top:18px"><button class="btn w green" id="fin" ${MS.photo?'':'disabled'}>미션 완료! 열쇠 받기</button></div>
+  <div style="text-align:center"><button class="link" id="nophoto">사진 없이 완료하기 (선생님 확인)</button></div>`;
+  $('#ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;MS.photo=await shrink(f);$('#pv').innerHTML=`<img src="${MS.photo}" alt="인증샷">`;$('#fin').disabled=false};
+  $('#fin').onclick=finishMission;$('#nophoto').onclick=finishMission;
+}
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=u})}
+function nextBtn(ok=true,label='다음 ▶'){return`<div style="margin-top:20px"><button class="btn w" id="actNext" ${ok?'':'disabled'}>${label}</button></div><div class="fb bad" id="actFb"></div>`}
+function renderAct(m,box){
+  const a=m.act,A=MS.act;let h='';
+  if(a.t==='see'){
+    h=`<div class="qt">${esc(a.prompt)} ${spk(a.prompt)}</div><label class="f" for="sw">내가 본 것</label><input type="text" id="sw" placeholder="${esc(a.ph)}" value="${esc(A.seen||'')}">
+    <label class="f" for="sl">가장 마음에 드는 것과 그 이유</label><input type="text" id="sl" placeholder="나는 ___이(가) 좋아요. 왜냐하면 ___" value="${esc(A.like||'')}">${nextBtn()}`;
+    box.innerHTML=h;
+  }
+  if(a.t==='timer'){A.left=A.left??a.min*60;
+    h=`<div class="qt">${esc(a.prompt)} ${spk(a.prompt)}</div><div class="timer" id="tm">${fmt(A.left)}</div>
+    <button class="btn w ghost" id="tgo">${A.left<a.min*60&&A.left>0?'계속 듣기':'듣기 시작 ▶'}</button>
+    <label class="f" for="sf">어떤 음악이었나요? 들으니 어떤 느낌이었나요?</label><input type="text" id="sf" placeholder="음악을 들으니 ___한 느낌이었어요." value="${esc(A.feel||'')}">
+    ${nextBtn(A.left<=0)}<div style="text-align:center"><button class="link" id="tskip">3분을 다 들었어요 (선생님 확인)</button></div>`;
+    box.innerHTML=h;
+    const chk=()=>$('#actNext').disabled=!(A.left<=0);
+    $('#tgo').onclick=()=>{clearInterval(timerId);$('#tgo').textContent='듣는 중...';timerId=setInterval(()=>{A.left--;$('#tm').textContent=fmt(Math.max(0,A.left));if(A.left<=0){clearInterval(timerId);sOk();$('#tgo').textContent='다 들었어요!';chk()}},1000)};
+    $('#tskip').onclick=()=>{clearInterval(timerId);A.left=0;$('#tm').textContent=fmt(0);chk()};
+  }
+  if(a.t==='write'){
+    h=`<div class="qt">${esc(a.prompt)} ${spk(a.prompt+' 다 쓰면 엽서 사진을 찍어 올려요.')}</div>
+    <ol style="font-size:18px;line-height:1.9;padding-left:24px;margin:4px 0 10px"><li>책에서 마음에 드는 문장을 골라요.</li><li>작은 엽서에 또박또박 따라 써요.</li><li>엽서 사진을 찍어 올려요.</li></ol>
+    <label class="f">내가 쓴 필사 엽서 사진</label>
+    <label class="btn w ghost" style="cursor:pointer">엽서 사진 찍기 / 고르기<input type="file" accept="image/*" capture="environment" id="cardIn" hidden></label>
+    <div class="photo" id="cardPv">${A.card?`<img src="${A.card}" alt="필사 엽서">`:'<span class="hint">엽서를 평평하게 놓고, 글씨가 잘 보이게 찍어요</span>'}</div>
+    ${nextBtn()}<div style="text-align:center"><button class="link" id="cardSkip">엽서 사진 없이 넘어가기 (선생님 확인)</button></div>`;
+    box.innerHTML=h;
+    $('#cardIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;A.card=await shrink(f);$('#cardPv').innerHTML=A.card?`<img src="${A.card}" alt="필사 엽서">`:'<span class="hint">사진을 불러오지 못했어요. 다시 찍어 주세요.</span>'};
+    $('#cardSkip').onclick=()=>{A.cardSkip=1;$('#actNext').click()};
+    $('#cardIn').addEventListener('change',()=>{A.cardSkip=0});
+  }
+  if(a.t==='laps'){A.n=A.n||0;
+    h=`<div class="qt">바람곳을 천천히 세 바퀴 돌아봐요. 한 바퀴 돌 때마다 버튼을 눌러요! ${spk('바람곳을 천천히 세 바퀴 돌아봐요. 한 바퀴 돌 때마다 버튼을 눌러요')}</div>
+    <div class="laps">${[1,2,3].map(i=>`<span class="${i<=A.n?'ok':''}">${i}</span>`).join('')}</div>
+    <button class="btn w ghost" id="lap">한 바퀴 돌았어요!</button>${nextBtn(A.n>=3)}`;
+    box.innerHTML=h;$('#lap').onclick=()=>{if(A.n<3){A.n++;tone([500+A.n*120]);renderAct(m,box)}};
+  }
+  if(a.t==='art'){
+    h=`<div class="qt">작품을 둘러보고, 가장 마음에 드는 작품 하나를 소개해요. ${spk('작품을 둘러보고, 가장 마음에 드는 작품 하나를 소개해요')}</div>
+    <label class="f" for="an">작품 이름 (모르면 ‘무엇을 그렸는지’ 적어요)</label><input type="text" id="an" value="${esc(A.title||'')}">
+    <label class="f" for="aw">왜 마음에 들어요?</label><input type="text" id="aw" placeholder="색깔이 ___해서 좋아요." value="${esc(A.why||'')}">
+    <label class="f" for="am">친구에게 한마디로 소개해요</label><input type="text" id="am" placeholder="이 작품은 ___해서 좋아요." value="${esc(A.say||'')}">${nextBtn()}`;
+    box.innerHTML=h;
+  }
+  if(a.t==='cafe'){
+    h=`<div class="qt">북카페 메뉴판을 보고, 내가 마시고 싶은 음료를 적어요! ${spk('북카페 메뉴판을 보고, 내가 마시고 싶은 음료를 적어요. 오천원 이하로 골라요')}</div>
+    <p class="role" style="font-size:17px">약속: 음료는 <b>5,000원 이하</b>로 골라요.</p>
+    <label class="f" for="cd">마시고 싶은 음료 이름</label><input type="text" id="cd" placeholder="예: 딸기 라떼" value="${esc(A.drink||'')}">
+    <label class="f" for="cp">가격 (숫자만)</label><input type="text" id="cp" inputmode="numeric" placeholder="예: 3500" value="${esc(A.price||'')}">
+    <p class="hint" id="cpH"></p>${nextBtn()}`;
+    box.innerHTML=h;const ck=()=>{const p=+$('#cp').value.replace(/[^0-9]/g,'');$('#cpH').textContent=!p?'':p<=5000?`${p.toLocaleString()}원, 좋아요! 5,000원 이하예요.`:`${p.toLocaleString()}원은 5,000원보다 비싸요. 다른 음료를 골라 봐요.`};$('#cp').oninput=ck;ck();
+  }
+  $('#actNext').onclick=()=>{
+    const fb=$('#actFb'),need=t=>{fb.textContent=t;sBad()};
+    if(a.t==='write'){if(!A.card&&!A.cardSkip)return need('필사한 엽서 사진을 올려 주세요.')}
+    if(a.t==='see'){A.seen=$('#sw').value.trim();A.like=$('#sl').value.trim();if(A.seen.replace(/\s/g,'').length<2)return need('본 것을 써 주세요.');if(!A.like)return need('마음에 드는 것과 이유를 써 주세요.')}
+    if(a.t==='timer'){A.feel=$('#sf').value.trim();if(!A.feel)return need('음악을 들은 느낌을 써 주세요.')}
+    if(a.t==='art'){A.title=$('#an').value.trim();A.why=$('#aw').value.trim();A.say=$('#am').value.trim();if(!A.title)return need('작품 이름을 적어 주세요.');if(!A.why)return need('마음에 드는 이유를 써 주세요.');if(!A.say)return need('친구에게 소개하는 한마디를 써 주세요.')}
+    if(a.t==='cafe'){A.drink=$('#cd').value.trim();A.price=$('#cp').value.replace(/[^0-9]/g,'');if(!A.drink)return need('음료 이름을 적어 주세요.');if(!A.price)return need('메뉴판에 있는 가격을 숫자로 써 주세요.');if(+A.price>5000)return need('5,000원 이하 음료로 골라 주세요.')}
+    sOk();MS.step=3;renderMission()};
+}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function finishMission(){
+  const id=MS.id;S.done[id]={act:MS.act,photo:MS.photo,t:Date.now()};save();sheet.hidden=true;clearInterval(timerId);
+  sKey();confetti();$('#wonT').textContent='열쇠 획득!';$('#wonS').textContent=`${M[id].name} 미션 성공 · 열쇠 ${keysN()} / 7`;$('#won').hidden=false;
+  setTimeout(()=>{$('#won').hidden=true;if(keysN()===7){renderBuilding();show('building');setTimeout(()=>{$('#doorBtn').scrollIntoView({behavior:'smooth',block:'center'})},200)}else{renderFloor();topBar()}},2000);
+}
+$('#won').onclick=()=>$('#won').hidden=true;
+function confetti(){const C=['#FFC531','#EF6B4A','#4BA3E3','#22AE9D','#9B7BE0','#fff'];for(let i=0;i<40;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%6];d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function recLines(id){const A=S.done[id]?.act||{};
+  const arr=v=>Array.isArray(v)?v.join(', '):(v||'');
+  return({sangsang:[`본 것: ${arr(A.seen)}`,A.like?`마음에 든 것: ${A.like}`:''],sori:['LP 음악 3분 듣기 완료',`느낌: ${A.feel||''}`],
+   saenggak:[A.card?'필사 엽서 올리기 완료':'필사하기 완료 (선생님 확인)'],baram:['바람곳 세 바퀴 돌아보기 완료'],
+   baeum:[`본 것: ${arr(A.seen)}`,A.like?`마음에 든 것: ${A.like}`:''],gallery:[`작품: ${A.title||''}`,`좋은 이유: ${arr(A.why)}`,A.say?`한마디: ${A.say}`:''],
+   cafe:[`내가 고른 음료: ${A.drink||''}${A.price?` (${(+A.price).toLocaleString()}원)`:''}`]}[id]||[]).filter(Boolean)}
+
+/* ---------- 5. 탈출문 : 연결하기 + 책 읽기 ---------- */
+const FINAL_MATCH={t:'multi',q:'설명을 읽고, 어떤 ‘곳’인지 이름을 써요.',hint:'상상곳, 소리곳, 생각곳, 바람곳, 배움곳 중에 있어요.',items:[
+ {q:'작은 음악회와 낭독회가 열리는 곳',a:['상상']},{q:'LP, CD로 다양한 음악을 듣는 곳',a:['소리']},{q:'좋은 책을 따라 쓰는(필사) 곳',a:['생각']},
+ {q:'야외에서 쉬고, 영화를 보는 곳',a:['바람']},{q:'독서 문화 프로그램을 하는 곳',a:['배움']}]};
+let RT=null;
+function renderFinal(view){
+  const c=$('#finalCard');clearInterval(RT);window.scrollTo(0,0);
+  if(!S.match||view==='match'){c.innerHTML=`${backBtn('bkF','◀ 건물로 돌아가기')}<br><span class="qnum">탈출문 1단계</span><h2 style="font-size:32px;margin:8px 0">마지막 자물쇠!</h2><div id="fq"></div>`;
+    $('#bkF').onclick=()=>{renderBuilding();show('building')};
+    if(S.match)solvedView(FINAL_MATCH,$('#fq'),()=>renderFinal());else renderQ(FINAL_MATCH,$('#fq'),()=>{S.match=true;save();renderFinal()});return}
+  const R=S.reading||(S.reading={place:'',title:'',pub:'',call:'',who:'',event:'',content:'',feel:'',say:'',left:1800});
+  c.innerHTML=`${backBtn('bkF')}<br><span class="qnum">탈출문 2단계</span><h2 style="font-size:32px;margin:8px 0">한 곳을 정해 책 읽기 (30분)</h2>
+  <p>마음에 드는 곳에 앉아 책을 읽고, 읽은 내용을 적어요. ${spk('마음에 드는 곳에 앉아 30분 동안 책을 읽고, 읽은 내용을 적어요')}</p>
+  <label class="f" for="r0">어디에서 읽었나요?</label><input type="text" id="r0" placeholder="예: 생각곳" value="${esc(R.place)}">
+  <div class="timer" id="rtm">${fmt(R.left)}</div><button class="btn w ghost" id="rgo">${R.left<=0?'30분 다 읽었어요!':'책 읽기 시작 ▶ (30분)'}</button>
+  <label class="f" for="r1">책 제목 (도서명)</label><input type="text" id="r1" value="${esc(R.title)}">
+  <label class="f" for="r2">출판사</label><input type="text" id="r2" value="${esc(R.pub)}"><p class="hint">책 표지 아래나 책등에 있어요.</p>
+  <label class="f" for="r3">청구기호</label><input type="text" id="r3" value="${esc(R.call)}"><p class="hint">책등 아래에 붙은 번호 스티커를 그대로 적어요. 예: 813.8-김12ㅎ</p>
+  <label class="f" for="r4">1) 책 속의 인물과 주인공</label><input type="text" id="r4" placeholder="주인공은 ___이에요." value="${esc(R.who)}">
+  <label class="f" for="r5">2) 책 속의 사건</label><input type="text" id="r5" placeholder="___이(가) ___했어요." value="${esc(R.event)}">
+  <label class="f" for="r6">3) 책의 내용 (문장으로 써요)</label><textarea id="r6" rows="3" placeholder="이 책은 ___에 대한 이야기예요.">${esc(R.content)}</textarea>
+  <label class="f" for="rfe">4) 읽고 난 느낌</label><input type="text" id="rfe" placeholder="이 책을 읽고 ___한 느낌이 들었어요." value="${esc(Array.isArray(R.feel)?R.feel.join(', '):R.feel)}">
+  <input type="text" id="r7" style="margin-top:10px" placeholder="왜 그렇게 느꼈나요? (한 문장)" value="${esc(R.say)}">
+  <div style="margin-top:22px"><button class="btn w green" id="rdone">탈출하기! 결과지 보기</button></div><div class="fb bad" id="rfb"></div>`;
+  const keep=()=>{R.place=$('#r0').value.trim();R.feel=$('#rfe').value.trim();R.title=$('#r1').value.trim();R.pub=$('#r2').value.trim();R.call=$('#r3').value.trim();R.who=$('#r4').value.trim();R.event=$('#r5').value.trim();R.content=$('#r6').value.trim();R.say=$('#r7').value.trim();save()};
+  c.querySelectorAll('input,textarea').forEach(i=>i.onchange=keep);
+  $('#bkF').onclick=()=>{keep();renderFinal('match')};
+  $('#rgo').onclick=()=>{if(R.left<=0)return;clearInterval(RT);$('#rgo').textContent='읽는 중... (선생님이 시간을 알려줘요)';RT=setInterval(()=>{R.left--;if(!$('#rtm')){clearInterval(RT);return}$('#rtm').textContent=fmt(Math.max(0,R.left));if(R.left%15===0)save();if(R.left<=0){clearInterval(RT);sOk();$('#rgo').textContent='30분 다 읽었어요!';save()}},1000)};
+  $('#rdone').onclick=()=>{keep();const miss=[];if(!R.place)miss.push('읽은 곳');if(!R.title)miss.push('책 제목');if(!R.who)miss.push('인물');if(!R.content)miss.push('책의 내용');if(!R.feel)miss.push('느낌');
+    if(miss.length){$('#rfb').textContent=miss.join(', ')+'을(를) 채워 주세요!';sBad();return}
+    clearInterval(RT);S.finished=true;save();sKey();confetti();renderResult();show('result')};
+}
+
+/* ---------- 6. 결과지 ---------- */
+const today=()=>{const d=new Date();return`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+function readLines(){const R=S.reading||{};return[`읽은 곳: ${R.place||''}`,`책 제목: ${R.title||''}`,`출판사: ${R.pub||'-'} · 청구기호: ${R.call||'-'}`,`인물·주인공: ${R.who||''}`,`사건: ${R.event||'-'}`,`내용: ${R.content||''}`,`느낌: ${Array.isArray(R.feel)?R.feel.join(', '):(R.feel||'')}${R.say?' — '+R.say:''}`]}
+function renderResult(){
+  const seenN=Object.keys(S.seen).length;
+  $('#resultCard').innerHTML=`<h2 style="font-size:30px">${esc(S.name)} 탐험가</h2><p class="hint" style="font-size:16px">${today()} · 강동중앙도서관 · 열쇠 ${keysN()}/7 · 구경한 장소 ${seenN}곳</p>
+  ${S.order.map(id=>{const d=S.done[id];return`<div class="res-row">${d&&d.photo?`<img src="${d.photo}" alt="${esc(M[id].name)} 인증샷">`:'<div class="noimg">사진 없음</div>'}
+   <div><h3>${esc(M[id].name)}<span class="tag">${M[id].floor}</span></h3><p style="color:var(--soft)">${esc(M[id].mission)}</p>${recLines(id).map(l=>`<p>${esc(l)}</p>`).join('')}${d&&d.act&&d.act.card?`<p style="margin-top:8px;color:var(--soft)">내가 쓴 필사 엽서</p><img src="${d.act.card}" alt="필사 엽서" style="width:100%;max-width:320px;height:auto;border-radius:12px">`:''}</div></div>`}).join('')}
+  <div class="res-row" style="grid-template-columns:1fr"><div><h3>책 읽기 기록</h3>${readLines().map(l=>`<p>${esc(l)}</p>`).join('')}</div></div>`;
+}
+let DL=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+async function drawResult(){
+  await document.fonts.ready;
+  const W=1080,c=document.createElement('canvas');c.width=W;c.height=7000;const x=c.getContext('2d');
+  const wrap=(t,maxW)=>{const out=[];let line='';for(const ch of String(t)){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+  const img=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  x.fillStyle='#FFF8F2';x.fillRect(0,0,W,7000);
+  x.fillStyle='#F26B2E';x.fillRect(0,0,W,230);
+  x.fillStyle='#fff';x.font='64px Jua';x.fillText('도서관 탈출 성공!',60,110);
+  x.font='34px Jua';x.fillText(`${S.name} 탐험가 · 강동중앙도서관`,60,170);
+  x.font='26px "Noto Sans KR"';x.fillText(`${today()}  ·  열쇠 ${keysN()}/7`,60,210);
+  for(let i=0;i<7;i++){x.fillStyle=i<keysN()?'#FFC531':'rgba(255,255,255,.35)';x.beginPath();x.arc(W-70-i*46,110,17,0,7);x.fill()}
+  let y=270;
+  for(const id of S.order){
+    const d=S.done[id],im=await img(d&&d.photo),T=220;
+    x.font='26px "Noto Sans KR"';const lines=recLines(id).flatMap(l=>wrap(l,W-60-T-60-40));
+    const card=await img(d&&d.act&&d.act.card);let ch=0,cw=0;if(card){cw=Math.min(W-60-T-60-40,card.width*300/card.height);ch=cw*card.height/card.width}
+    const h=Math.max(T,90+lines.length*38+(card?ch+50:0))+30;
+    x.fillStyle='#fff';x.strokeStyle='#EDE3DB';x.lineWidth=3;x.beginPath();x.roundRect(40,y,W-80,h,28);x.fill();x.stroke();
+    if(im){const k=Math.max(T/im.width,T/im.height),sw=T/k,sh=T/k;x.save();x.beginPath();x.roundRect(55,y+15,T,T,20);x.clip();x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,55,y+15,T,T);x.restore()}
+    else{x.fillStyle='#FFF0E4';x.beginPath();x.roundRect(55,y+15,T,T,20);x.fill();x.fillStyle='#B8A89C';x.font='24px "Noto Sans KR"';x.fillText('사진 없음',55+56,y+15+T/2+8)}
+    const tx=55+T+30;x.fillStyle='#2A211C';x.font='40px Jua';x.fillText(M[id].name,tx,y+62);
+    x.fillStyle='#E8582A';x.font='26px Jua';x.fillText(`${M[id].floor} · ${M[id].mission}`,tx,y+100);
+    x.fillStyle='#2A211C';x.font='26px "Noto Sans KR"';lines.forEach((l,i)=>x.fillText(l,tx,y+142+i*38));
+    if(card){const cy=y+142+lines.length*38;x.fillStyle='#8A7B70';x.font='22px "Noto Sans KR"';x.fillText('내가 쓴 필사 엽서',tx,cy);x.save();x.beginPath();x.roundRect(tx,cy+14,cw,ch,14);x.clip();x.drawImage(card,tx,cy+14,cw,ch);x.restore()}
+    y+=h+20;
+  }
+  x.font='26px "Noto Sans KR"';const rl=readLines().flatMap(l=>wrap(l,W-160));const rh=100+rl.length*40;
+  x.fillStyle='#fff';x.strokeStyle='#22AE9D';x.lineWidth=4;x.beginPath();x.roundRect(40,y,W-80,rh,28);x.fill();x.stroke();
+  x.fillStyle='#22AE9D';x.font='40px Jua';x.fillText('책 읽기 기록',70,y+62);
+  x.fillStyle='#2A211C';x.font='26px "Noto Sans KR"';rl.forEach((l,i)=>x.fillText(l,70,y+110+i*40));
+  y+=rh+40;
+  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(c,0,0);return out;
+}
+$('#saveBtn').onclick=async()=>{
+  const b=$('#saveBtn');b.disabled=true;b.textContent='결과지를 만드는 중...';$('#saveMsg').textContent='';
+  try{
+    const cv=await drawResult();const url=cv.toDataURL('image/png');
+    $('#saveOut').innerHTML=`<img class="saveimg" src="${url}" alt="나의 결과지 이미지"><p class="hint">저장이 안 되면 위 사진을 <b>길게 누르거나(태블릿·폰)</b> <b>마우스 오른쪽 버튼</b>을 눌러 ‘이미지 저장’을 해요.</p>`;
+    if(DL){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      try{await DL.save({filename:`도서관탈출_결과지_${S.name}.png`,data:blob});$('#saveMsg').textContent='사진이 저장되었어요!'}
+      catch(e){$('#saveMsg').textContent=e&&e.code==='declined'?'저장을 취소했어요. 아래 사진을 길게 눌러 저장할 수도 있어요.':'아래 사진을 길게 눌러 저장해 주세요.'}}
+    else $('#saveMsg').textContent='아래 사진을 길게 눌러 저장해 주세요.';
+  }catch(e){$('#saveMsg').textContent='결과지를 만들지 못했어요. 화면을 캡처해 주세요.'}
+  b.disabled=false;b.textContent='결과지 사진으로 저장하기';
+};
+$('#resetBtn').onclick=()=>{openSheet(`<h2 style="font-size:30px">처음부터 다시 할까요?</h2><p>지금까지 모은 열쇠와 사진이 모두 지워져요. 먼저 결과지를 저장했는지 확인해요.</p>
+  <div style="display:grid;gap:12px;margin-top:16px"><button class="btn w" id="rsY">네, 새로 시작해요</button><button class="btn w ghost" data-close>아니요</button></div>`);
+  $('#rsY').onclick=()=>{startMax=0;mannerMax=0;S=fresh();save();sheet.hidden=true;renderStart();show('start')}};
+
+$('#homeBtn').onclick=()=>{if(S.finished){renderResult();show('result');return}renderBuilding();show('building')};
+$('#backBld').onclick=()=>{renderBuilding();show('building')};
+$('#doorBtn').onclick=()=>{if(keysN()<7)return;renderFinal();show('final')};
+
+/* ---------- 시작 ---------- */
+if(S.finished){renderResult();show('result')}
+else if(S.unlocked){renderBuilding();show('building')}
+else{renderStart();show('start')}
+}
+</script>
+</body>
+</html>

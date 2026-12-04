@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 독서 기록장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, encouraging reading journal for middle-school special-ed students; one small step at a time.
+   IDEA: a library book card — four pages to fill, then a finished record card to keep.
+   PICTURE: an open book whose four pages fill in colour as each step is done; the final record card is the second picture.
+   COLOUR and TYPE: library teal field, warm orange accent, sunny yellow for word chips; Jua for headings, Noto Sans KR for writing.
+   LAYOUT: one column card on a teal field, 56px+ targets, back/next always at the bottom of each step. */
+:root{color-scheme:light dark;
+--bg:light-dark(#1F9E8F,#0F2E2A);--field2:light-dark(#2DB3A3,#163C37);
+--card:light-dark(#ffffff,#1E2524);--ink:light-dark(#20302D,#EAF4F2);--soft:light-dark(#5F716D,#A9BDB8);
+--line:light-dark(#E2ECE9,#33403E);--chip:light-dark(#F2F8F6,#26302E);
+--or:#E8582A;--ok:#1FA36B;--bad:#E0414B;--yel:#FFD54A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 12% 8%,var(--field2) 0 130px,transparent 131px),radial-gradient(circle at 92% 22%,var(--field2) 0 70px,transparent 71px)}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.2;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:18px max(3vw,12px) 60px}
+.hero{color:#fff;text-align:center;padding:6px 0 12px}
+.hero h1{font-size:clamp(34px,8vw,50px)}
+.hero p{margin:4px 0 0;font-size:18px}
+.bookfig{width:min(320px,80%);display:block;margin:0 auto 4px}
+.card{background:var(--card);border-radius:28px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.14);margin-bottom:18px}
+.qnum{display:inline-block;background:var(--or);color:#fff;font-family:Jua;padding:4px 14px;border-radius:99px;font-size:17px}
+.qt{font-family:Jua;font-size:clamp(24px,5vw,32px);margin:10px 0 6px;line-height:1.3}
+.sub{color:var(--soft);margin:0 0 6px}
+label.f{display:block;font-weight:700;margin:18px 0 6px;font-size:18px}
+label.f em{font-style:normal;color:var(--or);margin-left:4px}
+.hint{color:var(--soft);font-size:15px;margin:6px 0 0}
+input[type=text],textarea{width:100%;font:inherit;font-size:19px;border:3px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink)}
+textarea{resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:4px solid var(--yel);outline-offset:2px}
+.speak{border:0;background:var(--chip);border-radius:50%;width:48px;height:48px;display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px}
+.speak svg{width:24px;height:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:20px;background:var(--or);color:#fff;font-family:Jua;font-size:23px;padding:12px 24px;min-height:60px;box-shadow:0 6px 0 #B23E15;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #B23E15}
+.btn.ghost{background:var(--chip);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.btn.teal{background:#1F9E8F;box-shadow:0 6px 0 #13695F}
+.btn.w{width:100%}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:26px}
+.nav.one{grid-template-columns:1fr}
+.fb{min-height:30px;font-family:Jua;font-size:20px;margin-top:12px;color:var(--bad)}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:15px;padding:12px;min-height:44px}
+/* 단어 칩 입력 */
+.tagbox{border:3px solid var(--line);border-radius:18px;padding:10px;background:var(--card)}
+.tagbox:focus-within{border-color:var(--yel)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tags:empty{display:none}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--yel);color:#3D2E00;border-radius:99px;padding:6px 6px 6px 16px;font-weight:700;font-size:18px}
+.tag button{border:0;background:rgba(0,0,0,.12);border-radius:50%;width:32px;height:32px;font-size:15px;color:#3D2E00}
+.tagrow{display:flex;gap:8px}
+.tagrow input{border:0;padding:10px 6px;flex:1}
+.tagrow input:focus{outline:none}
+.tagrow .add{flex:none;border:0;background:#1F9E8F;color:#fff;border-radius:14px;font-family:Jua;font-size:19px;padding:0 18px;min-height:50px}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ex button{border:2px dashed var(--line);background:none;border-radius:99px;padding:6px 12px;font-size:15px;color:var(--soft);min-height:40px}
+/* 사건 3칸 */
+.flow{display:grid;gap:14px;margin-top:8px}
+.flow .step{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:start}
+.flow .lab{font-family:Jua;font-size:20px;background:var(--chip);border-radius:16px;text-align:center;padding:14px 6px}
+/* 느낌 문장 틀 */
+.frame{border:3px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:14px}
+.frame.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.frame .no{font-family:Jua;color:#fff;background:#1F9E8F;border-radius:99px;padding:2px 12px;font-size:15px}
+.frame .no.opt{background:var(--soft)}
+.sent{font-family:Jua;font-size:clamp(21px,4.6vw,26px);line-height:2.1;margin-top:6px}
+.sent input{display:inline-block;width:min(100%,15em);font-family:"Noto Sans KR";font-size:19px;padding:6px 10px;border-width:3px;border-style:dashed;border-color:var(--or);border-radius:12px;vertical-align:middle}
+.exl{font-size:15px;color:var(--soft);margin-top:4px}
+.exl b{color:var(--ink);font-weight:400;background:color-mix(in srgb,var(--yel) 45%,transparent);border-radius:4px;padding:0 3px}
+.feel{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.feel button{border:3px solid var(--line);background:var(--chip);border-radius:99px;padding:8px 16px;font-size:17px;font-weight:700;min-height:48px}
+.feel button.on{background:var(--or);border-color:var(--or);color:#fff}
+.preview{background:var(--chip);border-radius:18px;padding:16px 18px;margin-top:18px;font-size:19px;line-height:1.8}
+.preview h3{font-size:20px;margin-bottom:4px;color:#1F9E8F}
+.stars{display:flex;gap:6px}
+.stars button{border:0;background:none;width:52px;height:52px;padding:4px}
+.stars svg{width:100%;height:100%}
+.photo{margin-top:10px;border:3px dashed var(--line);border-radius:20px;min-height:140px;display:grid;place-items:center;overflow:hidden;background:var(--chip)}
+.photo img{max-width:100%;max-height:260px;display:block}
+.callno{display:flex;gap:14px;align-items:center;background:var(--chip);border-radius:16px;padding:10px 14px;margin-top:8px;font-size:15px;color:var(--soft)}
+.callno svg{flex:none;width:58px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px}
+/* 결과 */
+.rec h2{font-size:30px}
+.rec .row{border-top:2px solid var(--line);padding:14px 0}
+.rec .row h3{font-size:20px;color:#1F9E8F;margin-bottom:6px}
+.rec .row p{margin:2px 0}
+.rec .chips{display:flex;flex-wrap:wrap;gap:6px}
+.rec .chips span{background:var(--yel);color:#3D2E00;border-radius:99px;padding:2px 12px;font-weight:700}
+.saveimg{width:100%;border-radius:16px;border:2px solid var(--line);margin-top:14px}
+.cf{position:fixed;top:-20px;width:12px;height:18px;z-index:61;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.flow .step{grid-template-columns:1fr;gap:6px}.flow .lab{padding:6px;text-align:left;padding-left:14px}.nav{grid-template-columns:1fr}.nav .ghost{order:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="hero">
+    <svg class="bookfig" viewBox="0 0 320 120" aria-hidden="true" id="bookFig"></svg>
+    <h1>나의 독서 기록장</h1>
+    <p id="heroSub">책을 읽고, 4쪽을 차례로 채워요</p>
+  </div>
+  <div class="card" id="main"></div>
+</main>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></symbol>
+</defs></svg>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const LS='reading-log-v1';
+const fresh=()=>({step:0,name:'',title:'',pub:'',author:'',call:'',cover:null,hero:[],chars:[],ev1:[],ev2:[],ev3:[],f1:'',f2:'',f3:'',f4:'',free:'',stars:0});
+let S=(()=>{try{return{...fresh(),...JSON.parse(localStorage.getItem(LS))}}catch(e){return fresh()}})();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){try{localStorage.setItem(LS,JSON.stringify({...S,cover:null}))}catch(e2){}}};
+
+/* 소리 */
+let AC=null;
+function tone(fs,d=.13,type='sine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+let TTS=null,DL=null;
+if(window.claude&&claude.use){claude.use('tts').then(t=>{TTS=t}).catch(()=>{});claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}
+function speak(t){if(TTS){TTS.speak(t,{language:'ko'}).catch(()=>web(t));return}web(t)}
+function web(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const spk=t=>`<button class="speak" data-say="${esc(t)}" aria-label="읽어주기"><svg><use href="#spk"/></svg></button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+/* 책 그림 : 4쪽 진행 */
+function drawBook(){
+  const done=[ok0(),ok1(),ok2(),ok3()],C=['#FFD54A','#FF9B6B','#7FD8AE','#9EC9FF'];
+  const page=(i)=>{const left=i<2,x=left?20+i*68:172+(i-2)*68;const f=done[i]?C[i]:'rgba(255,255,255,.25)';
+    return`<path d="M${x} ${left?28-i*4:20+(i-2)*4} q32 -10 64 0 v78 q-32 -10 -64 0z" fill="${f}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+    <text x="${x+32}" y="${left?74-i*4:66+(i-2)*4}" text-anchor="middle" font-family="Jua" font-size="22" fill="${done[i]?'#2a2a2a':'#fff'}">${done[i]?'✓':i+1}</text>`};
+  $('#bookFig').innerHTML=`<path d="M10 104 q75 -18 150 4 q75 -22 150 -4 v8 q-75 -16 -150 4 q-75 -20 -150 -4z" fill="rgba(0,0,0,.18)"/>`+[0,1,2,3].map(page).join('')+`<line x1="160" y1="14" x2="160" y2="112" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
+}
+const ok0=()=>!!(S.title&&S.author);
+const ok1=()=>S.hero.length>0;
+const ok2=()=>S.ev1.length+S.ev2.length+S.ev3.length>=3&&S.ev1.length>0&&S.ev3.length>0;
+const ok3=()=>!!(S.f1&&S.f2&&S.f3);
+
+/* 단어 칩 입력 */
+function tagInput(key,ph,examples=[]){
+  return`<div class="tagbox" data-key="${key}"><div class="tags">${S[key].map((w,i)=>`<span class="tag">${esc(w)}<button data-del="${i}" aria-label="${esc(w)} 지우기">✕</button></span>`).join('')}</div>
+  <div class="tagrow"><input type="text" placeholder="${esc(ph)}" aria-label="${esc(ph)}"><button class="add">넣기</button></div></div>
+  ${examples.length?`<div class="ex"><span class="hint" style="margin:0;align-self:center">예시 :</span>${examples.map(e=>`<button data-exw="${esc(e)}" data-for="${key}">${esc(e)}</button>`).join('')}</div>`:''}`;
+}
+function bindTags(root,onChange){
+  root.querySelectorAll('.tagbox').forEach(box=>{
+    const key=box.dataset.key,inp=box.querySelector('input');
+    const add=()=>{const ws=inp.value.split(/[,、]/).map(w=>w.trim()).filter(Boolean);if(!ws.length){inp.focus();return}
+      ws.forEach(w=>{if(!S[key].includes(w)&&S[key].length<12)S[key].push(w.slice(0,20))});inp.value='';tone([660]);save();redraw(box,key);onChange&&onChange();inp.focus()};
+    box.querySelector('.add').onclick=add;
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();add()}};
+    box.onclick=e=>{const d=e.target.closest('[data-del]');if(d){S[key].splice(+d.dataset.del,1);save();redraw(box,key);onChange&&onChange()}};
+  });
+  root.querySelectorAll('[data-exw]').forEach(b=>b.onclick=()=>{const box=root.querySelector(`.tagbox[data-key="${b.dataset.for}"]`);const i=box.querySelector('input');i.value=b.dataset.exw;i.focus()});
+}
+function redraw(box,key){box.querySelector('.tags').innerHTML=S[key].map((w,i)=>`<span class="tag">${esc(w)}<button data-del="${i}" aria-label="${esc(w)} 지우기">✕</button></span>`).join('')}
+
+/* 화면 */
+const STEPS=['책 정보','인물','사건','나의 느낌'];
+function head(i,title,say){return`<span class="qnum">${i+1}쪽 · ${STEPS[i]}</span><div class="qt">${esc(title)} ${spk(say||title)}</div>`}
+function nav(i){return`<div class="nav ${i===0?'one':''}">${i>0?'<button class="btn ghost" id="prev">◀ 이전</button>':''}<button class="btn" id="next">${i===3?'기록장 완성하기!':'다음 ▶'}</button></div><div class="fb" id="fb" aria-live="polite"></div>`}
+function need(msg,el){const fb=$('#fb');fb.textContent=msg;tone([220,180],.16,'square');if(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');el.scrollIntoView({block:'center',behavior:'smooth'})}}
+function go(n){S.step=n;save();render();window.scrollTo({top:0,behavior:'smooth'})}
+
+function render(){
+  drawBook();const m=$('#main'),st=S.step;
+  $('#heroSub').textContent=st<4?`${st+1}쪽 / 4쪽`:'기록장이 완성되었어요!';
+  if(st===0){
+    m.innerHTML=head(0,'어떤 책을 읽었나요?','어떤 책을 읽었나요? 책 제목, 출판사, 저자, 청구기호를 써요.')+`
+    <p class="sub">책 표지와 책등을 보고 그대로 써요.</p>
+    <label class="f" for="nm">내 이름</label><input type="text" id="nm" maxlength="12" placeholder="예: 김하늘" value="${esc(S.name)}">
+    <label class="f" for="t1">책 제목<em>꼭 써요</em></label><input type="text" id="t1" placeholder="예: 어린 왕자" value="${esc(S.title)}">
+    <div class="grid2">
+      <div><label class="f" for="t3">저자 (지은이)<em>꼭 써요</em></label><input type="text" id="t3" placeholder="예: 생텍쥐페리" value="${esc(S.author)}"></div>
+      <div><label class="f" for="t2">출판사</label><input type="text" id="t2" placeholder="예: ○○출판사" value="${esc(S.pub)}"></div>
+    </div>
+    <label class="f" for="t4">청구기호</label><input type="text" id="t4" placeholder="예: 863 생83ㅇ" value="${esc(S.call)}">
+    <div class="callno"><svg viewBox="0 0 60 80" aria-hidden="true"><rect x="8" y="2" width="44" height="76" rx="4" fill="#B5683F"/><rect x="12" y="44" width="36" height="30" rx="3" fill="#fff"/><text x="30" y="56" text-anchor="middle" font-size="9" font-weight="700" fill="#333">863</text><text x="30" y="68" text-anchor="middle" font-size="9" font-weight="700" fill="#333">생83ㅇ</text></svg>
+      <span>청구기호는 <b>책등 아래에 붙은 흰 스티커</b>에 있어요. 위에서 아래로 그대로 써요. 책이 도서관 어디에 있는지 알려주는 ‘책 주소’예요.</span></div>
+    <label class="f">책 표지 사진 (하고 싶으면)</label>
+    <label class="btn w ghost" style="cursor:pointer;font-size:20px">표지 사진 찍기 / 고르기<input type="file" accept="image/*" capture="environment" id="cv" hidden></label>
+    <div class="photo" id="cvp">${S.cover?`<img src="${S.cover}" alt="책 표지">`:'<span class="hint">표지 사진이 여기에 보여요</span>'}</div>
+    ${nav(0)}`;
+    const keep=()=>{S.name=$('#nm').value.trim();S.title=$('#t1').value.trim();S.pub=$('#t2').value.trim();S.author=$('#t3').value.trim();S.call=$('#t4').value.trim();save();drawBook()};
+    m.querySelectorAll('input[type=text]').forEach(i=>i.oninput=keep);
+    $('#cv').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.cover=await shrink(f,520);save();$('#cvp').innerHTML=S.cover?`<img src="${S.cover}" alt="책 표지">`:'<span class="hint">사진을 불러오지 못했어요.</span>'};
+    $('#next').onclick=()=>{keep();if(!S.title)return need('책 제목을 써 주세요.',$('#t1'));if(!S.author)return need('저자(지은이)를 써 주세요.',$('#t3'));tone([523,659,784]);go(1)};
+  }
+  if(st===1){
+    m.innerHTML=head(1,'책에 누가 나오나요?','책에 누가 나오나요? 주인공과 등장인물을 단어로 써요.')+`
+    <p class="sub">문장이 아니라 <b>이름(단어)</b>만 쓰고 <b>넣기</b>를 눌러요.</p>
+    <label class="f">주인공 (가장 중요한 인물)<em>꼭 써요</em></label>${tagInput('hero','주인공 이름',['어린 왕자','흥부'])}
+    <label class="f">다른 등장인물</label>${tagInput('chars','등장인물 이름',['여우','장미','놀부'])}
+    <p class="hint">사람이 아니어도 괜찮아요. 동물, 물건도 등장인물이 될 수 있어요.</p>${nav(1)}`;
+    bindTags(m);
+    $('#prev').onclick=()=>go(0);
+    $('#next').onclick=()=>{if(!S.hero.length)return need('주인공 이름을 쓰고 [넣기]를 눌러 주세요.',m.querySelector('[data-key=hero]'));tone([523,659,784]);go(2)};
+  }
+  if(st===2){
+    m.innerHTML=head(2,'무슨 일이 있었나요?','무슨 일이 있었나요? 처음, 가운데, 끝에 일어난 일을 단어로 써요.')+`
+    <p class="sub">일어난 일을 <b>짧은 단어</b>로 써요. 예: 여행, 친구, 싸움, 화해</p>
+    <div class="flow">
+      <div class="step"><div class="lab">처음</div><div>${tagInput('ev1','처음에 일어난 일',['떠남','만남'])}</div></div>
+      <div class="step"><div class="lab">가운데</div><div>${tagInput('ev2','그다음 일어난 일',['문제','싸움','모험'])}</div></div>
+      <div class="step"><div class="lab">끝</div><div>${tagInput('ev3','마지막에 일어난 일',['화해','돌아옴','행복'])}</div></div>
+    </div>
+    <p class="hint">처음과 끝에는 꼭 하나씩, 모두 3개 이상 써요.</p>${nav(2)}`;
+    bindTags(m);
+    $('#prev').onclick=()=>go(1);
+    $('#next').onclick=()=>{if(!S.ev1.length)return need('[처음]에 일어난 일을 써 주세요.',m.querySelector('[data-key=ev1]'));if(!S.ev3.length)return need('[끝]에 일어난 일을 써 주세요.',m.querySelector('[data-key=ev3]'));
+      if(S.ev1.length+S.ev2.length+S.ev3.length<3)return need('단어를 모두 3개 이상 써 주세요.',m.querySelector('.flow'));tone([523,659,784]);go(3)};
+  }
+  if(st===3){
+    const FEEL=['기뻤다','슬펐다','놀랐다','감동을 받았다','용기가 생겼다','재미있었다','마음이 따뜻해졌다','친구가 생각났다'];
+    const fr=(k,no,a,b,ph,ex,req=true)=>`<div class="frame ${S[k]?'done':''}" id="fr-${k}"><span class="no ${req?'':'opt'}">${no}${req?'':' (하고 싶으면)'}</span>
+      <div class="sent">${esc(a)} <input type="text" data-f="${k}" placeholder="${esc(ph)}" value="${esc(S[k])}"> ${esc(b)} ${spk((a+' 빈칸 '+b).trim())}</div>
+      <div class="exl">예시) ${esc(a)} <b>${esc(ex)}</b> ${esc(b)}</div></div>`;
+    m.innerHTML=head(3,'읽고 나서 어떤 생각이 들었나요?','읽고 나서 어떤 생각이 들었나요? 빈칸을 채워서 나의 느낌 문장을 완성해요.')+`
+    <p class="sub">빈칸을 채우면 <b>‘누가 + 어떠하다’</b>가 있는 문장이 완성돼요. 1~3번은 꼭 써요.</p>
+    ${fr('f1','1','나는','부분을 읽었다.','어느 부분?','어린 왕자가 여우를 만나는')}
+    ${fr('f2','2','','내용이 인상 깊었다.','어떤 내용?','여우가 길들인다는 말을 알려 주는')}
+    ${fr('f3','3','그 이유는','때문이다.','왜?','나도 친구가 소중하다고 느꼈기')}
+    <div class="frame ${S.f4?'done':''}" id="fr-f4"><span class="no opt">4 (하고 싶으면)</span>
+      <div class="sent">이 책을 읽고 나는 <input type="text" data-f="f4" placeholder="어떤 느낌?" value="${esc(S.f4)}"> ${spk('이 책을 읽고 나는 빈칸. 느낌 낱말을 골라도 돼요')}</div>
+      <div class="feel">${FEEL.map(w=>`<button data-feel="${esc(w)}" class="${S.f4===w?'on':''}">${esc(w)}</button>`).join('')}</div></div>
+    <label class="f" for="fr">더 쓰고 싶은 말 (하고 싶으면)</label><textarea id="fr" rows="2" placeholder="예: 나도 친구에게 먼저 다가가고 싶다.">${esc(S.free)}</textarea>
+    <label class="f">이 책에 별을 몇 개 줄까요?</label><div class="stars" id="stars"></div>
+    <div class="preview"><h3>완성된 나의 느낌</h3><div id="pv"></div></div>
+    ${nav(3)}`;
+    const pv=()=>{$('#pv').innerHTML=feelText().map(t=>`<p style="margin:4px 0">${esc(t)}</p>`).join('')||'<span class="hint">빈칸을 채우면 여기에 문장이 생겨요.</span>';
+      ['f1','f2','f3','f4'].forEach(k=>$('#fr-'+k).classList.toggle('done',!!S[k]));drawBook()};
+    const stars=()=>{$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button data-st="${n}" aria-label="별 ${n}개"><svg fill="${n<=S.stars?'#FFC531':'var(--line)'}"><use href="#star"/></svg></button>`).join('');
+      $('#stars').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{S.stars=+b.dataset.st;save();tone([500+S.stars*80]);stars()})};
+    stars();
+    m.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{S[i.dataset.f]=i.value.trim().replace(/[.。]$/,'');save();pv();m.querySelectorAll('[data-feel]').forEach(b=>b.classList.toggle('on',b.dataset.feel===S.f4))});
+    m.querySelectorAll('[data-feel]').forEach(b=>b.onclick=()=>{S.f4=S.f4===b.dataset.feel?'':b.dataset.feel;m.querySelector('[data-f=f4]').value=S.f4;save();pv();m.querySelectorAll('[data-feel]').forEach(x=>x.classList.toggle('on',x.dataset.feel===S.f4))});
+    $('#fr').oninput=()=>{S.free=$('#fr').value.trim();save();pv()};
+    pv();
+    $('#prev').onclick=()=>go(2);
+    $('#next').onclick=()=>{for(const k of ['f1','f2','f3'])if(!S[k])return need(`${k.slice(1)}번 문장의 빈칸을 채워 주세요.`,$('#fr-'+k));tone([523,659,784,1046]);confetti();go(4)};
+  }
+  if(st===4){
+    m.innerHTML=`<div class="rec">
+      <h2>${esc(S.name?S.name+'의 ':'')}독서 기록장</h2><p class="sub">${today()}${S.stars?' · '+'★'.repeat(S.stars)+'☆'.repeat(5-S.stars):''}</p>
+      <div class="row" style="display:flex;gap:16px;align-items:flex-start">${S.cover?`<img src="${S.cover}" alt="책 표지" style="width:110px;border-radius:10px;flex:none">`:''}
+        <div><h3>책 정보</h3><p class="jua" style="font-size:24px">${esc(S.title)}</p><p>저자: ${esc(S.author)}</p><p>출판사: ${esc(S.pub||'-')}</p><p>청구기호: ${esc(S.call||'-')}</p></div></div>
+      <div class="row"><h3>인물</h3><p>주인공</p><div class="chips">${S.hero.map(w=>`<span>${esc(w)}</span>`).join('')}</div>${S.chars.length?`<p style="margin-top:8px">등장인물</p><div class="chips">${S.chars.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`:''}</div>
+      <div class="row"><h3>사건</h3>${[['처음','ev1'],['가운데','ev2'],['끝','ev3']].filter(([,k])=>S[k].length).map(([l,k])=>`<p><b>${l}</b> : ${S[k].map(esc).join(', ')}</p>`).join('')}</div>
+      <div class="row"><h3>나의 느낌</h3>${feelText().map(t=>`<p>${esc(t)}</p>`).join('')}</div></div>
+      <div style="display:grid;gap:12px;margin-top:20px"><button class="btn w teal" id="saveBtn">이미지로 저장하기</button>
+      <p class="hint" id="saveMsg" style="text-align:center"></p><div id="saveOut"></div>
+      <button class="btn w ghost" id="edit">◀ 고치기</button></div>
+      <div style="text-align:center"><button class="link" id="newBtn">다른 책으로 새로 쓰기</button></div>`;
+    $('#edit').onclick=()=>go(3);
+    $('#saveBtn').onclick=saveImage;
+    $('#newBtn').onclick=()=>{const b=$('#newBtn');if(b.dataset.sure){const nm=S.name;S=fresh();S.name=nm;save();go(0)}else{b.dataset.sure=1;b.textContent='정말 지울까요? 한 번 더 누르면 새로 시작해요 (먼저 이미지를 저장해요)'}};
+  }
+}
+function feelText(){const o=[];if(S.f1)o.push(`나는 ${S.f1} 부분을 읽었다.`);if(S.f2)o.push(`${S.f2} 내용이 인상 깊었다.`);if(S.f3)o.push(`그 이유는 ${S.f3} 때문이다.`);if(S.f4)o.push(`이 책을 읽고 나는 ${S.f4}${/[.!]$/.test(S.f4)?'':'.'}`);if(S.free)o.push(S.free);return o}
+const today=()=>{const d=new Date();return`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+function shrink(file,max){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.75))};im.onerror=()=>res(null);im.src=u})}
+function confetti(){const C=['#FFD54A','#E8582A','#9EC9FF','#7FD8AE','#fff'];for(let i=0;i<36;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%5];d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+
+/* 이미지 만들기 */
+async function drawCard(){
+  await document.fonts.ready;
+  const W=1080,c=document.createElement('canvas');c.width=W;c.height=5000;const x=c.getContext('2d');
+  const wrap=(t,mw)=>{const out=[];let line='';for(const ch of String(t)){if(x.measureText(line+ch).width>mw){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+  const F=(s,j)=>`${s}px ${j?'Jua':'"Noto Sans KR"'}`;
+  x.fillStyle='#F4FAF8';x.fillRect(0,0,W,5000);
+  x.fillStyle='#1F9E8F';x.fillRect(0,0,W,210);
+  x.fillStyle='#fff';x.font=F(62,1);x.fillText('나의 독서 기록장',60,105);
+  x.font=F(28);x.fillText(`${S.name?S.name+' · ':''}${today()}`,60,160);
+  if(S.stars){x.font=F(44);x.fillStyle='#FFD54A';x.fillText('★'.repeat(S.stars),W-60-x.measureText('★★★★★').width,110);x.fillStyle='rgba(255,255,255,.35)';x.fillText('★'.repeat(5-S.stars),W-60-x.measureText('★'.repeat(5-S.stars)).width,110)}
+  let y=250;
+  const box=(title,color,hgt)=>{x.fillStyle='#fff';x.strokeStyle=color;x.lineWidth=4;x.beginPath();x.roundRect(40,y,W-80,hgt,28);x.fill();x.stroke();x.fillStyle=color;x.font=F(36,1);x.fillText(title,72,y+56)};
+  const chips=(arr,x0,y0,maxX)=>{let cx=x0,cy=y0;x.font=F(28,0);arr.forEach(w=>{const tw=x.measureText(w).width+40;if(cx+tw>maxX){cx=x0;cy+=58}x.fillStyle='#FFD54A';x.beginPath();x.roundRect(cx,cy,tw,46,23);x.fill();x.fillStyle='#3D2E00';x.fillText(w,cx+20,cy+33);cx+=tw+10});return cy+46};
+  const meas=(arr,x0,maxX)=>{let cx=x0,rows=1;x.font=F(28,0);arr.forEach(w=>{const tw=x.measureText(w).width+40;if(cx+tw>maxX){cx=x0;rows++}cx+=tw+10});return rows*58};
+  // 책 정보
+  const img=await new Promise(r=>{if(!S.cover)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=S.cover});
+  const cw=img?200:0,chh=img?Math.min(290,cw*img.height/img.width):0,tx=img?72+cw+30:72;
+  x.font=F(44,1);const tl=wrap(S.title,W-tx-80);
+  const infoH=Math.max(90+tl.length*54+3*42+20,img?chh+110:0);
+  box('책 정보','#1F9E8F',infoH);
+  if(img){x.save();x.beginPath();x.roundRect(72,y+80,cw,chh,14);x.clip();x.drawImage(img,72,y+80,cw,chh);x.restore()}
+  x.fillStyle='#20302D';x.font=F(44,1);tl.forEach((l,i)=>x.fillText(l,tx,y+120+i*54));
+  let iy=y+120+tl.length*54;x.font=F(28);x.fillStyle='#3A4A47';
+  [`저자: ${S.author}`,`출판사: ${S.pub||'-'}`,`청구기호: ${S.call||'-'}`].forEach((l,i)=>x.fillText(l,tx,iy+i*42));
+  y+=infoH+24;
+  // 인물
+  const maxX=W-72;let ph=90+40+meas(S.hero,72,maxX)+(S.chars.length?60+meas(S.chars,72,maxX):0)+10;
+  box('인물','#E8582A',ph);x.fillStyle='#5F716D';x.font=F(26);x.fillText('주인공',72,y+104);let cy=chips(S.hero,72,y+122,maxX);
+  if(S.chars.length){x.fillStyle='#5F716D';x.font=F(26);x.fillText('등장인물',72,cy+44);chips(S.chars,72,cy+62,maxX)}
+  y+=ph+24;
+  // 사건
+  const ev=[['처음','ev1'],['가운데','ev2'],['끝','ev3']].filter(([,k])=>S[k].length);
+  const eh=90+ev.reduce((a,[,k])=>a+meas(S[k],230,maxX)+14,0)+10;
+  box('사건','#3E8EDB',eh);let ey=y+86;
+  ev.forEach(([l,k])=>{x.fillStyle='#E7F1FB';x.beginPath();x.roundRect(72,ey,140,46,14);x.fill();x.fillStyle='#2A5E93';x.font=F(28,1);x.fillText(l,72+70-x.measureText(l).width/2,ey+33);ey=chips(S[k],230,ey,maxX)+14});
+  y+=eh+24;
+  // 느낌
+  x.font=F(30);const fl=feelText().flatMap(t=>wrap(t,W-160).concat(['']));fl.pop();
+  const fh=100+fl.length*48;box('나의 느낌','#1FA36B',fh);
+  x.fillStyle='#20302D';x.font=F(30);fl.forEach((l,i)=>x.fillText(l,72,y+110+i*48));
+  y+=fh+40;
+  x.fillStyle='#8FA39E';x.font=F(22);x.fillText('강동중앙도서관에서 읽은 책',60,y);y+=30;
+  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(c,0,0);return out;
+}
+async function saveImage(){
+  const b=$('#saveBtn');b.disabled=true;b.textContent='이미지를 만드는 중...';$('#saveMsg').textContent='';
+  try{
+    const cv=await drawCard();const url=cv.toDataURL('image/png');
+    $('#saveOut').innerHTML=`<img class="saveimg" src="${url}" alt="나의 독서 기록장 이미지"><p class="hint" style="text-align:center">저장이 안 되면 위 사진을 <b>길게 누르거나(태블릿·폰)</b> <b>마우스 오른쪽 버튼</b>으로 ‘이미지 저장’을 해요.</p>`;
+    if(DL){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      try{await DL.save({filename:`독서기록장_${S.name||'나'}_${S.title}.png`,data:blob});$('#saveMsg').textContent='이미지가 저장되었어요!'}
+      catch(e){$('#saveMsg').textContent=e&&e.code==='declined'?'저장을 취소했어요. 아래 사진을 길게 눌러 저장할 수도 있어요.':'아래 사진을 길게 눌러 저장해 주세요.'}}
+    else $('#saveMsg').textContent='아래 사진을 길게 눌러 저장해 주세요.';
+  }catch(e){$('#saveMsg').textContent='이미지를 만들지 못했어요. 화면을 캡처해 주세요.'}
+  b.disabled=false;b.textContent='이미지로 저장하기';
+}
+render();
+}
+</script>
+</body>
+</html>
