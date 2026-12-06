@@ -194,6 +194,7 @@ h2{font-family:var(--display);font-weight:400;font-size:clamp(26px,3.2vw,34px);m
   .plan{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:520px){.pads{grid-template-columns:minmax(0,1fr)}.opt{flex-basis:150px;min-width:132px;grid-template-columns:42px minmax(0,1fr);min-height:64px}.opt svg{width:32px;height:32px}.opt span{font-size:19px;padding:6px 8px}.back{width:42px;height:42px}.dial{font-size:15px;padding:4px 10px}.meter{width:70px}}
+#say{display:none!important}
 </style>
 </head>
 <body>
@@ -696,8 +697,8 @@ function render(){
   app.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>choose(order[+b.dataset.opt],b));
   const sy=document.getElementById('say'); if(sy) sy.onclick=()=>speak(readText(sc,p));
 }
-const TTS=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined';
-function speak(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=.85; const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
+const TTS=false; // 무음
+function speak(t){ return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='ko-KR'; u.rate=.85; const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)); if(v) u.voice=v; speechSynthesis.speak(u); }catch(e){} }
 function readText(sc,p){
   const step=sc.steps[p]; if(!step) return sc.win;
   const it=sc.items[step.ii]; let t;

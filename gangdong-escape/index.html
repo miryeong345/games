@@ -127,6 +127,7 @@ label.f{display:block;font-weight:700;margin:16px 0 6px;font-size:18px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
 @media(max-width:600px){.mcols .opt{font-size:15px}.res-row{grid-template-columns:80px minmax(0,1fr)}.res-row img,.res-row .noimg{width:80px;height:80px}.opt{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.speak{display:none!important}
 </style>
 </head>
 <body>
@@ -289,14 +290,14 @@ const keysN=()=>MIDS.filter(id=>S.done[id]).length;
 
 /* ---------- 소리 & 읽어주기 ---------- */
 let AC=null;
-function tone(fs,d=.14,type='sine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+function tone(fs,d=.14,type='sine'){return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
 const sOk=()=>tone([523,659,784]),sBad=()=>tone([220,180],.18,'square'),sKey=()=>tone([523,659,784,1046,1318],.16,'triangle');
 let TTS=null;
 if(window.claude&&claude.use)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
-function speak(text){
+function speak(text){return;
   if(TTS){TTS.speak(text,{language:'ko'}).catch(()=>webSpeak(text));return}
   webSpeak(text)}
-function webSpeak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function webSpeak(text){return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 const spk=t=>`<button class="speak" data-say="${esc(t)}" aria-label="읽어주기"><svg><use href="#spk"/></svg></button>`;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
 
