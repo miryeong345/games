@@ -157,6 +157,8 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (max-width:480px){.mission .txt{font-size:18px}.q{font-size:23px}.pad{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px)}
   .slot{width:84px;height:100px}.lv .num{width:54px;height:54px}.lv .name{font-size:21px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#snd{visibility:hidden!important;pointer-events:none}
+.mission .say{display:none!important}
 </style>
 
 <div class="app" id="app"></div>
@@ -227,8 +229,8 @@ function saveStars(o){ try{ localStorage.setItem('roadmission-stars', JSON.strin
 let STARS = loadStars();
 
 /* ---------- sound + voice ---------- */
-let soundOn = true, AC = null;
-function tone(seq){
+let soundOn = false, AC = null; // 무음: 효과음·읽어 주기 끔
+function tone(seq){ return;
   if(!soundOn) return;
   try{
     AC = AC || new (window.AudioContext||window.webkitAudioContext)();
@@ -246,7 +248,7 @@ const SFX = {
   good:()=>tone([[660,.12],[880,.18]]), bad:()=>tone([[240,.16],[200,.2]]),
   seen:()=>tone([[784,.1],[1046,.16]]), win:()=>tone([[523,.12],[659,.12],[784,.12],[1046,.32]])
 };
-function say(text){
+function say(text){ return;
   if(!soundOn) return;
   try{ const s = window.speechSynthesis; if(!s) return; s.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.rate=.92; s.speak(u);}catch(e){}
@@ -291,7 +293,7 @@ function home(){
   });
   document.getElementById('snd').onclick = toggleSound;
 }
-function toggleSound(){ soundOn=!soundOn; const b=document.getElementById('snd'); if(b) b.innerHTML=ic(soundOn?'FaVolumeUp':'FaVolumeMute'); if(!soundOn){try{speechSynthesis.cancel()}catch(e){}} }
+function toggleSound(){ return; soundOn=!soundOn; const b=document.getElementById('snd'); if(b) b.innerHTML=ic(soundOn?'FaVolumeUp':'FaVolumeMute'); if(!soundOn){try{speechSynthesis.cancel()}catch(e){}} }
 
 /* ---------- STAGE ---------- */
 let G = null;
