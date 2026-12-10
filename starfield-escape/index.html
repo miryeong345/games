@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스타필드 하남 이동권 탈출 미션</title>
+<meta name="claude:search" content="중학생 특수교육대상학생을 위한 쇼핑몰 이동권 현장조사 방탈출 웹앱입니다. 공공장소 예절 퀴즈로 자물쇠를 풀고, 입체 층별 지도에서 주차장, 정류장, 출입구, 안내데스크, 엘리베이터, 통로, 장애인 화장실 미션을 해결해 열쇠 7개를 모읍니다. 체크리스트, 걸음 수 세기, 시간 재기, 인증샷, 결과지 이미지 저장이 있는 큰 글씨의 밝은 파란색 게임 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly escape-room game for middle-school special-ed students — big, clear, encouraging, never rushed.
+   IDEA: the mall is a locked building; each accessibility spot hides a key; collect 7 keys to open the escape door.
+   PICTURE: an isometric stacked mall (B1→3F) you tap floor by floor, then isometric floor maps you tap spot by spot.
+   COLOUR and TYPE: a bright glass-roof blue field, warm orange buttons, one colour per floor; Jua for game lettering, Noto Sans KR for reading.
+   LAYOUT: one column, game card on a blue field, 56px+ buttons, sticky key counter on top. */
+:root{color-scheme:light dark;
+--bg:light-dark(#1F74D6,#0F1E33);--field2:light-dark(#3D8DEB,#17304F);
+--card:light-dark(#ffffff,#1B2230);--ink:light-dark(#1E2430,#EEF2F8);--soft:light-dark(#5E6878,#A9B3C2);
+--line:light-dark(#E1E7EF,#323C4D);--chip:light-dark(#EEF4FC,#243045);
+--or:#E8582A;--ok:#1FA36B;--bad:#E0414B;--key:#FFC531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 12% 8%,var(--field2) 0 120px,transparent 121px),radial-gradient(circle at 92% 28%,var(--field2) 0 80px,transparent 81px)}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:16px max(3vw,12px) 60px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);background:var(--bg)}
+.top .who{font-family:Jua;color:#fff;font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.keys{display:flex;gap:4px;background:rgba(0,0,0,.22);padding:6px 10px;border-radius:99px}
+.keys svg{width:22px;height:22px}
+.tbtn{background:#fff;color:#1E2430;border:0;border-radius:99px;padding:8px 14px;font-weight:700;min-height:44px}
+.card{background:var(--card);border-radius:28px;padding:clamp(18px,4vw,34px);box-shadow:0 10px 0 rgba(0,0,0,.15);margin-bottom:18px}
+.hero{color:#fff;text-align:center;padding:18px 0 14px}
+.hero h1{font-size:clamp(34px,8vw,52px)}
+.hero p{margin:6px 0 0;font-size:18px;opacity:.95}
+.lock{width:110px;margin:0 auto 6px;display:block}
+.qnum{display:inline-block;background:var(--or);color:#fff;font-family:Jua;padding:4px 14px;border-radius:99px;font-size:17px}
+.qt{font-family:Jua;font-size:clamp(23px,5vw,30px);margin:12px 0 16px;line-height:1.35}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;border:3px solid var(--line);background:var(--card);border-radius:20px;padding:14px 18px;min-height:64px;font-size:20px;font-weight:700;transition:transform .15s}
+.opt:hover{border-color:var(--or)}
+.opt b{flex:none;width:38px;height:38px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-family:Jua;font-size:20px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{opacity:.4}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.sent{font-family:Jua;font-size:clamp(23px,5vw,32px);line-height:1.6;margin:10px 0 18px}
+.blank{display:inline-block;min-width:4em;border-bottom:4px dashed var(--or);text-align:center;color:var(--or);padding:0 6px}
+.blank.ok{border-bottom-style:solid;color:var(--ok);border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:3px solid var(--line);background:var(--chip);border-radius:99px;padding:10px 18px;min-height:52px;font-size:18px;font-weight:700}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.hintbox{display:none;background:color-mix(in srgb,var(--key) 22%,var(--card));border:3px solid var(--key);border-radius:16px;padding:12px 16px;margin-top:14px;font-size:18px}
+.fb{min-height:34px;font-family:Jua;font-size:22px;margin-top:14px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:20px;background:var(--or);color:#fff;font-family:Jua;font-size:24px;padding:14px 28px;min-height:62px;box-shadow:0 6px 0 #B23E15;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #B23E15}
+.btn[disabled]{background:#B5BCC6!important;box-shadow:0 6px 0 #8F97A3!important;cursor:not-allowed}
+.btn.w{width:100%}
+.btn.ghost{background:var(--chip);color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.btn.green{background:var(--ok);box-shadow:0 6px 0 #127A4F}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;font-size:15px;padding:12px;min-height:44px}
+.speak{border:0;background:var(--chip);border-radius:50%;width:48px;height:48px;display:inline-grid;place-items:center;vertical-align:middle;margin-left:6px}
+.speak svg{width:24px;height:24px}
+input[type=text],textarea{width:100%;font:inherit;font-size:19px;border:3px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus,button:focus-visible{outline:4px solid var(--key);outline-offset:2px}
+label.f{display:block;font-weight:700;margin:16px 0 6px;font-size:18px}
+.hint{color:var(--soft);font-size:15px;margin:4px 0 0}
+.steps{display:flex;gap:6px;margin:10px 0 4px}
+.steps span{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.steps span.on{background:var(--or)}.steps span.ok{background:var(--ok)}
+</style>
+<div class="top" id="top" hidden>
+  <div class="who" id="who"></div>
+  <div class="keys" id="keybar" aria-label="모은 열쇠"></div>
+  <button class="tbtn" id="homeBtn">건물 보기</button>
+</div>
+
+<main class="wrap">
+  <section id="s-start">
+    <div class="hero">
+      <svg class="lock" viewBox="0 0 120 130" aria-hidden="true"><path d="M30 60V40a30 30 0 0 1 60 0v20" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/><rect x="14" y="56" width="92" height="70" rx="18" fill="#FFC531"/><rect x="14" y="56" width="92" height="14" rx="7" fill="#FFDD7A"/><circle cx="60" cy="88" r="10" fill="#7A4A00"/><rect x="55" y="92" width="10" height="20" rx="5" fill="#7A4A00"/></svg>
+      <h1>스타필드 하남 탈출 미션</h1>
+      <p>이동권 탐험대 출동! 문제를 풀면 문이 열려요</p>
+    </div>
+    <div class="card" id="startCard"></div>
+  </section>
+
+<style>
+.fig{position:relative}
+.fig svg{display:block;width:100%;height:auto}
+.floor{cursor:pointer;transition:transform .2s}
+.floor:hover,.floor:focus{transform:translateY(-8px);outline:none}
+.room.tap{cursor:pointer}.room.tap:hover polygon:first-child{filter:brightness(1.1)}
+.bob{animation:bob 1.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.order button{display:flex;align-items:center;gap:8px;border:3px solid var(--line);background:var(--chip);border-radius:16px;padding:8px 12px;min-height:50px;font-weight:700}
+.order button i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-family:Jua}
+.order button.done{opacity:.55}.order button.done i{background:var(--ok)}
+.order button.next{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--card))}
+.order small{color:var(--soft);font-weight:400}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.rlist button{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:12px;text-align:left;min-height:64px;font-weight:700;font-size:17px}
+.rlist button.m{border-color:var(--key);background:color-mix(in srgb,var(--key) 16%,var(--card))}
+.rlist button.d{border-color:var(--ok)}
+.rlist small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.door{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.door .slots{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.door .slots svg{width:38px;height:38px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--soft);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+</style>
+  <section id="s-building" hidden>
+    <div class="card">
+      <h2 style="font-size:clamp(28px,6vw,38px)">스타필드 하남 전체 지도</h2>
+      <p style="margin:6px 0 0">가고 싶은 <b>층을 눌러요</b>. 노란 <b>열쇠</b>가 숨은 곳에 이동권 미션이 있어요!</p>
+      <div class="fig" id="bldFig"></div>
+      <p class="hint">조사하기 쉽게 간단히 그린 지도예요. 실제 위치는 현장의 층별 안내도로 확인해요.</p>
+    </div>
+    <div class="card">
+      <h2 style="font-size:26px">추천 조사 순서</h2>
+      <p class="hint" style="font-size:16px">밖에서 안으로! 정류장과 주차장은 우리 반이 도착한 곳부터 해요.</p>
+      <div class="order" id="orderList"></div>
+    </div>
+    <div class="card door">
+      <svg width="64" viewBox="0 0 64 80" aria-hidden="true"><rect x="6" y="4" width="52" height="74" rx="6" fill="#2B4C7E"/><rect x="12" y="10" width="40" height="62" rx="4" fill="#4F7BBF"/><circle cx="44" cy="44" r="4" fill="#FFC531"/></svg>
+      <div style="flex:1;min-width:200px">
+        <h2 style="font-size:26px">탈출문</h2>
+        <div class="slots" id="doorSlots"></div>
+      </div>
+      <button class="btn green" id="doorBtn" disabled>탈출문 열기</button>
+    </div>
+  </section>
+
+  <section id="s-floor" hidden>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <button class="btn ghost" id="backBld" style="font-size:19px;min-height:52px;padding:8px 16px">◀ 건물</button>
+        <h2 id="floorTitle" style="font-size:clamp(28px,6vw,40px)"></h2>
+      </div>
+      <p style="margin:8px 0 0" id="floorSub"></p>
+      <div class="fig" id="floorFig"></div>
+      <div class="legend"><span><i style="background:var(--key)"></i>열쇠 미션</span><span><i style="background:#cfd5dd"></i>계단·에스컬레이터 등</span><span><i style="background:var(--ok)"></i>미션 성공</span></div>
+      <div class="rlist" id="roomList"></div>
+    </div>
+  </section>
+
+<style>
+.ck{display:grid;gap:10px;margin:8px 0}
+.ckrow{border:3px solid var(--line);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+.ckrow p{margin:0;font-weight:700;font-size:18px}
+.ckb{display:flex;gap:6px}
+.ckb button{min-width:56px;min-height:52px;border:3px solid var(--line);background:var(--chip);border-radius:14px;font-family:Jua;font-size:22px}
+.ckb button.on[data-v=o]{background:var(--ok);border-color:var(--ok);color:#fff}
+.ckb button.on[data-v=x]{background:var(--bad);border-color:var(--bad);color:#fff}
+.ckb button.on[data-v=q]{background:#8D96A3;border-color:#8D96A3;color:#fff}
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.faces button{border:3px solid var(--line);background:var(--card);border-radius:18px;padding:10px 6px;font-family:Jua;font-size:19px;display:grid;justify-items:center;gap:4px;min-height:96px}
+.faces svg{width:48px;height:48px}
+.faces button.on{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--card))}
+.ex{background:var(--chip);border-radius:20px;padding:14px 16px;margin-bottom:10px}
+.ex .big{font-family:Jua;font-size:clamp(52px,13vw,76px);text-align:center;color:var(--or);line-height:1.1}
+.ex .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.bubble{background:var(--card);border:3px solid var(--or);border-radius:20px 20px 20px 4px;padding:12px 16px;font-family:Jua;font-size:24px;margin:8px 0}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(8,16,30,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet>.card{width:min(820px,100%);max-height:94vh;overflow:auto;margin:0;border-radius:28px 28px 0 0;padding-bottom:30px}
+@media(min-width:700px){.sheet{align-items:center}.sheet>.card{border-radius:28px}}
+.shead{display:flex;align-items:flex-start;gap:12px;margin-bottom:8px}
+.shead h2{font-size:clamp(28px,6vw,38px)}
+.shead .x{margin-left:auto;border:0;background:var(--chip);border-radius:50%;width:48px;height:48px;font-size:22px;flex:none}
+.role{background:var(--chip);border-radius:18px;padding:12px 16px;font-size:18px;margin:8px 0 12px}
+.photo{margin-top:12px;border:3px dashed var(--line);border-radius:22px;min-height:220px;display:grid;place-items:center;overflow:hidden;background:var(--chip)}
+.photo img{width:100%;max-height:360px;object-fit:contain;display:block}
+.won{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(8,16,30,.7);color:#fff;text-align:center}
+.won svg{width:160px;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(0) rotate(-90deg)}}
+.won h2{font-size:44px;margin-top:10px}
+.cf{position:fixed;top:-20px;width:12px;height:18px;z-index:61;animation:fall 1.8s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:600px){.ckrow{grid-template-columns:minmax(0,1fr)}.ckb button{flex:1}.opt{font-size:18px}}
+</style>
+  <section id="s-final" hidden><div class="card" id="finalCard"></div></section>
+
+<style>
+.res-row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:14px 0;border-top:2px solid var(--line)}
+.res-row img,.res-row .noimg{width:110px;height:110px;object-fit:cover;border-radius:16px;background:var(--chip);display:grid;place-items:center;color:var(--soft);font-size:13px}
+.res-row h3{font-size:22px}
+.res-row p{margin:2px 0;font-size:16px}
+.tag{display:inline-block;background:var(--chip);border-radius:99px;padding:0 10px;font-size:14px;margin-left:6px;font-family:"Noto Sans KR";vertical-align:middle}
+.meter{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 4px;max-width:320px}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.saveimg{width:100%;border-radius:16px;border:2px solid var(--line)}
+@media(max-width:600px){.res-row{grid-template-columns:80px minmax(0,1fr)}.res-row img,.res-row .noimg{width:80px;height:80px}}
+</style>
+  <section id="s-result" hidden>
+    <div class="hero"><h1>탈출 성공!</h1><p>나의 이동권 조사 결과지</p></div>
+    <div class="card" id="resultCard"></div>
+    <div class="card" style="text-align:center">
+      <button class="btn w" id="saveBtn">결과지 사진으로 저장하기</button>
+      <p class="hint" id="saveMsg"></p>
+      <div id="saveOut"></div>
+      <button class="link" id="resetBtn">새 탐험가로 처음부터 시작</button>
+    </div>
+  </section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="card" id="sheetCard" role="dialog" aria-modal="true"></div></div>
+<div class="won" id="won" hidden><div><svg viewBox="0 0 100 100"><use href="#keyI"/></svg><h2 id="wonT">열쇠 획득!</h2><p id="wonS" style="font-size:20px"></p></div></div>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="keyI" viewBox="0 0 100 100"><circle cx="30" cy="50" r="22" fill="#FFC531" stroke="#B5830A" stroke-width="5"/><circle cx="30" cy="50" r="8" fill="#B5830A"/><rect x="48" y="44" width="46" height="12" rx="4" fill="#FFC531" stroke="#B5830A" stroke-width="4"/><rect x="74" y="54" width="9" height="16" rx="2" fill="#FFC531" stroke="#B5830A" stroke-width="4"/><rect x="86" y="54" width="7" height="11" rx="2" fill="#FFC531" stroke="#B5830A" stroke-width="4"/></symbol>
+<symbol id="keyO" viewBox="0 0 100 100"><circle cx="30" cy="50" r="22" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="5" stroke-dasharray="7 6"/><rect x="48" y="44" width="46" height="12" rx="4" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="4" stroke-dasharray="7 6"/></symbol>
+<symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="fc0" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#5CC98F"/><circle cx="17" cy="20" r="3" fill="#123"/><circle cx="31" cy="20" r="3" fill="#123"/><path d="M14 29q10 10 20 0" stroke="#123" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="fc1" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#FFD25A"/><circle cx="17" cy="20" r="3" fill="#123"/><circle cx="31" cy="20" r="3" fill="#123"/><path d="M15 31h18" stroke="#123" stroke-width="3.5" stroke-linecap="round"/></symbol>
+<symbol id="fc2" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#F27A7F"/><circle cx="17" cy="20" r="3" fill="#123"/><circle cx="31" cy="20" r="3" fill="#123"/><path d="M14 35q10 -10 20 0" stroke="#123" stroke-width="3.5" fill="none" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='sfh-mobility-escape-v1';
+const FACE=['편해요','보통이에요','불편해요'];
+
+/* ---------- 미션 데이터 ---------- */
+const M={
+ bus:{name:'버스 정류장',short:'정류장',floor:'1F',role:'버스를 타고 오는 사람이 내리는 곳',role2:'정류장에서 건물 입구까지 가는 길을 살펴봐요.',mission:'입구까지 가는 길 조사',
+  qs:[{t:'choose',q:'휠체어를 탄 사람이 타기 쉬운 버스는 무엇일까요?',opts:['저상버스 (바닥이 낮은 버스)','2층 버스','계단이 높은 버스'],a:0},
+      {t:'text',blank:'시각장애인이 발로 느끼며 걷는 노란 길은 점자 ___',a:['블록','블럭'],show:'블록',hint:'노란색 네모 모양이에요. (ㅂㄹ)'}],
+  act:{ex:{t:'watch',label:'정류장에서 건물 입구까지 걸어가는 시간을 재요.',short:'입구까지 걸린 시간'},
+   items:['정류장에서 건물 입구가 보여요','가는 길에 점자블록이 있어요','길에 턱이나 계단이 없어요','횡단보도 신호등이 소리로 알려줘요','입구로 가는 표지판이 있어요']}},
+ park:{name:'장애인 주차구역',short:'주차',floor:'B1',role:'장애인 자동차 표지가 붙은 차만 세울 수 있는 넓은 주차 칸',role2:'주차구역에서 엘리베이터까지 얼마나 먼지 살펴봐요.',mission:'엘리베이터까지 거리 조사',
+  qs:[{t:'choose',q:'장애인 주차구역 바닥에 그려진 그림은 무엇일까요?',opts:['휠체어 그림','자동차 그림','별 그림'],a:0},
+      {t:'text',blank:'장애인 주차구역은 일반 칸보다 더 ___어요.',a:['넓'],show:'넓',hint:'휠체어가 타고 내릴 공간이 필요해요. (ㄴ)'}],
+  act:{ex:{t:'count',label:'장애인 주차구역에서 엘리베이터까지 몇 걸음인지 세요. 한 걸음마다 버튼을 눌러요!',short:'엘리베이터까지',unit:'걸음',step:1},
+   items:['장애인 주차구역 표지판이 있어요','바닥에 휠체어 그림이 있어요','엘리베이터와 가까워요','다른 차가 막고 있지 않아요','엘리베이터까지 길에 턱이 없어요']}},
+ door:{name:'주 출입구',short:'출입구',floor:'1F',role:'건물 안으로 들어가는 가장 큰 문',role2:'휠체어, 유모차도 쉽게 들어갈 수 있는지 살펴봐요.',mission:'턱·경사로·자동문 조사',
+  qs:[{t:'choose',q:'휠체어가 계단 대신 올라가는 비스듬한 길은 무엇일까요?',opts:['경사로','미끄럼틀','에스컬레이터'],a:0},
+      {t:'text',blank:'다가가면 저절로 열리는 문은 ___문',a:['자동'],hint:'혼자서 움직인다는 뜻이에요. (ㅈㄷ)'}],
+  act:{items:['입구 앞에 턱이 없어요','경사로가 있어요','자동문이 잘 열려요','문이 넓어서 휠체어가 지나갈 수 있어요','입구 가까이에 층별 안내도가 있어요']}},
+ info:{name:'안내데스크',short:'안내',floor:'1F',role:'길을 묻고 도움을 받을 수 있는 곳',role2:'휠체어를 빌릴 수 있는지 직접 물어봐요.',mission:'직접 물어보기',
+  qs:[{t:'choose',q:'안내데스크에서 할 수 있는 일은 무엇일까요?',opts:['옷 사기','길 묻기, 휠체어·유모차 빌리기','밥 먹기'],a:1},
+      {t:'text',blank:'도움이 필요하면 “___ 주세요.”라고 말해요.',a:['도와'],hint:'도움을 부탁하는 말이에요. (ㄷㅇ)'}],
+  act:{ex:{t:'ask',script:'안녕하세요. 휠체어를 빌릴 수 있나요?',short:'안내데스크에 직접 물어봤어요'},
+   items:['안내데스크를 찾기 쉬워요','휠체어를 빌릴 수 있어요','점자 안내도나 음성 안내가 있어요','직원이 친절하게 알려줬어요']}},
+ elev:{name:'엘리베이터',short:'EV',floor:'2F',role:'층과 층 사이를 오르내리는 기계',role2:'휠체어, 유모차 이용자에게 꼭 필요해요. 찾기 쉬운지, 오래 기다리는지 살펴봐요.',mission:'위치·대기시간 조사',
+  qs:[{t:'choose',q:'엘리베이터 버튼 옆에 있는, 손으로 만져서 읽는 글자는 무엇일까요?',opts:['한자','점자','영어'],a:1},
+      {t:'choose',q:'휠체어를 탄 사람이 누르기 좋은 버튼은 어디에 있을까요?',opts:['천장에 있는 버튼','손이 닿는 낮은 곳의 버튼','버튼이 없어요'],a:1}],
+  act:{ex:{t:'watch',label:'버튼을 누르고, 엘리베이터 문이 열릴 때까지 기다린 시간을 재요.',short:'기다린 시간'},
+   items:['엘리베이터가 눈에 잘 띄어요','표지판을 보고 찾아갈 수 있어요','점자 버튼이 있어요','몇 층인지 소리로 알려줘요','휠체어가 들어갈 만큼 넓어요']}},
+ path:{name:'쇼핑몰 통로',short:'통로',floor:'2F',role:'가게와 가게 사이를 걸어 다니는 길',role2:'휠체어가 충분히 지나갈 수 있는지 살펴봐요.',mission:'통로 폭과 장애물 조사',
+  qs:[{t:'choose',q:'통로에서 휠체어가 지나가기 어렵게 만드는 것은 무엇일까요?',opts:['평평한 바닥','통로에 놓인 물건과 광고판','넓은 길'],a:1},
+      {t:'choose',q:'휠체어가 편하게 지나가려면 통로 폭이 약 얼마 이상이면 좋을까요?',opts:['50cm','1.2m','5cm'],a:1,hint:'어른이 팔을 쭉 벌린 길이보다 조금 짧아요.'}],
+  act:{ex:{t:'count',label:'친구들과 통로에 나란히 서 봐요. 몇 명이 함께 설 수 있나요? (다른 사람 길은 막지 않아요!)',short:'나란히 선 사람',unit:'명',step:1},
+   items:['통로가 넓어요','바닥이 평평하고 미끄럽지 않아요','길을 막는 물건이 없어요','중간에 쉴 수 있는 의자가 있어요','그림과 글자 표지판이 잘 보여요']}},
+ toilet:{name:'장애인 화장실',short:'화장실',floor:'3F',role:'휠체어를 탄 사람도 편하게 쓸 수 있는 넓은 화장실',role2:'위치를 찾기 쉬운지, 안이 실제로 쓰기 편한지 살펴봐요.',mission:'위치와 편의성 조사',
+  qs:[{t:'choose',q:'장애인 화장실 안에 꼭 있어야 하는 것은 무엇일까요?',opts:['노래방 기계','안전 손잡이와 비상벨','침대'],a:1},
+      {t:'text',blank:'장애인 화장실은 휠체어가 돌 수 있게 ___어요.',a:['넓'],show:'넓',hint:'좁다의 반대말이에요. (ㄴ)'}],
+  act:{items:['표지판을 보고 찾을 수 있어요','문이 쉽게 열려요 (자동문·미닫이문)','안이 넓어요','안전 손잡이가 있어요','비상벨이 있어요','세면대가 낮아요']}}
+};
+const ORDER=['bus','park','door','info','elev','path','toilet'];
+const MIDS=ORDER;
+
+/* ---------- 층 데이터 (12 x 8 평면) ---------- */
+const F=(n,x,y,w,h,k,o={})=>({n,x,y,w,h,k,...o});
+const FLOORS=[
+ {id:'3F',label:'3층',color:'#9B7BE0',list:'장애인 화장실 · 유아휴게실 · 식당가',rooms:[
+  F('엘리베이터',0,0,2.4,1.8,'fac'),F('에스컬레이터',9.4,0,2.6,1.6,'fac'),
+  F('장애인 화장실',0,2.4,3.4,2.8,'m',{m:'toilet'}),F('일반 화장실',0,5.8,3.4,2.2,'fac'),
+  F('유아휴게실',4,0,3.8,2.4,'i',{info:'아기를 데려온 가족이 쉬고, 기저귀를 가는 곳이에요. 유모차가 들어가기 쉬운지 봐요.'}),
+  F('식당가',4,3,8,5,'i',{info:'밥을 먹는 곳이에요. 휠체어로 들어갈 수 있는 식탁 자리가 있는지 살펴봐요.'})]},
+ {id:'2F',label:'2층',color:'#22AE9D',list:'엘리베이터 · 쇼핑몰 통로 · 매장 · 휴게 의자',rooms:[
+  F('엘리베이터',0,0,3,2.6,'m',{m:'elev'}),F('에스컬레이터',9.4,0,2.6,1.6,'fac'),
+  F('매장 A',3.6,0,5.2,2.6,'i',{info:'물건을 파는 가게예요. 가게 입구에 턱이 있는지 봐요.'}),
+  F('쇼핑몰 통로',0,3.2,12,1.8,'m',{m:'path'}),
+  F('매장 B',0,5.6,6,2.4,'i',{info:'가게 안 통로도 휠체어가 지나갈 만큼 넓은지 살짝 들여다봐요.'}),
+  F('휴게 의자',6.6,5.6,5.4,2.4,'i',{info:'걷다가 힘들 때 쉬는 의자예요. 어르신과 장애인에게 꼭 필요해요.'})]},
+ {id:'1F',label:'1층',color:'#EF6B4A',list:'버스 정류장(밖) · 주 출입구 · 안내데스크 · 광장',rooms:[
+  F('버스 정류장(밖)',0,0,4.4,2.2,'m',{m:'bus',out:1}),
+  F('엘리베이터',5,0,2.2,1.6,'fac'),F('에스컬레이터',9.4,0,2.6,1.6,'fac'),
+  F('주 출입구',0,2.8,3,2.4,'m',{m:'door'}),F('안내데스크',3.6,2.8,3.4,2.4,'m',{m:'info'}),
+  F('매장',7.6,2.2,4.4,3,'i',{info:'1층에도 여러 가게가 있어요. 입구가 넓은 가게, 좁은 가게를 비교해 봐요.'}),
+  F('휴게 의자',0,5.8,3,2.2,'i',{info:'출입구 가까운 곳에 쉴 수 있는 자리가 있는지 봐요.'}),
+  F('중앙 광장',3.6,5.8,8.4,2.2,'i',{info:'넓은 광장이에요. 사람이 많을 때 휠체어가 지나가기 어려운지 살펴봐요.'})]},
+ {id:'B1',label:'지하 1층',color:'#4BA3E3',list:'장애인 주차구역 · 주차장 · 쇼핑몰 연결 통로',rooms:[
+  F('엘리베이터 홀',0,0,2.6,1.8,'fac'),F('계단',10,0,2,1.6,'fac'),
+  F('장애인 주차구역',0,2.4,3.6,3.2,'m',{m:'park'}),
+  F('주차장 A',4.2,0.2,5.2,4.4,'i',{info:'자동차를 세우는 곳이에요. 차가 다니니 꼭 걸어서, 보행 통로로만 다녀요.'}),
+  F('출구 안내판',10,2.2,2,2.6,'i',{info:'나가는 길을 알려주는 표지판이에요. 글자와 그림이 잘 보이는지 봐요.'}),
+  F('쇼핑몰 연결 통로',0,6.2,3.6,1.8,'i',{info:'주차장에서 쇼핑몰 안으로 들어가는 길이에요. 문과 턱이 있는지 살펴봐요.'}),
+  F('주차장 B',4.2,5.2,7.8,2.8,'i',{info:'넓은 주차장이에요. 장애인 주차구역과 비교하면 칸의 너비가 어떻게 다른가요?'})]}
+];
+
+/* ---------- 상태 ---------- */
+let S=load()||fresh();
+function fresh(){return{name:'',unlocked:false,done:{},seen:{},match:false,reflect:null,finished:false}}
+function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){try{const t={...S,done:Object.fromEntries(Object.entries(S.done).map(([k,v])=>[k,{...v,photo:null}]))};localStorage.setItem(LS,JSON.stringify(t))}catch(e2){}}}
+const keysN=()=>MIDS.filter(id=>S.done[id]).length;
+
+/* ---------- 소리 & 읽어주기 ---------- */
+let AC=null;
+function tone(fs,d=.14,type='sine'){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8})}catch(e){}}
+const sOk=()=>tone([523,659,784]),sBad=()=>tone([220,180],.18,'square'),sKey=()=>tone([523,659,784,1046,1318],.16,'triangle');
+let TTS=null;
+if(window.claude&&claude.use)claude.use('tts').then(t=>{TTS=t}).catch(()=>{});
+function speak(text){if(TTS){TTS.speak(text,{language:'ko'}).catch(()=>webSpeak(text));return}webSpeak(text)}
+function webSpeak(text){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const spk=t=>`<button class="speak" data-say="${esc(t)}" aria-label="읽어주기"><svg><use href="#spk"/></svg></button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+/* ---------- 화면 전환 ---------- */
+const SCREENS=['start','building','floor','final','result'];
+function show(n){SCREENS.forEach(s=>$('#s-'+s).hidden=s!==n);$('#top').hidden=n==='start';topBar();window.scrollTo(0,0)}
+function topBar(){$('#who').textContent=(S.name||'탐험가')+' 탐험가';
+  $('#keybar').innerHTML=MIDS.map((_,i)=>`<svg><use href="#${i<keysN()?'keyI':'keyO'}"/></svg>`).join('')}
+
+/* ---------- 문제 컴포넌트 ---------- */
+const norm=s=>String(s||'').toLowerCase().replace(/[\s.,!?·'"‘’“”()~\-]/g,'');
+const right=(q,v)=>{const n=norm(v);if(!n)return false;return q.a.some(a=>{const k=norm(a);return q.exact?n===k:n.includes(k)})};
+function ansBox(id,ph){return`<div style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="${id}" autocomplete="off" placeholder="${esc(ph||'여기에 답을 써요')}" style="flex:1 1 220px;font-size:22px"><button class="btn" data-chk="${id}" style="flex:none">확인</button></div>`}
+function solvedView(q,box,onNext){
+  const ans=q.t==='choose'?q.opts[q.a]:q.t==='multi'?q.items.map((it,i)=>`${i+1}. ${it.a[0]}`).join('   '):(q.show||q.a[0]);
+  const title=q.blank?q.blank.replace('___',`[ ${ans} ]`):q.q;
+  box.innerHTML=`<div class="qt">${esc(title)}</div><div class="hintbox" style="display:block;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))"><b>이미 맞힌 문제예요!</b><br>정답: <span class="jua" style="font-size:22px">${esc(ans)}</span></div><div style="margin-top:18px"><button class="btn w" id="solvedNext">다음 ▶</button></div>`;
+  box.querySelector('#solvedNext').onclick=onNext;
+}
+const backBtn=(id,label='◀ 이전')=>`<button class="btn ghost" id="${id}" style="font-size:19px;min-height:50px;padding:6px 18px;margin-bottom:10px">${label}</button>`;
+function renderQ(q,box,onOk){
+  const say=q.blank?q.blank.replace('___','빈칸')+'. 빈칸에 들어갈 말을 써요.':q.q;
+  let h='';
+  if(q.t==='text'){
+    if(q.blank){const [a,b]=q.blank.split('___');h=`<div class="qnum">빈칸에 알맞은 말을 써요</div> ${spk(say)}<div class="sent">${esc(a)}<span class="blank" id="bl">?</span>${esc(b)}</div>`}
+    else h=`<div class="qt">${esc(q.q)} ${spk(say)}</div>`;
+    h+=ansBox('qa')+`<div class="hintbox" id="hb"></div><button class="link" id="hbtn">힌트 보기</button>`;
+  }else if(q.t==='choose'){
+    h=`<div class="qnum">알맞은 답을 골라요</div><div class="qt">${esc(q.q)} ${spk(q.q+' '+q.opts.map((o,i)=>(i+1)+'번 '+o).join(', '))}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><b>${i+1}</b>${esc(o)}</button>`).join('')}</div><div class="hintbox" id="hb"></div>${q.hint?'<button class="link" id="hbtn">힌트 보기</button>':''}`;
+  }else if(q.t==='multi'){
+    h=`<div class="qt">${esc(q.q)} ${spk(q.q)}</div>`+q.items.map((it,i)=>`<label class="f" for="mq${i}"><span class="qnum" style="font-size:15px">${i+1}</span> ${esc(it.q)}</label>
+      <div style="display:flex;gap:10px;align-items:center"><input type="text" id="mq${i}" autocomplete="off" style="font-size:20px"><span id="mk${i}" style="flex:none;width:40px;font-family:Jua;font-size:26px"></span></div>`).join('')
+      +`<div style="margin-top:18px"><button class="btn w" data-chk="multi">모두 확인</button></div><div class="hintbox" id="hb"></div><button class="link" id="hbtn">힌트 보기</button>`;
+  }
+  box.innerHTML=h+`<div class="fb" aria-live="polite"></div>`;
+  const fb=box.querySelector('.fb'),hb=box.querySelector('#hb');let tries=0;
+  const good=()=>{sOk();fb.className='fb ok';fb.textContent='딩동댕! 정답이에요!';setTimeout(onOk,800)};
+  const showHint=()=>{if(!q.hint)return;hb.innerHTML=`<b>힌트</b> ${esc(q.hint)}`;hb.style.display='block'};
+  const showAnswer=()=>{const t=q.t==='multi'?q.items.map((it,i)=>`${i+1}. ${it.a[0]}`).join('  '):(q.show||q.a[0]);
+    hb.innerHTML=`<b>정답을 보고 똑같이 써 봐요</b><br><span class="jua" style="font-size:24px">${esc(t)}</span>`;hb.style.display='block'};
+  const bad=(el,msg)=>{sBad();tries++;fb.className='fb bad';fb.textContent=msg;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');
+    if(tries===2)showHint();if(tries>=4)showAnswer()};
+  const hbtn=box.querySelector('#hbtn');if(hbtn)hbtn.onclick=showHint;
+  if(q.t==='choose')box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    if(+b.dataset.i===q.a){b.classList.add('ok');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);good()}
+    else{b.classList.add('no');b.disabled=true;sBad();tries++;fb.className='fb bad';fb.textContent='다시 골라 볼까요?';if(tries===1)showHint()}});
+  if(q.t==='text'){
+    const inp=box.querySelector('#qa');
+    const chk=()=>{const v=inp.value;if(!norm(v)){fb.className='fb bad';fb.textContent='답을 먼저 써 주세요.';inp.focus();return}
+      if(right(q,v)){const bl=box.querySelector('#bl');if(bl){bl.textContent=q.show||q.a[0];bl.classList.add('ok')}inp.disabled=true;box.querySelector('[data-chk]').disabled=true;good()}
+      else bad(inp,tries>=1?'아쉬워요! 힌트를 보고 다시 써 볼까요?':'다시 생각해 볼까요?')};
+    box.querySelector('[data-chk]').onclick=chk;
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chk()}};
+  }
+  if(q.t==='multi'){
+    box.querySelector('[data-chk]').onclick=()=>{let ok=0,first=null;
+      q.items.forEach((it,i)=>{const inp=box.querySelector('#mq'+i),mk=box.querySelector('#mk'+i),r=right(it,inp.value);
+        mk.textContent=r?'O':'X';mk.style.color=r?'var(--ok)':'var(--bad)';inp.style.borderColor=r?'var(--ok)':'var(--bad)';if(r){ok++;inp.disabled=true}else if(!first)first=inp});
+      if(ok===q.items.length)good();else bad(first,`${ok}개 맞았어요! X 표시된 칸을 다시 써 봐요.`)};
+  }
+}
+
+/* ---------- 1. 시작 : 공공장소 예절 퀴즈 ---------- */
+const START_Q=[
+ {t:'choose',q:'엘리베이터에 휠체어나 유모차가 기다리고 있어요. 어떻게 할까요?',opts:['내가 먼저 뛰어서 타요','휠체어·유모차가 먼저 타도록 양보해요','문을 막고 서 있어요'],a:1},
+ {t:'text',blank:'엘리베이터에서는 내리는 사람이 먼저! 그다음에 ___요.',a:['타'],show:'타',hint:'엘리베이터 안으로 들어가는 것이에요. (ㅌ)'},
+ {t:'choose',q:'장애인 주차구역에는 어떤 차를 세울 수 있을까요?',opts:['아무 차나 세워요','장애인 자동차 표지가 붙은 차만 세워요','잠깐이면 누구나 세워요'],a:1},
+ {t:'choose',q:'쇼핑몰에서 친구나 선생님을 잃어버렸어요. 어떻게 할까요?',opts:['밖으로 나가 혼자 집에 가요','울면서 뛰어다녀요','그 자리에서 기다리거나, 직원이나 안내데스크에 도움을 청해요'],a:2}];
+let startMax=0;
+function renderStart(step=0){
+  const c=$('#startCard');startMax=Math.max(startMax,step);
+  if(step<START_Q.length){
+    c.innerHTML=`${step>0?backBtn('bkS'):''}<span class="qnum" style="background:#22AE9D">공공장소 예절 퀴즈</span>
+    <div class="steps">${START_Q.map((_,i)=>`<span class="${i<step?'ok':i===step?'on':''}"></span>`).join('')}</div><p class="hint">자물쇠 비밀번호 ${step+1} / ${START_Q.length}</p><div id="sq"></div>`;
+    const nx=()=>renderStart(step+1);
+    if(step<startMax)solvedView(START_Q[step],$('#sq'),nx);else renderQ(START_Q[step],$('#sq'),nx);
+    if(step>0)$('#bkS').onclick=()=>renderStart(step-1);return}
+  c.innerHTML=`${backBtn('bkS')}<h2 style="font-size:32px">자물쇠가 풀렸어요!</h2>
+  <p>오늘 우리는 <b>이동권 탐험대</b>예요. 누구나, 휠체어를 타도, 눈이 잘 안 보여도 쇼핑몰을 편하게 다닐 수 있는지 직접 살펴봐요.</p>
+  <ul style="font-size:18px;line-height:1.9;padding-left:22px;margin:8px 0"><li>뛰지 않고 걸어요.</li><li>작은 목소리로 말해요.</li><li>사진은 시설만 찍고, 다른 사람 얼굴은 찍지 않아요.</li><li>선생님, 친구와 함께 다녀요.</li></ul>
+  <label class="f" for="nm">탐험가 이름을 적어요</label><input type="text" id="nm" maxlength="12" placeholder="예: 김하늘" value="${esc(S.name)}">
+  <div style="margin-top:20px"><button class="btn w" id="goIn">스타필드 하남으로 들어가기 ▶</button></div><div class="fb bad" id="nmfb"></div>`;
+  $('#goIn').onclick=()=>{const v=$('#nm').value.trim();if(!v){$('#nmfb').textContent='이름을 적어 주세요!';return}
+    S.name=v;S.unlocked=true;save();sKey();renderBuilding();show('building')};
+  $('#bkS').onclick=()=>{S.name=$('#nm').value.trim();renderStart(START_Q.length-1)};
+}
+
+/* ---------- 아이소메트릭 그리기 ---------- */
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.round(a<0?v*(1+a):v+(255-v)*a).toString(16).padStart(2,'0');return'#'+f(n>>16)+f(n>>8&255)+f(n&255)};
+function iso(s,ox,oy){return(x,y,z=0)=>[ox+(x-y)*s*.866,oy+(x+y)*s*.5-z]}
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+function block(P,x,y,w,h,z0,z1,col){
+  const top=[P(x,y,z1),P(x+w,y,z1),P(x+w,y+h,z1),P(x,y+h,z1)];
+  const R=[P(x+w,y,z1),P(x+w,y+h,z1),P(x+w,y+h,z0),P(x+w,y,z0)];
+  const L=[P(x,y+h,z1),P(x+w,y+h,z1),P(x+w,y+h,z0),P(x,y+h,z0)];
+  return`<polygon points="${pts(top)}" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><polygon points="${pts(R)}" fill="${shade(col,-.18)}"/><polygon points="${pts(L)}" fill="${shade(col,-.32)}"/>`;
+}
+
+/* ---------- 2. 건물 전체 ---------- */
+function renderBuilding(){
+  const s=14,gap=112,P0=FLOORS.length-1;let svg='',ground=0;
+  [...FLOORS].reverse().forEach((f,i)=>{
+    const oy=20+(P0-i)*gap,P=iso(s,0,oy+18);
+    const ms=[...new Set(f.rooms.filter(r=>r.k==='m').map(r=>r.m))];
+    let g=block(P,0,0,12,8,0,18,f.color);
+    [...f.rooms].sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(r=>{
+      const c=r.k==='fac'?'#d6dbe2':r.k==='m'?(S.done[r.m]?'#7FD8AE':'#FFE07A'):shade(f.color,.55);
+      g+=block(P,r.x+.15,r.y+.15,r.w-.3,r.h-.3,18,r.k==='m'?27:22,c)});
+    const [rx,ry]=P(12,0,18);
+    g+=`<text x="${rx+22}" y="${ry+4}" font-family="Jua" font-size="34" fill="#fff" stroke="${shade(f.color,-.35)}" stroke-width="5" paint-order="stroke">${f.id}</text>
+    <text x="${rx+24}" y="${ry+30}" font-family="Jua" font-size="17" fill="var(--ink)">${esc(f.label)}</text>`;
+    let bx=rx+24;ms.forEach(m=>{const nm=M[m].short,bw=nm.length*15+24;g+=`<g transform="translate(${bx},${ry+40})"><rect width="${bw}" height="28" rx="14" fill="${S.done[m]?'#1FA36B':'#FFC531'}"/><text x="${bw/2}" y="19" text-anchor="middle" font-family="Jua" font-size="14" fill="${S.done[m]?'#fff':'#5a3d00'}">${esc(nm)}</text></g>`;bx+=bw+6});
+    if(f.id==='1F')ground=oy+gap+56;
+    svg+=`<g class="floor" tabindex="0" role="button" aria-label="${esc(f.label)} 보기" data-f="${f.id}">${g}</g>`;
+  });
+  svg+=`<g style="pointer-events:none"><line x1="-130" x2="160" y1="${ground}" y2="${ground}" stroke="#2B4C7E" stroke-width="3" stroke-dasharray="10 7"/><rect x="-132" y="${ground-15}" width="150" height="30" rx="15" fill="#2B4C7E"/><text x="-57" y="${ground+6}" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">▼ 여기부터 땅 아래</text></g>`;
+  $('#bldFig').innerHTML=`<svg viewBox="-135 0 600 ${20+P0*gap+170}" role="img" aria-label="스타필드 하남 입체 구조도">${svg}</svg>`;
+  $('#bldFig').querySelectorAll('.floor').forEach(g=>{g.onclick=()=>openFloor(g.dataset.f);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')openFloor(g.dataset.f)}});
+  const next=ORDER.find(id=>!S.done[id]);
+  $('#orderList').innerHTML=ORDER.map((id,i)=>`<button data-go="${id}" class="${S.done[id]?'done':id===next?'next':''}"><i>${S.done[id]?'✓':i+1}</i>${esc(M[id].name)} <small>${M[id].floor}</small></button>`).join('');
+  $('#orderList').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openFloor(M[b.dataset.go].floor));
+  $('#doorSlots').innerHTML=MIDS.map((_,i)=>`<svg viewBox="0 0 100 100" style="background:${i<keysN()?'transparent':'#B5BCC6'};border-radius:50%"><use href="#${i<keysN()?'keyI':'keyO'}"/></svg>`).join('')+`<span class="jua" style="font-size:22px;align-self:center;margin-left:6px">${keysN()} / ${MIDS.length}</span>`;
+  $('#doorBtn').disabled=keysN()<MIDS.length;
+  topBar();
+}
+
+/* ---------- 3. 층 세부 ---------- */
+let curFloor=null;
+function openFloor(id){curFloor=id;renderFloor();show('floor')}
+function renderFloor(){
+  const f=FLOORS.find(x=>x.id===curFloor),P=iso(36,262,70);
+  $('#floorTitle').textContent=`${f.id} · ${f.label}`;$('#floorSub').textContent=f.list;
+  let g=block(P,0,0,12,8,-16,0,shade(f.color,.25)),marks='';
+  f.rooms.map((r,i)=>({...r,i})).sort((a,b)=>(a.x+a.y)-(b.x+b.y)).forEach(r=>{
+    const done=r.k==='m'&&S.done[r.m],seen=S.seen[f.id+r.n];
+    const col=r.k==='fac'?'#d6dbe2':r.k==='m'?(done?'#7FD8AE':(r.out?'#B9E58C':'#FFE07A')):(seen?shade(f.color,.35):shade(f.color,.6));
+    const z=r.k==='m'?26:r.k==='fac'?8:16;
+    const [cx,cy]=P(r.x+r.w/2,r.y+r.h/2,z);
+    const words=r.n.length>5&&r.w<6?r.n.split(/(?=\()| /):[r.n];
+    const fs=r.k==='fac'?12:Math.min(19,Math.max(13,r.w*4.6));
+    const txt=`<text x="${cx}" y="${cy-(words.length-1)*fs*.55+fs*.35}" text-anchor="middle" font-family="Jua" font-size="${fs}" fill="#1E2430">${words.map((w,j)=>`<tspan x="${cx}" dy="${j?fs*1.1:0}">${esc(w)}</tspan>`).join('')}</text>`;
+    const tap=r.k!=='fac';
+    g+=`<g class="room ${tap?'tap':''}" ${tap?`data-r="${r.i}" role="button" tabindex="0" aria-label="${esc(r.n)}"`:''}>${block(P,r.x+.08,r.y+.08,r.w-.16,r.h-.16,0,z,col)}${txt}</g>`;
+    if(r.k==='m'){
+      marks+=`<g class="${done?'':'bob'}" style="pointer-events:none"><g transform="translate(${cx-22},${cy-78})">${done?`<circle cx="22" cy="22" r="22" fill="#1FA36B"/><path d="M11 23l8 8 15-17" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>`:`<circle cx="22" cy="22" r="23" fill="#fff" stroke="#B5830A" stroke-width="3"/><use href="#keyI" x="4" y="4" width="36" height="36"/>`}</g></g>`}
+  });
+  $('#floorFig').innerHTML=`<svg viewBox="0 -10 640 470" role="img" aria-label="${esc(f.label)} 구조도">${g}${marks}</svg>`;
+  $('#floorFig').querySelectorAll('[data-r]').forEach(el=>{const go=()=>openRoom(f,f.rooms[+el.dataset.r]);el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $('#roomList').innerHTML=f.rooms.map((r,i)=>{if(r.k==='fac')return'';
+    const nm=r.k==='m'?M[r.m].name:r.n,d=r.k==='m'&&S.done[r.m];
+    return`<button data-r="${i}" class="${r.k==='m'?'m':''} ${d?'d':''}">${d?'✓ ':''}${esc(nm)}<small>${r.k==='m'?(d?'미션 성공!':'열쇠 미션: '+esc(M[r.m].mission)):S.seen[f.id+r.n]?'살펴봤어요':'눌러서 알아보기'}</small></button>`}).join('');
+  $('#roomList').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>openRoom(f,f.rooms[+b.dataset.r]));
+}
+function openRoom(f,r){if(r.k==='m')openMission(r.m);else openInfo(f,r)}
+
+/* ---------- 시트(팝업) ---------- */
+const sheet=$('#sheet'),sc=$('#sheetCard');
+let timerId=null;
+function openSheet(h){sc.innerHTML=h;sheet.hidden=false;sc.scrollTop=0;sc.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet)}
+function closeSheet(){sheet.hidden=true;clearInterval(timerId);if(!$('#s-floor').hidden)renderFloor();if(!$('#s-building').hidden)renderBuilding();topBar()}
+sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+function openInfo(f,r){
+  const key=f.id+r.n;
+  openSheet(`<div class="shead"><div><span class="qnum">${f.id}</span><h2 style="margin-top:6px">${esc(r.n)}</h2></div><button class="x" data-close aria-label="닫기">✕</button></div>
+  <div class="role">${esc(r.info||'')} ${spk(r.n+'. '+(r.info||''))}</div>
+  <button class="btn w ${S.seen[key]?'green':''}" id="seenBtn">${S.seen[key]?'살펴봤어요 ✓':'여기 살펴봤어요!'}</button>`);
+  $('#seenBtn').onclick=()=>{S.seen[key]=1;save();tone([700]);closeSheet()};
+}
+
+/* ---------- 4. 미션 ---------- */
+let MS=null;
+function openMission(id){
+  const m=M[id];
+  if(S.done[id]){openSheet(`<div class="shead"><div><span class="qnum">${m.floor}</span><h2 style="margin-top:6px">${esc(m.name)}</h2></div><button class="x" data-close aria-label="닫기">✕</button></div>
+    <p class="jua" style="font-size:26px;color:var(--ok)">이미 열쇠를 찾았어요!</p>${S.done[id].photo?`<div class="photo"><img src="${S.done[id].photo}" alt="인증샷"></div>`:''}
+    <p>${recLines(id).map(esc).join('<br>')}</p><button class="btn w ghost" id="redo">미션 다시 하기</button>`);
+    $('#redo').onclick=()=>{delete S.done[id];save();openMission(id)};return}
+  MS={id,step:0,act:{ck:{},ex:0,face:null,memo:''},photo:null,max:0};renderMission();
+}
+function renderMission(){
+  const m=M[MS.id],st=MS.step;clearInterval(timerId);
+  openSheet(`<div class="shead"><div><span class="qnum">${m.floor} · 열쇠 미션</span><h2 style="margin-top:6px">${esc(m.name)}</h2></div><button class="x" data-close aria-label="닫기">✕</button></div>
+  <div class="role"><b>${esc(m.role)}</b><br>${esc(m.role2)} ${spk(m.name+'. '+m.role+'. '+m.role2)}</div>
+  ${backBtn('bkMi',st===0?'◀ 지도로 돌아가기':'◀ 이전')}
+  <div class="steps">${[0,1,2,3].map(i=>`<span class="${i<st?'ok':i===st?'on':''}"></span>`).join('')}</div>
+  <p class="hint">${['퀴즈 1','퀴즈 2','현장 조사','인증샷'][st]} · ${st+1} / 4</p><div id="mbody"></div>`);
+  MS.max=Math.max(MS.max,st);
+  $('#bkMi').onclick=()=>{clearInterval(timerId);if(st===0)closeSheet();else{MS.step--;renderMission()}};
+  const box=$('#mbody');
+  if(st<2){const nx=()=>{MS.step++;renderMission()};if(st<MS.max)solvedView(m.qs[st],box,nx);else renderQ(m.qs[st],box,nx);return}
+  if(st===2){renderAct(m,box);return}
+  box.innerHTML=`<div class="qt">${esc(m.name)} 인증샷을 찍어요! ${spk(m.name+' 인증샷을 찍어요. 시설이 잘 보이게, 다른 사람 얼굴은 나오지 않게 찍어요.')}</div>
+  <p class="hint" style="font-size:16px">시설이 잘 보이게 찍어요. 다른 사람 얼굴은 나오지 않게 해요.</p>
+  <label class="btn w ghost" style="cursor:pointer">사진 찍기 / 고르기<input type="file" accept="image/*" capture="environment" id="ph" hidden></label>
+  <div class="photo" id="pv">${MS.photo?`<img src="${MS.photo}" alt="인증샷">`:'<span class="hint">사진이 여기에 보여요</span>'}</div>
+  <div style="margin-top:18px"><button class="btn w green" id="fin" ${MS.photo?'':'disabled'}>미션 완료! 열쇠 받기</button></div>
+  <div style="text-align:center"><button class="link" id="nophoto">사진 없이 완료하기 (선생님 확인)</button></div>`;
+  $('#ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;MS.photo=await shrink(f);$('#pv').innerHTML=MS.photo?`<img src="${MS.photo}" alt="인증샷">`:'<span class="hint">사진을 불러오지 못했어요. 다시 찍어 주세요.</span>';$('#fin').disabled=!MS.photo};
+  $('#fin').onclick=finishMission;$('#nophoto').onclick=finishMission;
+}
+function shrink(file){return new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res(null);im.src=u})}
+const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+function renderAct(m,box){
+  const a=m.act,A=MS.act,ex=a.ex;let h='';
+  if(ex&&ex.t==='count')h+=`<div class="ex"><p style="margin:0 0 6px;font-weight:700">${esc(ex.label)} ${spk(ex.label)}</p><div class="big" id="exv">${A.ex||0}<span style="font-size:28px"> ${esc(ex.unit)}</span></div>
+    <div class="row"><button class="btn" id="cUp" style="flex:1 1 200px">+1 ${esc(ex.unit)}</button><button class="btn ghost" id="cDn">-1</button><button class="btn ghost" id="cRs">다시</button></div></div>`;
+  if(ex&&ex.t==='watch')h+=`<div class="ex"><p style="margin:0 0 6px;font-weight:700">${esc(ex.label)} ${spk(ex.label)}</p><div class="big" id="exv">${A.ex>0?fmt(A.ex):'00:00'}</div>
+    <div class="row"><button class="btn" id="wGo" style="flex:1 1 200px">시작 ▶</button><button class="btn ghost" id="wRs">다시</button></div>
+    <div style="text-align:center"><button class="link" id="wSk">시간 재기 건너뛰기 (선생님 확인)</button></div></div>`;
+  if(ex&&ex.t==='ask')h+=`<div class="ex"><p style="margin:0;font-weight:700">안내데스크 직원에게 이렇게 말해 봐요. 먼저 읽어주기 버튼으로 연습해요!</p>
+    <div class="bubble">“${esc(ex.script)}” ${spk(ex.script)}</div><button class="btn w ${A.ex?'green':'ghost'}" id="askB">${A.ex?'물어봤어요 ✓':'직접 물어봤어요!'}</button></div>`;
+  h+=`<div class="qt" style="font-size:24px;margin:14px 0 6px">직접 보고 확인해요 ${spk('직접 보고 확인해요. 있으면 O, 없으면 X, 잘 모르겠으면 물음표를 눌러요.')}</div>
+  <p class="hint" style="font-size:16px">있으면 <b>O</b>, 없으면 <b>X</b>, 잘 모르겠으면 <b>?</b>를 눌러요.</p>
+  <div class="ck">${a.items.map((t,i)=>`<div class="ckrow"><p>${esc(t)}</p><div class="ckb" data-ck="${i}">${['o','x','q'].map(v=>`<button data-v="${v}" class="${A.ck[i]===v?'on':''}" aria-label="${esc(t)} ${v==='o'?'있어요':v==='x'?'없어요':'모르겠어요'}">${v==='o'?'O':v==='x'?'X':'?'}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="qt" style="font-size:24px;margin:18px 0 8px">이용하기 어땠나요?</div>
+  <div class="faces">${FACE.map((t,i)=>`<button data-face="${i}" class="${A.face===i?'on':''}"><svg><use href="#fc${i}"/></svg>${t}</button>`).join('')}</div>
+  <label class="f" for="memo">불편했던 점이나 새로 발견한 것 (쓰고 싶으면 써요)</label><input type="text" id="memo" placeholder="예: 표지판이 너무 높이 있었어요." value="${esc(A.memo)}">
+  <div style="margin-top:20px"><button class="btn w" id="actNext">다음 ▶</button></div><div class="fb bad" id="actFb"></div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('[data-ck]').forEach(row=>row.querySelectorAll('button').forEach(b=>b.onclick=()=>{A.ck[row.dataset.ck]=b.dataset.v;row.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tone([b.dataset.v==='o'?660:b.dataset.v==='x'?330:500],.08)}));
+  box.querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>{A.face=+b.dataset.face;box.querySelectorAll('[data-face]').forEach(x=>x.classList.toggle('on',x===b))});
+  if(ex&&ex.t==='count'){const up=d=>{A.ex=Math.max(0,(A.ex||0)+d);$('#exv').firstChild.textContent=A.ex};
+    $('#cUp').onclick=()=>{up(1);tone([600],.05)};$('#cDn').onclick=()=>up(-1);$('#cRs').onclick=()=>{A.ex=0;up(0)}}
+  if(ex&&ex.t==='watch'){let run=false;
+    const stop=()=>{clearInterval(timerId);run=false;$('#wGo').textContent=A.ex>0?'다시 이어서 ▶':'시작 ▶'};
+    $('#wGo').onclick=()=>{if(run){stop();sOk();return}if(A.ex<0)A.ex=0;run=true;$('#wGo').textContent='도착! 멈추기 ■';clearInterval(timerId);
+      timerId=setInterval(()=>{A.ex++;const v=$('#exv');if(!v){clearInterval(timerId);return}v.textContent=fmt(A.ex)},1000)};
+    $('#wRs').onclick=()=>{stop();A.ex=0;$('#exv').textContent='00:00';$('#wGo').textContent='시작 ▶'};
+    $('#wSk').onclick=()=>{stop();A.ex=-1;$('#exv').textContent='선생님 확인'}}
+  if(ex&&ex.t==='ask')$('#askB').onclick=()=>{A.ex=1;const b=$('#askB');b.classList.add('green');b.classList.remove('ghost');b.textContent='물어봤어요 ✓';sOk()};
+  $('#actNext').onclick=()=>{
+    const fb=$('#actFb'),need=t=>{fb.textContent=t;sBad()};
+    clearInterval(timerId);A.memo=$('#memo').value.trim();
+    if(ex&&ex.t==='count'&&!(A.ex>0))return need(`${ex.unit} 수를 세어 주세요.`);
+    if(ex&&ex.t==='watch'&&!A.ex)return need('시간을 재 주세요.');
+    if(ex&&ex.t==='ask'&&!A.ex)return need('안내데스크에 물어본 다음 버튼을 눌러요.');
+    const left=a.items.filter((_,i)=>!A.ck[i]).length;if(left)return need(`확인하지 않은 것이 ${left}개 있어요. O, X, ? 중에 골라요.`);
+    if(A.face===null)return need('이용하기 어땠는지 얼굴을 골라요.');
+    sOk();MS.step=3;renderMission()};
+}
+function finishMission(){
+  const id=MS.id;S.done[id]={act:MS.act,photo:MS.photo,t:Date.now()};save();sheet.hidden=true;clearInterval(timerId);
+  sKey();confetti();$('#wonT').textContent='열쇠 획득!';$('#wonS').textContent=`${M[id].name} 조사 성공 · 열쇠 ${keysN()} / ${MIDS.length}`;$('#won').hidden=false;
+  setTimeout(()=>{$('#won').hidden=true;if(keysN()===MIDS.length){renderBuilding();show('building');setTimeout(()=>$('#doorBtn').scrollIntoView({behavior:'smooth',block:'center'}),200)}else{renderFloor();topBar()}},2000);
+}
+$('#won').onclick=()=>$('#won').hidden=true;
+function confetti(){const C=['#FFC531','#EF6B4A','#4BA3E3','#22AE9D','#9B7BE0','#fff'];for(let i=0;i<40;i++){const d=document.createElement('div');d.className='cf';d.style.left=Math.random()*100+'vw';d.style.background=C[i%6];d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}}
+function tally(id){const A=S.done[id]?.act||{ck:{}},items=M[id].act.items;const c={o:0,x:0,q:0};items.forEach((_,i)=>{if(A.ck[i])c[A.ck[i]]++});return{...c,n:items.length,xs:items.filter((_,i)=>A.ck[i]==='x')}}
+function recLines(id){const A=S.done[id]?.act;if(!A)return[];const ex=M[id].act.ex,t=tally(id),out=[];
+  if(ex){if(ex.t==='count')out.push(`${ex.short}: ${A.ex}${ex.unit}`);
+    if(ex.t==='watch')out.push(A.ex>0?`${ex.short}: ${Math.floor(A.ex/60)?Math.floor(A.ex/60)+'분 ':''}${A.ex%60}초`:`${ex.short}: 선생님 확인`);
+    if(ex.t==='ask')out.push(ex.short)}
+  out.push(`확인 결과: 있어요 ${t.o} · 없어요 ${t.x} · 모르겠어요 ${t.q}`);
+  if(A.face!=null)out.push(`이용하기: ${FACE[A.face]}`);
+  if(t.xs.length)out.push(`없었던 것: ${t.xs.join(', ')}`);
+  if(A.memo)out.push(`메모: ${A.memo}`);
+  return out}
+
+/* ---------- 5. 탈출문 : 낱말 맞히기 + 조사 정리 ---------- */
+const FINAL_MATCH={t:'multi',q:'설명을 읽고, 알맞은 낱말을 써요.',hint:'경사로, 점자, 엘리베이터, 손잡이, 점자블록 중에 있어요.',items:[
+ {q:'휠체어가 계단 대신 올라가는 비스듬한 길',a:['경사로']},{q:'손으로 만져서 읽는 글자',a:['점자']},
+ {q:'층과 층 사이를 오르내리는 기계',a:['엘리베이터','승강기']},{q:'장애인 화장실에서 몸을 잡아 주는 것',a:['손잡이']},
+ {q:'시각장애인이 발로 느끼며 걷는 노란 길',a:['점자블록','점자블럭']}]};
+const HARD=['엘리베이터','장애인 화장실','안내데스크','경사로','점자 안내','없었어요'];
+const WHO=['휠체어 이용자','시각장애인','청각장애인','발달장애인','유모차를 끄는 가족','어르신'];
+function renderFinal(view){
+  const c=$('#finalCard');window.scrollTo(0,0);
+  if(!S.match||view==='match'){c.innerHTML=`${backBtn('bkF','◀ 건물로 돌아가기')}<br><span class="qnum">탈출문 1단계</span><h2 style="font-size:32px;margin:8px 0">마지막 자물쇠!</h2><div id="fq"></div>`;
+    $('#bkF').onclick=()=>{renderBuilding();show('building')};
+    if(S.match)solvedView(FINAL_MATCH,$('#fq'),()=>renderFinal());else renderQ(FINAL_MATCH,$('#fq'),()=>{S.match=true;save();renderFinal()});return}
+  const R=S.reflect||(S.reflect={best:null,worst:null,hard:[],who:[],idea:''});
+  const names=ORDER.map(id=>M[id].name);
+  const chips=(key,list,multi)=>`<div class="chips" data-chips="${key}">${list.map(v=>`<button class="chip ${(multi?R[key].includes(v):R[key]===v)?'on':''}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`;
+  c.innerHTML=`${backBtn('bkF')}<br><span class="qnum">탈출문 2단계</span><h2 style="font-size:32px;margin:8px 0">오늘 조사를 정리해요</h2>
+  <label class="f">1) 가장 이용하기 편했던 곳은? ${spk('가장 이용하기 편했던 곳은 어디인가요?')}</label>${chips('best',names)}
+  <label class="f">2) 가장 불편했던 곳은? ${spk('가장 불편했던 곳은 어디인가요?')}</label>${chips('worst',names)}
+  <label class="f">3) 시설은 있는데 찾기 어려웠던 것은? (여러 개 골라도 돼요) ${spk('시설은 있는데 찾기 어려웠던 것을 골라요. 여러 개 골라도 돼요.')}</label>${chips('hard',HARD,1)}
+  <label class="f">4) 오늘 조사한 시설은 누구에게 도움이 될까요? (여러 개) ${spk('오늘 조사한 시설은 누구에게 도움이 될까요? 여러 개 골라요.')}</label>${chips('who',WHO,1)}
+  <label class="f" for="idea">5) 내가 바꾸고 싶은 점을 제안해요 ${spk('내가 바꾸고 싶은 점을 제안해요. 어디에 무엇이 있으면 좋겠는지 써요.')}</label>
+  <input type="text" id="idea" placeholder="___에 ___이(가) 있으면 좋겠어요." value="${esc(R.idea)}">
+  <div style="margin-top:22px"><button class="btn w green" id="rdone">탈출하기! 결과지 보기</button></div><div class="fb bad" id="rfb"></div>`;
+  c.querySelectorAll('[data-chips]').forEach(g=>{const key=g.dataset.chips,multi=Array.isArray(R[key]);
+    g.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+      if(multi){if(v==='없었어요')R[key]=R[key].includes(v)?[]:[v];else{R[key]=R[key].filter(x=>x!=='없었어요');R[key]=R[key].includes(v)?R[key].filter(x=>x!==v):[...R[key],v]}}
+      else R[key]=v;
+      g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',multi?R[key].includes(x.dataset.v):R[key]===x.dataset.v));save()})});
+  $('#bkF').onclick=()=>{R.idea=$('#idea').value.trim();save();renderFinal('match')};
+  $('#rdone').onclick=()=>{R.idea=$('#idea').value.trim();save();const miss=[];
+    if(!R.best)miss.push('1번');if(!R.worst)miss.push('2번');if(!R.hard.length)miss.push('3번');if(!R.who.length)miss.push('4번');if(!R.idea)miss.push('5번');
+    if(miss.length){$('#rfb').textContent=miss.join(', ')+'을 채워 주세요!';sBad();return}
+    S.finished=true;save();sKey();confetti();renderResult();show('result')};
+}
+
+/* ---------- 6. 결과지 ---------- */
+const today=()=>{const d=new Date();return`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+function refLines(){const R=S.reflect||{hard:[],who:[]};return[`가장 편했던 곳: ${R.best||''}`,`가장 불편했던 곳: ${R.worst||''}`,`찾기 어려웠던 것: ${(R.hard||[]).join(', ')}`,`도움이 되는 사람: ${(R.who||[]).join(', ')}`,`나의 제안: ${R.idea||''}`]}
+function renderResult(){
+  $('#resultCard').innerHTML=`<h2 style="font-size:30px">${esc(S.name)} 탐험가</h2><p class="hint" style="font-size:16px">${today()} · 스타필드 하남 이동권 조사 · 열쇠 ${keysN()}/${MIDS.length}</p>
+  ${ORDER.map(id=>{const d=S.done[id],t=tally(id);return`<div class="res-row">${d&&d.photo?`<img src="${d.photo}" alt="${esc(M[id].name)} 인증샷">`:'<div class="noimg">사진 없음</div>'}
+   <div><h3>${esc(M[id].name)}<span class="tag">${M[id].floor}</span></h3><div class="meter" aria-label="있어요 ${t.o}개 / ${t.n}개"><i style="width:${t.o/t.n*100}%"></i></div>${recLines(id).map(l=>`<p>${esc(l)}</p>`).join('')}</div></div>`}).join('')}
+  <div class="res-row" style="grid-template-columns:1fr"><div><h3>조사 정리</h3>${refLines().map(l=>`<p>${esc(l)}</p>`).join('')}</div></div>`;
+}
+let DL=null;
+if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+async function drawResult(){
+  await document.fonts.ready;
+  const W=1080,c=document.createElement('canvas');c.width=W;c.height=7000;const x=c.getContext('2d');
+  const wrap=(t,maxW)=>{const out=[];let line='';for(const ch of String(t)){if(x.measureText(line+ch).width>maxW){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+  const img=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  x.fillStyle='#F3F7FD';x.fillRect(0,0,W,7000);
+  x.fillStyle='#1F74D6';x.fillRect(0,0,W,230);
+  x.fillStyle='#fff';x.font='60px Jua';x.fillText('이동권 탐험 탈출 성공!',60,110);
+  x.font='34px Jua';x.fillText(`${S.name} 탐험가 · 스타필드 하남`,60,170);
+  x.font='26px "Noto Sans KR"';x.fillText(`${today()}  ·  열쇠 ${keysN()}/${MIDS.length}`,60,210);
+  for(let i=0;i<MIDS.length;i++){x.fillStyle=i<keysN()?'#FFC531':'rgba(255,255,255,.35)';x.beginPath();x.arc(W-70-i*46,110,17,0,7);x.fill()}
+  let y=270;
+  for(const id of ORDER){
+    const d=S.done[id],im=await img(d&&d.photo),T=220,t=tally(id);
+    x.font='25px "Noto Sans KR"';const lines=recLines(id).flatMap(l=>wrap(l,W-60-T-60-40));
+    const h=Math.max(T,130+lines.length*36)+30;
+    x.fillStyle='#fff';x.strokeStyle='#E1E7EF';x.lineWidth=3;x.beginPath();x.roundRect(40,y,W-80,h,28);x.fill();x.stroke();
+    if(im){const k=Math.max(T/im.width,T/im.height),sw=T/k,sh=T/k;x.save();x.beginPath();x.roundRect(55,y+15,T,T,20);x.clip();x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,55,y+15,T,T);x.restore()}
+    else{x.fillStyle='#EEF4FC';x.beginPath();x.roundRect(55,y+15,T,T,20);x.fill();x.fillStyle='#8D96A3';x.font='24px "Noto Sans KR"';x.fillText('사진 없음',55+56,y+15+T/2+8)}
+    const tx=55+T+30;x.fillStyle='#1E2430';x.font='40px Jua';x.fillText(M[id].name,tx,y+62);
+    x.fillStyle='#E8582A';x.font='26px Jua';x.fillText(`${M[id].floor} · ${M[id].mission}`,tx,y+98);
+    x.fillStyle='#E1E7EF';x.beginPath();x.roundRect(tx,y+112,360,14,7);x.fill();x.fillStyle='#1FA36B';x.beginPath();x.roundRect(tx,y+112,Math.max(14,360*t.o/t.n),14,7);x.fill();
+    x.fillStyle='#1E2430';x.font='25px "Noto Sans KR"';lines.forEach((l,i)=>x.fillText(l,tx,y+164+i*36));
+    y+=h+20;
+  }
+  x.font='26px "Noto Sans KR"';const rl=refLines().flatMap(l=>wrap(l,W-160));const rh=100+rl.length*40;
+  x.fillStyle='#fff';x.strokeStyle='#22AE9D';x.lineWidth=4;x.beginPath();x.roundRect(40,y,W-80,rh,28);x.fill();x.stroke();
+  x.fillStyle='#22AE9D';x.font='40px Jua';x.fillText('조사 정리',70,y+62);
+  x.fillStyle='#1E2430';x.font='26px "Noto Sans KR"';rl.forEach((l,i)=>x.fillText(l,70,y+110+i*40));
+  y+=rh+40;
+  const out=document.createElement('canvas');out.width=W;out.height=y;out.getContext('2d').drawImage(c,0,0);return out;
+}
+$('#saveBtn').onclick=async()=>{
+  const b=$('#saveBtn');b.disabled=true;b.textContent='결과지를 만드는 중...';$('#saveMsg').textContent='';
+  try{
+    const cv=await drawResult();const url=cv.toDataURL('image/png');
+    $('#saveOut').innerHTML=`<img class="saveimg" src="${url}" alt="나의 결과지 이미지"><p class="hint">저장이 안 되면 위 사진을 <b>길게 누르거나(태블릿·폰)</b> <b>마우스 오른쪽 버튼</b>을 눌러 ‘이미지 저장’을 해요.</p>`;
+    if(DL){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      try{await DL.save({filename:`이동권탈출_결과지_${S.name}.png`,data:blob});$('#saveMsg').textContent='사진이 저장되었어요!'}
+      catch(e){$('#saveMsg').textContent=e&&e.code==='declined'?'저장을 취소했어요. 아래 사진을 길게 눌러 저장할 수도 있어요.':'아래 사진을 길게 눌러 저장해 주세요.'}}
+    else $('#saveMsg').textContent='아래 사진을 길게 눌러 저장해 주세요.';
+  }catch(e){$('#saveMsg').textContent='결과지를 만들지 못했어요. 화면을 캡처해 주세요.'}
+  b.disabled=false;b.textContent='결과지 사진으로 저장하기';
+};
+$('#resetBtn').onclick=()=>{openSheet(`<h2 style="font-size:30px">처음부터 다시 할까요?</h2><p>지금까지 모은 열쇠와 사진이 모두 지워져요. 먼저 결과지를 저장했는지 확인해요.</p>
+  <div style="display:grid;gap:12px;margin-top:16px"><button class="btn w" id="rsY">네, 새로 시작해요</button><button class="btn w ghost" data-close>아니요</button></div>`);
+  $('#rsY').onclick=()=>{startMax=0;S=fresh();save();sheet.hidden=true;renderStart();show('start')}};
+
+$('#homeBtn').onclick=()=>{if(S.finished){renderResult();show('result');return}renderBuilding();show('building')};
+$('#backBld').onclick=()=>{renderBuilding();show('building')};
+$('#doorBtn').onclick=()=>{if(keysN()<MIDS.length)return;renderFinal();show('final')};
+
+if(S.finished){renderResult();show('result')}
+else if(S.unlocked){renderBuilding();show('building')}
+else{renderStart();show('start')}
+}
+</script>
+</body>
+</html>
