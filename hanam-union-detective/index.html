@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>하남 유니온타워 탐정단</title>
-<meta name="claude:search" content="현장체험학습용 탐정 미션 앱. 공공장소 예절 퀴즈를 푼 뒤 타워의 입체도와 평면도에서 공간을 눌러 이동하고, 공간마다 퀴즈나 사진 증거 미션을 해결해 도장을 모아요. 도장을 모두 모으면 이름이 들어간 명탐정 자격증 이미지를 만들어 저장할 수 있어요. 초록 책상 위 누런 사건 파일, 노란 수사 테이프, 빨간 도장으로 꾸민 탐정 수첩 같은 화면이에요.">
+<meta name="claude:search" content="현장체험학습용 탐정 미션 앱. 쉬운 약속 퀴즈를 푼 뒤 타워 그림에서 장소를 눌러 이동하고, 그림이 있는 짧은 퀴즈와 사진 미션으로 도장을 모아요. 도장을 모두 모으면 이름이 들어간 탐정 상장 이미지를 만들어 저장할 수 있어요. 초록 책상 위 누런 사건 파일, 노란 수사 테이프, 빨간 도장으로 꾸민 탐정 수첩 같은 화면이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--desk:light-dark(#173d2c,#0a1a12);--paper:light-dark(#f1dfb6,#2c2519);--sheet:light-dark(#fbf4e1,#362e20);--ink:light-dark(#2b1d0e,#f3e7cb);--mute:light-dark(#6b5434,#c9b48c);--line:light-dark(#d9bf88,#54462f);--r:#c8321f;--g:#11804f;--tape:#ffd23f;--on-desk:#f3e7cb}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--desk);color:var(--ink);font:19px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3,.dh{font-family:"Do Hyeon","Noto Sans KR",sans-serif;font-weight:400;line-height:1.12;margin:0}
 button{font:inherit;cursor:pointer;min-height:48px;border-radius:10px;border:0}
 button:focus-visible,input:focus-visible,label:focus-within,[tabindex]:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
@@ -23,6 +23,8 @@ button:focus-visible,input:focus-visible,label:focus-within,[tabindex]:focus-vis
 .sheet::before{content:attr(data-tab);position:absolute;left:0;top:-28px;background:var(--paper);padding:4px 18px 2px;border-radius:12px 12px 0 0;font-family:"Do Hyeon",sans-serif;font-size:16px;color:var(--mute);min-height:28px}
 .view{display:none}.view.on{display:block}
 [hidden]{display:none!important}
+.pic{width:72px;height:70px;flex:none;display:block}
+.qhead{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .tapebar{height:30px;background:repeating-linear-gradient(-45deg,var(--tape) 0 22px,#1a1a1a 22px 44px);display:flex;align-items:center;justify-content:center}
 .tapebar span{background:var(--tape);color:#1a1a1a;font-family:"Do Hyeon",sans-serif;padding:0 14px;font-size:17px;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -39,7 +41,7 @@ header svg{width:30px;height:30px;flex:none}
 #hdMap{background:var(--tape);color:#1a1a1a;padding:6px 14px;font-family:"Do Hyeon",sans-serif;font-size:18px;min-height:44px}
 </style>
 <div class="tapebar" aria-hidden="true"><span>유니온타워 수사 중</span></div>
-<header><div class="wrap"><h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ffd23f" stroke-width="3.5"/><path d="M20 20l8 8" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>유니온타워 탐정단</h1><span id="hdStamps">도장 0/9</span><button id="hdMap" hidden>수사 지도</button></div></header>
+<header><div class="wrap"><h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ffd23f" stroke-width="3.5"/><path d="M20 20l8 8" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>유니온타워 탐정단</h1><span id="hdStamps">도장 0/6</span><button id="hdMap" hidden>지도</button></div></header>
 
 <!-- 시작 -->
 <style>
@@ -66,11 +68,11 @@ header svg{width:30px;height:30px;flex:none}
   <div class="cover">
    <div>
     <h2>오늘 나는<br><em>유니온타워</em> 탐정!</h2>
-    <p class="lead">예절 시험을 통과하고, 타워 곳곳에 숨은 사건 9개를 해결해 도장을 모아요. 도장을 다 모으면 <b>명탐정 자격증</b>을 받아요.</p>
+    <p class="lead">미션을 하고 도장을 모아요.<br>도장을 다 모으면 <b>탐정 상장</b>을 받아요.</p>
     <form id="startForm">
-     <label>탐정 이름<input id="inName" maxlength="12" placeholder="여기에 이름 쓰기" autocomplete="off" required></label>
-     <label>소속 (학교·반, 선택)<input id="inClass" maxlength="20" placeholder="예: 하남초 꿈나무반" autocomplete="off"></label>
-     <button class="btn red">수사 시작하기 →</button>
+     <label>내 이름<input id="inName" maxlength="12" placeholder="이름 쓰기" autocomplete="off" required></label>
+     <label>우리 반 (안 써도 돼요)<input id="inClass" maxlength="20" placeholder="예: 하남초 꿈나무반" autocomplete="off"></label>
+     <button class="btn red">시작하기 →</button>
     </form>
    </div>
    <div class="lens">
@@ -94,9 +96,9 @@ header svg{width:30px;height:30px;flex:none}
   </div>
  </div>
  <div class="memos">
-  <div class="memo"><b>약 105m</b>전망대 최고 높이</div>
-  <div class="memo"><b>35층</b>아파트 높이쯤</div>
-  <div class="memo"><b>360°</b>빙 둘러 보는 전망</div>
+  <div class="memo"><b>105m</b>아주 높아요</div>
+  <div class="memo"><b>35층</b>아파트만큼</div>
+  <div class="memo"><b>360°</b>빙 둘러봐요</div>
  </div>
 </div></section>
 
@@ -106,7 +108,7 @@ header svg{width:30px;height:30px;flex:none}
 .card h2{font-size:clamp(25px,5vw,32px);margin:6px 0 14px}
 .step{display:inline-block;background:var(--ink);color:var(--sheet);font-family:"Do Hyeon",sans-serif;font-size:17px;padding:2px 12px;border-radius:4px}
 .opts{display:grid;gap:10px}
-.opt{background:var(--paper);color:var(--ink);border:2px solid var(--line);text-align:start;padding:12px 14px;font-size:19px;display:flex;gap:12px;align-items:center;border-radius:8px}
+.opt{background:var(--paper);color:var(--ink);border:3px solid var(--line);text-align:start;padding:14px 16px;font-size:23px;min-height:68px;display:flex;gap:12px;align-items:center;border-radius:8px}
 .opt i{font-style:normal;font-family:"Do Hyeon",sans-serif;border:2px solid var(--ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;flex:none}
 .opt.ok{border-color:var(--g);background:light-dark(#dcf1e2,#173a28)}.opt.ok i{background:var(--g);border-color:var(--g);color:#fff}
 .opt.no{border-color:var(--r);opacity:.55;text-decoration:line-through}
@@ -118,9 +120,9 @@ header svg{width:30px;height:30px;flex:none}
 .sub{margin:4px 0 0;color:var(--mute)}
 </style>
 <section id="etiq" class="view"><div class="wrap">
- <div class="sheet" data-tab="예비 탐정 시험">
-  <h2 style="font-size:32px">탐정이 되려면 예절부터!</h2>
-  <p class="sub">공공장소 예절 문제 3개를 모두 맞히면 수사 지도가 열려요.</p>
+ <div class="sheet" data-tab="약속 퀴즈">
+  <h2 style="font-size:32px">먼저 약속 퀴즈!</h2>
+  <p class="sub">2개를 맞히면 지도가 열려요.</p>
   <div class="dots" id="etDots"></div>
   <div class="card" id="etCard"></div>
  </div>
@@ -140,7 +142,7 @@ header svg{width:30px;height:30px;flex:none}
 .hs .zone{fill:transparent;stroke:#c8321f;stroke-width:3;stroke-dasharray:6 5}
 .hs:hover .zone,.hs:focus .zone{fill:#ffd23f55}
 .note{font-size:14px;color:var(--mute);margin:8px 2px 0}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;max-width:460px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 0;max-width:460px}
 .board div{aspect-ratio:1;border-radius:50%;border:2px dashed var(--mute);display:grid;place-items:center;font-family:"Do Hyeon",sans-serif;color:var(--mute);font-size:16px}
 .board div.on{border:3px double #fff;background:var(--r);color:#fff;transform:rotate(-8deg)}
 .board div.sm{font-size:12px;line-height:1.1;text-align:center}
@@ -148,14 +150,14 @@ header svg{width:30px;height:30px;flex:none}
 #certGo{width:100%;margin-top:14px;font-size:24px}
 </style>
 <section id="map" class="view"><div class="wrap">
- <div class="sheet" data-tab="수사 지도">
-  <h2 style="font-size:32px">어디부터 수사할까요?</h2>
-  <p class="sub">그림에서 빨간 표시가 있는 장소를 누르면 그 공간으로 이동해요. 다 해결한 장소는 빨갛게 바뀌어요.</p>
-  <div class="blabel">증거 수집 현황</div>
+ <div class="sheet" data-tab="지도">
+  <h2 style="font-size:32px">어디로 갈까요?</h2>
+  <p class="sub">그림을 누르면 그곳으로 가요.<br>다 끝난 곳은 빨간색이 돼요.</p>
+  <div class="blabel">내 도장</div>
   <div class="board" id="board"></div>
   <div class="tabs" role="tablist">
-   <button role="tab" id="t3d" aria-selected="true">입체도</button>
-   <button role="tab" id="t2d" aria-selected="false">평면도</button>
+   <button role="tab" id="t3d" aria-selected="true">옆에서 본 그림</button>
+   <button role="tab" id="t2d" aria-selected="false">위에서 본 그림</button>
   </div>
   <div class="mapbox" id="m3d">
    <svg viewBox="0 0 360 520" aria-label="유니온타워 입체도">
@@ -172,39 +174,39 @@ header svg{width:30px;height:30px;flex:none}
     <rect x="118" y="98" width="124" height="34" rx="8" fill="#eef3ea" stroke="#9fb8a6" stroke-width="2"/>
     <rect x="126" y="104" width="108" height="18" rx="4" fill="#a8dcf5"/>
     <text x="180" y="52" text-anchor="middle" font-size="16" fill="#2b1d0e">↕ 약 105m</text>
-    <g class="hs" data-r="obs" tabindex="0" role="button" aria-label="4층 전망대로 이동"><rect class="zone" x="104" y="60" width="152" height="40" rx="12"/><line x1="256" y1="80" x2="268" y2="80" stroke="#c8321f" stroke-width="2.5"/><rect class="pill" x="268" y="64" width="88" height="34" rx="6"/><text x="312" y="87" text-anchor="middle" font-size="17">4층 전망대</text></g>
-    <g class="hs" data-r="cafe" tabindex="0" role="button" aria-label="3층 쉼터로 이동"><rect class="zone" x="114" y="98" width="132" height="36" rx="10"/><line x1="114" y1="116" x2="96" y2="116" stroke="#c8321f" stroke-width="2.5"/><rect class="pill" x="6" y="100" width="90" height="34" rx="6"/><text x="51" y="123" text-anchor="middle" font-size="17">3층 쉼터</text></g>
-    <g class="hs" data-r="elev" tabindex="0" role="button" aria-label="엘리베이터로 이동"><rect class="zone" x="166" y="140" width="28" height="266" rx="8"/><line x1="194" y1="270" x2="262" y2="270" stroke="#c8321f" stroke-width="2.5"/><rect class="pill" x="262" y="253" width="94" height="34" rx="6"/><text x="309" y="276" text-anchor="middle" font-size="17">엘리베이터</text></g>
+    <g class="hs" data-r="obs" tabindex="0" role="button" aria-label="4층 전망대로 이동"><rect class="zone" x="104" y="60" width="152" height="40" rx="12"/><line x1="256" y1="80" x2="268" y2="80" stroke="#c8321f" stroke-width="2.5"/><rect class="pill" x="268" y="64" width="88" height="34" rx="6"/><text x="312" y="87" text-anchor="middle" font-size="17">전망대</text></g>
+    
+    
     <g class="hs" data-r="lobby" tabindex="0" role="button" aria-label="1층 로비로 이동"><rect class="zone" x="116" y="406" width="128" height="66" rx="10"/><line x1="116" y1="430" x2="96" y2="430" stroke="#c8321f" stroke-width="2.5"/><rect class="pill" x="6" y="413" width="90" height="34" rx="6"/><text x="51" y="436" text-anchor="middle" font-size="17">1층 로비</text></g>
     <g class="hs" data-r="park" tabindex="0" role="button" aria-label="유니온파크로 이동"><rect class="zone" x="250" y="452" width="104" height="56" rx="12"/><rect class="pill" x="256" y="476" width="94" height="30" rx="6"/><text x="303" y="497" text-anchor="middle" font-size="17">유니온파크</text></g>
-    <text x="132" y="508" text-anchor="middle" font-size="14" fill="#0c3f28">땅속에는 쓰레기·하수 처리 시설</text>
+    <text x="132" y="508" text-anchor="middle" font-size="14" fill="#0c3f28">땅속: 쓰레기를 치우는 곳</text>
    </svg>
   </div>
   <div class="mapbox" id="m2d" hidden>
    <svg viewBox="0 0 360 560" aria-label="유니온타워 평면도">
-    <text x="180" y="22" text-anchor="middle" font-size="18" fill="#2b1d0e">① 땅 위 평면도 (위에서 본 모습)</text>
+    <text x="180" y="22" text-anchor="middle" font-size="18" fill="#2b1d0e">① 위에서 본 공원</text>
     <rect x="0" y="32" width="360" height="40" fill="#5aa9e0"/><text x="180" y="58" text-anchor="middle" font-size="16" fill="#fff">한강 (북쪽)</text>
     <rect x="300" y="88" width="56" height="170" rx="8" fill="#c9ced3"/><text x="328" y="170" text-anchor="middle" font-size="14" fill="#333" writing-mode="tb">스타필드 하남</text>
     <g class="hs" data-r="park" tabindex="0" role="button" aria-label="유니온파크로 이동"><rect x="10" y="88" width="282" height="170" rx="16" fill="#8fd4a9"/><g fill="#3f9d66"><circle cx="40" cy="118" r="12"/><circle cx="62" cy="230" r="12"/><circle cx="262" cy="120" r="10"/></g><ellipse cx="80" cy="170" rx="30" ry="18" fill="#8fd0f0"/><text x="80" y="175" text-anchor="middle" font-size="12" style="fill:#0c3f28">연못</text><rect class="pill" x="190" y="214" width="94" height="32" rx="6"/><text x="237" y="236" text-anchor="middle" font-size="17">유니온파크</text></g>
     <g class="hs" data-r="lobby" tabindex="0" role="button" aria-label="1층 로비로 이동"><circle cx="160" cy="160" r="38" fill="#fffdf3" stroke="#11804f" stroke-width="3"/><circle cx="160" cy="160" r="16" fill="#1fa565"/><rect class="pill" x="118" y="102" width="84" height="28" rx="6"/><text x="160" y="122" text-anchor="middle" font-size="16">1층 로비</text></g>
     <text x="160" y="214" text-anchor="middle" font-size="13" fill="#0c3f28">▲ 타워 입구</text>
-    <text x="180" y="292" text-anchor="middle" font-size="18" fill="#2b1d0e">② 전망대 평면도 (창밖 방향)</text>
+    <text x="180" y="292" text-anchor="middle" font-size="18" fill="#2b1d0e">② 전망대에서 보이는 곳</text>
     <g font-size="15" fill="#2b1d0e" text-anchor="middle">
      <text x="170" y="318">북</text><text x="170" y="552">남</text><text x="20" y="436">서</text><text x="345" y="436">동</text>
     </g>
     <g class="hs" data-r="obs" tabindex="0" role="button" aria-label="4층 전망대로 이동"><circle cx="170" cy="430" r="84" fill="#fffdf3" stroke="#11804f" stroke-width="3"/><circle cx="170" cy="430" r="80" fill="none" stroke="#7cc8f0" stroke-width="8"/><rect class="pill" x="126" y="370" width="88" height="30" rx="6"/><text x="170" y="391" text-anchor="middle" font-size="17">4층 전망대</text></g>
-    <g class="hs" data-r="elev" tabindex="0" role="button" aria-label="엘리베이터로 이동"><circle cx="170" cy="432" r="24" fill="#1fa565"/><text x="170" y="437" text-anchor="middle" font-size="12" style="fill:#fff">엘리베이터</text></g>
-    <g class="hs" data-r="cafe" tabindex="0" role="button" aria-label="3층 쉼터로 이동"><rect class="pill" x="124" y="464" width="92" height="30" rx="6"/><text x="170" y="485" text-anchor="middle" font-size="15">↓ 3층 쉼터</text></g>
+    
+    
     <g font-size="13" fill="#c8321f">
      <text x="44" y="462" text-anchor="middle">← 롯데월드</text><text x="44" y="477" text-anchor="middle">타워</text>
-     <text x="170" y="338" text-anchor="middle">↑ 미사리 조정경기장</text>
+     <text x="170" y="338" text-anchor="middle">↑ 조정경기장</text>
      <text x="262" y="420">→ 검단산</text>
      <text x="262" y="456">→ 스타필드</text><text x="276" y="471">(바로 옆)</text>
     </g>
    </svg>
   </div>
-  <p class="note">이해를 돕기 위한 간단한 그림이라 실제 배치·방향과 조금 다를 수 있어요. 전망대 창문의 안내문으로 확인해요.</p>
-  <button class="btn red" id="certGo" hidden>명탐정 자격증 받으러 가기 →</button>
+  <p class="note">그림은 진짜와 조금 달라요.</p>
+  <button class="btn red" id="certGo" hidden>탐정 상장 받기 →</button>
  </div>
 </div></section>
 
@@ -237,14 +239,14 @@ header svg{width:30px;height:30px;flex:none}
 @keyframes pop{0%{transform:scale(2.6) rotate(25deg);opacity:0}70%{transform:scale(.92) rotate(-12deg);opacity:1}100%{transform:scale(1) rotate(-10deg)}}
 </style>
 <section id="room" class="view"><div class="wrap">
- <div class="sheet" data-tab="현장 수사">
+ <div class="sheet" data-tab="미션">
   <div class="top"><h2 id="roomName"></h2><span id="roomFloor"></span></div>
   <p id="roomDesc"></p>
   <div id="roomMis"></div>
-  <button class="btn alt" id="backMap" style="width:100%;margin-top:18px">← 수사 지도로 돌아가기</button>
+  <button class="btn alt" id="backMap" style="width:100%;margin-top:18px">← 지도로 가기</button>
  </div>
 </div></section>
-<div id="toast" hidden><div><div class="big" id="toastStamp"></div><h3 style="font-size:30px">단서 확보!</h3><p id="toastTxt" style="margin:6px 0 16px"></p><button class="btn" id="toastOk" style="width:100%">좋아요</button></div></div>
+<div id="toast" hidden><div><div class="big" id="toastStamp"></div><h3 style="font-size:30px">도장 쾅!</h3><p id="toastTxt" style="margin:6px 0 16px"></p><button class="btn" id="toastOk" style="width:100%">좋아요</button></div></div>
 
 <!-- 자격증 -->
 <style>
@@ -255,13 +257,13 @@ header svg{width:30px;height:30px;flex:none}
 #resetBtn{background:none;color:var(--mute);text-decoration:underline;font-size:15px;margin:20px auto 0;display:block}
 </style>
 <section id="cert" class="view"><div class="wrap">
- <div class="sheet" data-tab="수사 완료">
-  <h2>사건 해결! 명탐정 자격증</h2>
-  <img id="certImg" alt="명탐정 자격증 이미지">
+ <div class="sheet" data-tab="상장">
+  <h2>축하해요! 탐정 상장</h2>
+  <img id="certImg" alt="탐정 상장 그림">
   <div id="certBtns">
-   <button class="btn red" id="saveBtn">이미지로 저장하기</button>
-   <p id="saveMsg">휴대폰에서는 자격증 그림을 길게 눌러도 저장할 수 있어요.</p>
-   <button class="btn alt" id="certBack">← 수사 지도로 돌아가기</button>
+   <button class="btn red" id="saveBtn">사진으로 저장하기</button>
+   <p id="saveMsg">상장 그림을 꾹 눌러도 저장할 수 있어요.</p>
+   <button class="btn alt" id="certBack">← 지도로 가기</button>
   </div>
   <button id="resetBtn">(선생님용) 처음부터 다시 하기</button>
  </div>
@@ -273,34 +275,42 @@ header svg{width:30px;height:30px;flex:none}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ETIQ=[
- {q:'전망대에서 친구를 부르고 싶어요. 어떻게 할까요?',o:['큰 소리로 이름을 외쳐요','친구 옆으로 걸어가서 작은 목소리로 불러요','뛰어가서 어깨를 쳐요'],a:1,f:'공공장소에서는 작은 목소리로 말해요. 다른 사람도 편하게 구경할 수 있어요.'},
- {q:'망원경을 보고 싶은데 다른 사람이 보고 있어요.',o:['줄을 서서 차례를 기다려요','옆에서 밀고 먼저 봐요','망원경을 두드려요'],a:0,f:'차례를 기다리는 탐정이 멋진 탐정이에요!'},
- {q:'사진을 찍는데 모르는 사람이 화면에 나와요.',o:['그냥 찍어서 친구들에게 보내요','더 가까이 가서 찍어요','모르는 사람이 나오지 않게 찍어요'],a:2,f:'다른 사람 얼굴은 허락 없이 찍지 않아요. 풍경과 우리만 찍어요.'}
+ {p:'quiet',q:'전망대에서는 어떻게 말해요?',o:['작은 목소리로 말해요','큰 소리로 외쳐요'],a:0,f:'맞아요! 작은 목소리로 말해요.'},
+ {p:'camera',q:'모르는 사람이 사진에 나와요.',o:['그냥 찍어요','모르는 사람은 안 찍어요'],a:1,f:'맞아요! 모르는 사람은 찍지 않아요.'}
 ];
 const M={
- m1:{t:'quiz',s:'로비',name:'타워의 비밀',q:'유니온타워 땅속에는 무엇이 숨어 있을까요?',o:['놀이공원','쓰레기와 하수를 깨끗하게 처리하는 시설','지하철역'],a:1,f:'정답! 하남 유니온파크는 쓰레기·하수 처리 시설을 땅속에 넣고, 땅 위에는 공원과 타워를 만든 곳이에요.'},
- m2:{t:'quiz',s:'승강기',name:'엘리베이터 약속',q:'엘리베이터를 탈 때 지켜야 할 약속은?',o:['내리는 사람이 먼저, 안에서는 조용히','문 앞에서 뛰어요','버튼을 여러 번 눌러요'],a:0,f:'정답! 전망대까지 엘리베이터로 약 20~25초 걸려요. 속으로 숫자를 세어 볼까요?'},
- m3:{t:'quiz',s:'105m',name:'높이 추리',q:'유니온타워 전망대는 얼마나 높을까요?',o:['약 10m','약 105m','약 1,000m'],a:1,f:'정답! 전망대는 가장 높은 곳이 약 105m예요. 아파트 35층쯤 되는 높이예요.'},
- m4:{t:'photo',s:'롯데',name:'롯데월드타워 찾기',h:'서울 쪽(서쪽)을 보세요. 뾰족하고 아주 높은 건물이에요. 창문 안내문과 망원경을 이용해요.'},
- m10:{t:'photo',s:'조정',name:'미사리 조정경기장 찍기',h:'북쪽을 보세요. 길고 곧게 뻗은 물길이 보이면 그곳이 미사리 조정경기장(미사경정공원)이에요. 배 경기를 하는 곳이에요.'},
- m6:{t:'photo',s:'검단산',name:'검단산 찍기',h:'동쪽에 있는 큰 산이에요. 새해 첫날에는 이 산 위로 해가 떠올라요.'},
- m11:{t:'photo',s:'스타필드',name:'스타필드 하남 찍기',h:'타워 바로 옆에 있는 아주 큰 쇼핑몰이에요. 전망대에서 내려다보며 찾아 찍어요.'},
- m7:{t:'quiz',s:'분리',name:'쉼터 청소 탐정',q:'쉼터에서 음료를 다 마셨어요. 빈 컵은 어떻게 할까요?',o:['의자 위에 두고 가요','정해진 곳에 나누어 버려요','창문 옆에 숨겨요'],a:1,f:'정답! 우리가 버린 쓰레기는 바로 이 타워 아래 시설에서 처리돼요. 잘 나누어 버리면 재활용이 쉬워요.'},
- m13:{t:'photo',s:'점프',name:'친구와 점프샷',h:'같이 미션을 푼 친구와 하나, 둘, 셋에 점프! 뒤에 초록 타워가 나오면 더 멋져요. 주변 사람과 부딪히지 않게 넓은 곳에서 해요.'}
+ m1:{t:'quiz',p:'under',s:'로비',name:'땅속 비밀',q:'타워 땅속에는 무엇이 있을까요?',o:['쓰레기를 치우는 곳','놀이공원'],a:0,f:'맞아요! 땅속에서 쓰레기와 더러운 물을 깨끗하게 해요.'},
+ m3:{t:'quiz',p:'height',s:'105m',name:'얼마나 높을까?',q:'전망대는 얼마나 높을까요?',o:['아주 높아요 (105m)','낮아요 (1m)'],a:0,f:'맞아요! 아파트 35층만큼 높아요.'},
+ m4:{t:'photo',p:'lotte',s:'롯데',name:'롯데월드타워 찍기',h:'아주 높고 뾰족한 건물을 찾아요.'},
+ m10:{t:'photo',p:'water',s:'조정',name:'조정경기장 찍기',h:'길고 긴 물길을 찾아요. 배가 달리는 곳이에요.'},
+ m11:{t:'photo',p:'mall',s:'스타필드',name:'스타필드 찍기',h:'바로 옆에 있는 큰 쇼핑몰을 찾아요.'},
+ m13:{t:'photo',p:'jump',s:'점프',name:'친구와 점프!',h:'친구와 같이 하나, 둘, 셋, 점프! 사진을 찍어요.'}
 };
-const ORDER=['m1','m2','m3','m4','m10','m6','m11','m7','m13'];const N=ORDER.length;
+const ORDER=['m1','m3','m4','m10','m11','m13'];const N=ORDER.length;
 const ROOMS={
- lobby:{n:'1층 로비',f:'지상 1층',d:'수사의 시작점! 여기서 전망대로 가는 엘리베이터를 타요.',m:['m1']},
- elev:{n:'엘리베이터',f:'1층 → 전망대',d:'전망대까지 슝! 아주 빠르게 올라가요. 귀가 먹먹하면 침을 꿀꺽 삼켜 봐요.',m:['m2']},
- obs:{n:'4층 전망대',f:'약 105m',d:'360도로 빙 둘러볼 수 있는 전망대예요. 창문 안내문과 망원경으로 명소를 찾아 증거 사진을 찍어요.',m:['m3','m4','m10','m6','m11']},
- cafe:{n:'3층 쉼터',f:'전망대 아래층',d:'계단으로 한 층 내려오면 쉬어 갈 수 있는 공간과 음료 자판기가 있어요.',m:['m7']},
- park:{n:'유니온파크',f:'땅 위 공원',d:'타워 아래 넓은 공원이에요. 땅속에서 쓰레기와 하수를 처리하고, 위에서는 사람들이 쉬어요.',m:['m13']}
+ lobby:{n:'1층 로비',f:'1층',d:'여기서 시작해요!',m:['m1']},
+ obs:{n:'전망대',f:'4층',d:'아주 높은 곳이에요. 창밖을 보고 사진을 찍어요. 창문에 붙은 안내판을 보면 찾기 쉬워요.',m:['m3','m4','m10','m11']},
+ park:{n:'공원',f:'타워 밖',d:'타워 밖에 있는 넓은 공원이에요.',m:['m13']}
 };
+const PIC={
+ quiet:'<circle cx="32" cy="30" r="20" fill="#ffd9a8"/><circle cx="25" cy="27" r="2.5" fill="#2b1d0e"/><circle cx="39" cy="27" r="2.5" fill="#2b1d0e"/><rect x="30" y="33" width="4" height="16" rx="2" fill="#c8321f"/><path d="M50 18q6 6 0 12" stroke="#7a8" stroke-width="3" fill="none"/>',
+ camera:'<rect x="10" y="20" width="44" height="30" rx="6" fill="#2b1d0e"/><rect x="24" y="14" width="16" height="8" rx="2" fill="#2b1d0e"/><circle cx="32" cy="35" r="10" fill="#7cc8f0" stroke="#fff" stroke-width="3"/>',
+ under:'<rect x="6" y="10" width="52" height="20" fill="#bfe4f7"/><rect x="26" y="4" width="10" height="26" fill="#1fa565"/><rect x="6" y="30" width="52" height="28" fill="#8a5a2b"/><path d="M20 42h10l-2 12h-6z" fill="#ffd23f"/><circle cx="44" cy="48" r="6" fill="#7cc8f0"/>',
+ elev:'<rect x="14" y="8" width="36" height="50" rx="4" fill="#9aa"/><rect x="18" y="14" width="13" height="40" fill="#dde"/><rect x="33" y="14" width="13" height="40" fill="#dde"/><path d="M32 4l-5 5h10z" fill="#c8321f"/>',
+ height:'<rect x="26" y="8" width="12" height="50" fill="#1fa565"/><rect x="18" y="4" width="28" height="8" rx="2" fill="#7cc8f0"/><path d="M52 6v52M48 10l4-4 4 4M48 54l4 4 4-4" stroke="#c8321f" stroke-width="3" fill="none"/>',
+ lotte:'<path d="M32 4 42 58H22z" fill="#8fa3b5"/><path d="M32 4 36 58h-8z" fill="#b8c8d6"/><rect x="6" y="46" width="12" height="12" fill="#c9ced3"/><rect x="46" y="42" width="12" height="16" fill="#c9ced3"/>',
+ water:'<rect x="4" y="34" width="56" height="22" fill="#5aa9e0"/><path d="M4 30h56" stroke="#5cb07f" stroke-width="6"/><path d="M18 40h24l-4 6H22z" fill="#fff"/><path d="M8 52q4-3 8 0t8 0 8 0 8 0 8 0 8 0" stroke="#fff" stroke-width="2" fill="none"/>',
+ mount:'<path d="M2 56 24 16l14 20 8-10 16 30z" fill="#3f9d66"/><path d="M24 16l-6 11h12z" fill="#fff"/><circle cx="50" cy="12" r="7" fill="#ffd23f"/>',
+ mall:'<rect x="6" y="20" width="52" height="38" rx="3" fill="#c9ced3"/><rect x="6" y="14" width="52" height="8" fill="#c8321f"/><rect x="26" y="40" width="12" height="18" fill="#7cc8f0"/><rect x="12" y="28" width="10" height="8" fill="#fff"/><rect x="42" y="28" width="10" height="8" fill="#fff"/>',
+ trash:'<rect x="16" y="18" width="32" height="40" rx="4" fill="#11804f"/><rect x="12" y="12" width="40" height="7" rx="3" fill="#0c5a38"/><path d="M24 26v24M32 26v24M40 26v24" stroke="#bff0d5" stroke-width="3"/>',
+ jump:'<g stroke="#2b1d0e" stroke-width="3.5" stroke-linecap="round" fill="none"><circle cx="20" cy="12" r="6" fill="#ffd9a8"/><path d="M20 18v16M20 22l-9-8M20 22l9-8M20 34l-7 8M20 34l7 8"/><circle cx="44" cy="12" r="6" fill="#ffd9a8"/><path d="M44 18v16M44 22l-9-8M44 22l9-8M44 34l-7 8M44 34l7 8"/></g><path d="M6 58h52" stroke="#3f9d66" stroke-width="4"/>'
+};
+const pic=k=>'<svg class="pic" viewBox="0 0 64 62" aria-hidden="true">'+PIC[k]+'</svg>';
 let S={name:'',cls:'',et:0,done:{},ph:{}};
 try{const v=JSON.parse(localStorage.getItem('utd1'));if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem('utd1',JSON.stringify(S))}catch(e){try{localStorage.setItem('utd1',JSON.stringify(Object.assign({},S,{ph:{}})))}catch(e2){}}};
 const cnt=()=>ORDER.filter(k=>S.done[k]).length;
-const no=k=>String(ORDER.indexOf(k)+1).padStart(2,'0');
+const no=k=>String(ORDER.indexOf(k)+1);
 
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));$('#hdMap').hidden=!(id==='room'||id==='cert');scrollTo(0,0);if(id==='map')drawMap()}
 function hd(){$('#hdStamps').textContent='도장 '+cnt()+'/'+N}
@@ -308,13 +318,13 @@ function hd(){$('#hdStamps').textContent='도장 '+cnt()+'/'+N}
 /* 예절 시험 */
 function etq(){
  const i=S.et;$('#etDots').innerHTML=ETIQ.map((_,k)=>'<span class="'+(k<i?'on':'')+'"></span>').join('');
- if(i>=ETIQ.length){$('#etCard').innerHTML='<span class="step">시험 결과</span><h2>합격! 이제 정식 탐정이에요.</h2><p>'+esc(S.name)+' 탐정, 수사 지도가 열렸어요.</p><button class="btn red" id="goMap" style="width:100%">수사 지도 펼치기 →</button>';$('#goMap').onclick=()=>show('map');return}
+ if(i>=ETIQ.length){$('#etCard').innerHTML='<h2>다 맞혔어요!</h2><p>'+esc(S.name)+' 탐정, 지도가 열렸어요.</p><button class="btn red" id="goMap" style="width:100%">지도 보기 →</button>';$('#goMap').onclick=()=>show('map');return}
  const q=ETIQ[i];
- $('#etCard').innerHTML='<span class="step">문제 '+(i+1)+' / 3</span><h2>'+q.q+'</h2><div class="opts">'+q.o.map((t,k)=>'<button class="opt" data-k="'+k+'"><i>'+(k+1)+'</i>'+t+'</button>').join('')+'</div><div id="etFb"></div>';
+ $('#etCard').innerHTML='<span class="step">문제 '+(i+1)+'</span><div class="qhead">'+pic(q.p)+'<h2 style="flex:1">'+q.q+'</h2></div><div class="opts">'+q.o.map((t,k)=>'<button class="opt" data-k="'+k+'"><i>'+(k+1)+'</i>'+t+'</button>').join('')+'</div><div id="etFb"></div>';
  $('#etCard').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   const k=+b.dataset.k,fb=$('#etFb');
-  if(k===q.a){b.classList.add('ok');$('#etCard').querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.className='fb ok';fb.innerHTML='<b>딩동댕!</b> '+q.f+'<br><button class="btn" id="etNext" style="margin-top:10px;width:100%">'+(i<2?'다음 문제 →':'결과 보기 →')+'</button>';$('#etNext').onclick=()=>{S.et++;save();etq()}}
-  else{b.classList.add('no');b.disabled=true;fb.className='fb no';fb.textContent='음… 다시 추리해 볼까요? 다른 사람도 기분 좋은 방법을 골라요.'}
+  if(k===q.a){b.classList.add('ok');$('#etCard').querySelectorAll('.opt').forEach(x=>x.disabled=true);fb.className='fb ok';fb.innerHTML=q.f+'<br><button class="btn" id="etNext" style="margin-top:10px;width:100%">'+(i<ETIQ.length-1?'다음 문제 →':'다음 →')+'</button>';$('#etNext').onclick=()=>{S.et++;save();etq()}}
+  else{b.classList.add('no');b.disabled=true;fb.className='fb no';fb.textContent='다시 해 봐요!'}
  });
 }
 
@@ -334,20 +344,20 @@ function openRoom(r){cur=r;const R=ROOMS[r];$('#roomName').textContent=R.n;$('#r
 function renderMis(){
  const R=ROOMS[cur];
  $('#roomMis').innerHTML=R.m.map(k=>{const m=M[k],d=S.done[k];
-  let h='<div class="mis'+(d?' done':'')+'"><div class="no">사건 No.'+no(k)+'<span class="kind">'+(m.t==='quiz'?'추리 퀴즈':'증거 사진')+'</span></div><h3>'+m.name+'</h3>';
+  let h='<div class="mis'+(d?' done':'')+'"><div class="no">미션 '+no(k)+'<span class="kind">'+(m.t==='quiz'?'퀴즈':'사진')+'</span></div><div class="qhead" style="justify-content:flex-start">'+pic(m.p)+'<h3>'+m.name+'</h3></div>';
   if(m.t==='quiz'){
-   h+='<p style="font-size:19px;margin:6px 0 10px">'+m.q+'</p><div class="opts">'+m.o.map((t,i)=>'<button class="opt'+(d&&i===m.a?' ok':'')+'" data-m="'+k+'" data-k="'+i+'"'+(d?' disabled':'')+'><i>'+(i+1)+'</i>'+t+'</button>').join('')+'</div><div class="fbx"></div>';
+   h+='<p style="font-size:22px;margin:6px 0 10px"><b>'+m.q+'</b></p><div class="opts">'+m.o.map((t,i)=>'<button class="opt'+(d&&i===m.a?' ok':'')+'" data-m="'+k+'" data-k="'+i+'"'+(d?' disabled':'')+'><i>'+(i+1)+'</i>'+t+'</button>').join('')+'</div><div class="fbx"></div>';
    if(d)h+='<div class="fb ok">'+m.f+'</div>';
   }else{
-   h+='<p class="hint"><b>단서</b> '+m.h+'</p>';
-   if(S.ph[k])h+='<div class="pola"><img alt="'+esc(m.name)+' 증거 사진" src="'+S.ph[k]+'"><span>증거 No.'+no(k)+'</span></div>';
-   h+='<div class="up"><label class="btn'+(S.ph[k]?' alt':'')+'">'+(S.ph[k]?'사진 다시 찍기':'증거 사진 찍기')+'<input type="file" accept="image/*" capture="environment" data-m="'+k+'"></label>'+(d?'':'<button class="t" data-tm="'+k+'">사진이 안 돼요 (선생님 확인)</button>')+'</div>';
+   h+='<p class="hint" style="font-size:21px">'+m.h+'</p>';
+   if(S.ph[k])h+='<div class="pola"><img alt="'+esc(m.name)+' 사진" src="'+S.ph[k]+'"><span>미션 '+no(k)+'</span></div>';
+   h+='<div class="up"><label class="btn'+(S.ph[k]?' alt':'')+'">'+(S.ph[k]?'사진 다시 찍기':'사진 찍기')+'<input type="file" accept="image/*" capture="environment" data-m="'+k+'"></label>'+(d?'':'<button class="t" data-tm="'+k+'">사진이 안 돼요 (선생님 확인)</button>')+'</div>';
   }
-  if(d)h+='<div class="done-row"><span class="seal">'+esc(m.s)+'</span><b>사건 해결! 도장을 받았어요.</b></div>';
+  if(d)h+='<div class="done-row"><span class="seal">'+esc(m.s)+'</span><b>성공! 도장을 받았어요.</b></div>';
   return h+'</div>'}).join('');
  $('#roomMis').querySelectorAll('.opt:not([disabled])').forEach(b=>b.onclick=()=>{
   const k=b.dataset.m,m=M[k],box=b.closest('.mis').querySelector('.fbx');
-  if(+b.dataset.k===m.a){stamp(k)}else{b.classList.add('no');b.disabled=true;box.className='fbx fb no';box.textContent='아쉬워요! 다른 답으로 다시 추리해 볼까요?'}
+  if(+b.dataset.k===m.a){stamp(k)}else{b.classList.add('no');b.disabled=true;box.className='fbx fb no';box.textContent='다시 해 봐요!'}
  });
  $('#roomMis').querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)loadPhoto(f,inp.dataset.m)});
  $('#roomMis').querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const k=b.dataset.tm;b.outerHTML='<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">선생님이 확인했나요? <button class="btn" data-ok="'+k+'" style="font-size:18px;padding:8px 14px">네, 확인했어요</button></span>';$('#roomMis').querySelector('[data-ok="'+k+'"]').onclick=()=>stamp(k)});
@@ -362,8 +372,8 @@ function msgBox(t){$('#toastStamp').hidden=true;$('#toast h3').textContent='앗!
 function stamp(k){
  S.done[k]=true;save();hd();renderMis();
  const st=$('#toastStamp');st.hidden=false;st.textContent=M[k].s;st.style.animation='none';void st.offsetWidth;st.style.animation='';
- $('#toast h3').textContent=cnt()===N?'모든 사건 해결!':'단서 확보!';
- $('#toastTxt').textContent=cnt()===N?'도장 '+N+'개를 모두 모았어요! 이제 명탐정 자격증을 받을 수 있어요.':'사건 No.'+no(k)+' '+M[k].name+' 해결! (도장 '+cnt()+'/'+N+')';
+ $('#toast h3').textContent=cnt()===N?'다 했어요!':'도장 쾅!';
+ $('#toastTxt').textContent=cnt()===N?'도장을 다 모았어요! 이제 탐정 상장을 받아요.':'미션 성공! (도장 '+cnt()+'/'+N+')';
  $('#toast').hidden=false;$('#toastOk').focus();
 }
 $('#toastOk').onclick=()=>{$('#toast').hidden=true;if(cnt()===N&&!$('#toastStamp').hidden)makeCert()};
@@ -376,7 +386,7 @@ function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(
 function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h)}
 function fit(x,t,max,size,font){let s=size+2;do{s-=2;x.font=s+'px '+font}while(x.measureText(t).width>max&&s>16)}
 async function makeCert(){
- show('cert');$('#saveMsg').textContent='자격증을 만드는 중…';
+ show('cert');$('#saveMsg').textContent='상장을 만드는 중…';
  try{await Promise.all([document.fonts.load('80px "Do Hyeon"'),document.fonts.load('400 30px "Noto Sans KR"'),document.fonts.load('700 30px "Noto Sans KR"')])}catch(e){}
  const c=$('#cv'),x=c.getContext('2d'),W=1080,H=1440,DH='"Do Hyeon"',NS='"Noto Sans KR"';
  x.fillStyle='#173d2c';x.fillRect(0,0,W,H);
@@ -390,14 +400,14 @@ async function makeCert(){
  x.save();x.beginPath();x.rect(0,0,W,H);x.restore();
  x.textAlign='center';
  x.fillStyle='#11804f';x.font='38px '+DH;x.fillText('하남 유니온타워 탐정단',W/2,225);
- x.fillStyle='#2b1d0e';x.font='112px '+DH;x.fillText('명탐정 자격증',W/2,345);
+ x.fillStyle='#2b1d0e';x.font='112px '+DH;x.fillText('탐정 상장',W/2,345);
  // 이름
  x.fillStyle='#6b5434';x.font='34px '+DH;x.fillText('탐정 이름',W/2,420);
  x.fillStyle='#c8321f';fit(x,S.name||'탐정',700,104,DH);x.fillText(S.name||'탐정',W/2,525);
  x.strokeStyle='#2b1d0e';x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(250,550);x.lineTo(W-250,550);x.stroke();x.setLineDash([]);
  x.fillStyle='#6b5434';x.font='32px '+NS;if(S.cls)x.fillText(S.cls,W/2,600);
  x.fillStyle='#2b1d0e';x.font='33px '+NS;
- ['위 탐정은 하남 유니온타워(약 105m)에서 공공장소','예절을 지키며 '+N+'개의 사건을 모두 해결하였기에','명탐정으로 인정합니다.'].forEach((t,i)=>x.fillText(t,W/2,665+i*50));
+ ['위 탐정은 하남 유니온타워에서','약속을 잘 지키고 미션 '+N+'개를','모두 해냈어요. 참 잘했어요!'].forEach((t,i)=>x.fillText(t,W/2,665+i*50));
  // 도장
  const gap=150,sy=880;
  ORDER.forEach((k,i)=>{const r1=Math.ceil(N/2),row=i<r1?0:1,col=row?i-r1:i,len=row?N-r1:r1,cx=W/2+(col-(len-1)/2)*gap,cy=sy+row*138;x.save();x.translate(cx,cy);x.rotate(-0.18+(i%3)*0.12);x.fillStyle='#c8321f';x.beginPath();x.arc(0,0,62,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,52,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,46,0,7);x.stroke();x.fillStyle='#fff';fit(x,M[k].s,80,32,DH);x.fillText(M[k].s,0,11);x.restore()});
@@ -406,32 +416,32 @@ async function makeCert(){
  if(ps.length){const w=180,h=140,fw=w+20,tot=ps.length*fw+(ps.length-1)*24;let px=(W-tot)/2;let j=0;
   for(const k of ps){const im=await loadImg(S.ph[k]);x.save();x.translate(px+fw/2,1180);x.rotate([-0.05,0.04,-0.03,0.05][j++]);x.shadowColor='#0004';x.shadowBlur=14;x.shadowOffsetY=5;x.fillStyle='#fff';x.fillRect(-fw/2,-h/2-10,fw,h+46);x.shadowColor='transparent';
    if(im){x.save();x.beginPath();x.rect(-w/2,-h/2,w,h);x.clip();const s=Math.max(w/im.width,h/im.height);x.drawImage(im,-im.width*s/2,-im.height*s/2,im.width*s,im.height*s);x.restore()}
-   x.fillStyle='#2b1d0e';x.font='22px '+DH;x.fillText('증거 No.'+no(k),0,h/2+28);x.restore();px+=fw+24}}
+   x.fillStyle='#2b1d0e';x.font='22px '+DH;x.fillText('미션 '+no(k),0,h/2+28);x.restore();px+=fw+24}}
  // 날짜와 직인
  const by=ps.length?1325:1260;
  x.textAlign='left';x.fillStyle='#2b1d0e';x.font='32px '+NS;x.fillText(today(),150,by);
  x.font='38px '+DH;x.fillText('하남 유니온타워 탐정단장',150,by-50);
  x.save();x.translate(W-230,by-30);x.rotate(-0.2);x.strokeStyle='#c8321f';x.lineWidth=7;x.beginPath();x.arc(0,0,74,0,7);x.stroke();x.lineWidth=3;x.beginPath();x.arc(0,0,62,0,7);x.stroke();x.fillStyle='#c8321f';x.textAlign='center';x.font='36px '+DH;x.fillText('탐정단',0,-4);x.fillText('인증',0,36);x.restore();
- c.toBlob(b=>{window._certBlob=b;$('#certImg').src=URL.createObjectURL(b);$('#saveMsg').textContent='휴대폰에서는 자격증 그림을 길게 눌러도 저장할 수 있어요.'},'image/png');
+ c.toBlob(b=>{window._certBlob=b;$('#certImg').src=URL.createObjectURL(b);$('#saveMsg').textContent='상장 그림을 꾹 눌러도 저장할 수 있어요.'},'image/png');
 }
 let dl=null;
 $('#saveBtn').onclick=async()=>{
  const b=window._certBlob;if(!b)return;
- const fname='유니온타워 명탐정 자격증 '+(S.name||'')+'.png';
+ const fname='유니온타워 탐정 상장 '+(S.name||'')+'.png';
  if(!(window.claude&&claude.use)){
-  try{const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'명탐정 자격증'});$('#saveMsg').textContent='"이미지 저장"을 누르면 사진첩에 저장돼요.';return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const f=new File([b],fname,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'탐정 상장'});$('#saveMsg').textContent='"이미지 저장"을 누르면 사진첩에 저장돼요.';return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname;document.body.appendChild(a);a.click();a.remove();
-  $('#saveMsg').textContent='저장했어요! 안 보이면 자격증 그림을 길게 눌러 저장해요.';return
+  $('#saveMsg').textContent='저장했어요! 안 되면 상장 그림을 꾹 눌러요.';return
  }
  if(!dl){try{dl=await Promise.race([window.claude&&claude.use?claude.use('downloads'):null,new Promise(r=>setTimeout(()=>r(null),4000))])}catch(e){dl=null}}
- if(!dl){$('#saveMsg').textContent='이 화면에서는 버튼 저장이 안 돼요. 자격증 그림을 길게 누르거나(휴대폰) 오른쪽 클릭(컴퓨터)해서 저장해요.';return}
+ if(!dl){$('#saveMsg').textContent='상장 그림을 꾹 눌러서 저장해요.';return}
  try{await dl.save({filename:fname,data:b});$('#saveMsg').textContent='저장했어요! 사진첩이나 다운로드 폴더를 확인해요.'}
- catch(e){$('#saveMsg').textContent=e&&e.code==='declined'?'저장을 취소했어요. 다시 눌러도 돼요.':'버튼 저장이 안 됐어요. 자격증 그림을 길게 눌러 저장해요.'}
+ catch(e){$('#saveMsg').textContent=e&&e.code==='declined'?'저장을 취소했어요. 다시 눌러도 돼요.':'상장 그림을 꾹 눌러서 저장해요.'}
 };
 $('#resetBtn').onclick=()=>{$('#resetBtn').outerHTML='<p style="text-align:center;margin-top:20px">정말 처음부터 할까요? 도장과 사진이 모두 지워져요.<br><button class="btn red" id="resetYes" style="margin-top:8px">네, 지워요</button></p>';$('#resetYes').onclick=()=>{try{localStorage.removeItem('utd1')}catch(e){}location.reload()}};
 
 /* 시작 */
-$('#startForm').addEventListener('submit',e=>{e.preventDefault();S.name=$('#inName').value.trim();S.cls=$('#inClass').value.trim();if(!S.name)return;save();if(S.et>=3)show('map');else{show('etiq');etq()}});
+$('#startForm').addEventListener('submit',e=>{e.preventDefault();S.name=$('#inName').value.trim();S.cls=$('#inClass').value.trim();if(!S.name)return;save();if(S.et>=ETIQ.length)show('map');else{show('etiq');etq()}});
 if(S.name){$('#inName').value=S.name;$('#inClass').value=S.cls||''}
 try{(async()=>{if(window.claude&&claude.use)dl=await claude.use('downloads')})()}catch(e){}
 hd();
