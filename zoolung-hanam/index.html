@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>주렁주렁 하남 탐험대</title>
+<meta name="claude:search" content="실내 동물원 관람용 탐험 미션 웹앱. 동물원 예절 OX 퀴즈를 풀면 구역 평면도가 열리고, 구역을 누르면 대표 동물 퀴즈와 사진찍기 미션이 나온다. 모든 구역을 마치면 사진이 담긴 동물박사 인증서가 발급된다. 정글 탐험 테마파크 느낌의 어두운 녹색과 경고 노랑, 빨강 디자인.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1f15;--bg2:#143023;--ink:#f3ecd8;--dim:#b9b39c;--yel:#f5b800;--red:#d42a1e;--wood:#6b4423;--line:#2c4a38}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:12px;border:0;padding:0 20px;font-weight:700}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.btn{background:var(--yel);color:#1a1200;font-size:17px}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.hz{height:14px;background:repeating-linear-gradient(-45deg,var(--yel) 0 16px,#111 16px 32px)}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 30%,#1f4a33 0,var(--bg) 70%)}
+.hero svg{display:block;width:100%;max-height:52svh}
+.gatebox{padding:6px 0 28px;text-align:center}
+.gatebox h1{font-size:clamp(36px,9vw,52px);color:var(--yel);text-shadow:0 3px 0 #000}
+.gatebox p{color:var(--dim);margin:10px auto 20px;max-width:30em}
+.namefield{display:flex;gap:8px;max-width:420px;margin:0 auto}
+.namefield input{flex:1;font:inherit;font-size:17px;padding:0 14px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:#081610;color:var(--ink)}
+.tiny{font-size:13px;color:var(--dim)}
+@keyframes flick{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.86) translateY(2px)}}
+.fl{transform-origin:center bottom;transform-box:fill-box;animation:flick .7s infinite}
+</style>
+<section id="gate">
+  <div class="hz"></div>
+  <div class="hero">
+    <svg viewBox="0 0 400 250" role="img" aria-label="정글 속 탐험 구역 정문">
+      <rect width="400" height="250" fill="#0e2619"/>
+      <g fill="#1b4a2e"><ellipse cx="30" cy="70" rx="70" ry="45"/><ellipse cx="370" cy="60" rx="80" ry="50"/><ellipse cx="200" cy="20" rx="160" ry="40"/></g>
+      <path d="M150 250V110h100v140z" fill="#061109"/>
+      <g fill="#c6d7c4" opacity=".18"><ellipse cx="200" cy="215" rx="60" ry="14"/><ellipse cx="185" cy="190" rx="40" ry="10"/></g>
+      <path d="M150 112l42 6v132h-42z" fill="#4a2e17"/><path d="M250 112l-42 6v132h42z" fill="#4a2e17"/>
+      <g stroke="#2e1b0c" stroke-width="2"><path d="M156 140h30M156 175h30M156 210h30M214 140h30M214 175h30M214 210h30"/></g>
+      <rect x="96" y="70" width="54" height="180" fill="#7a5530"/><rect x="250" y="70" width="54" height="180" fill="#7a5530"/>
+      <g stroke="#5a3b1d" stroke-width="3"><path d="M96 110h54M96 150h54M96 190h54M250 110h54M250 150h54M250 190h54"/></g>
+      <rect x="80" y="56" width="240" height="40" rx="4" fill="#5b3a1c" stroke="#2c1a0a" stroke-width="3"/>
+      <text x="200" y="83" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="22" fill="#f5b800">주렁주렁 탐험 구역</text>
+      <circle cx="200" cy="44" r="22" fill="#d42a1e" stroke="#f5b800" stroke-width="4"/>
+      <g fill="#f5b800"><ellipse cx="200" cy="50" rx="8" ry="7"/><circle cx="190" cy="40" r="3.5"/><circle cx="197" cy="35" r="3.5"/><circle cx="204" cy="35" r="3.5"/><circle cx="211" cy="40" r="3.5"/></g>
+      <rect x="66" y="96" width="8" height="40" fill="#3a2410"/><rect x="326" y="96" width="8" height="40" fill="#3a2410"/>
+      <path class="fl" d="M70 98c-10-12 -2-24 0-30 4 8 12 16 0 30z" fill="#ff8a1c"/><path class="fl" d="M330 98c-10-12-2-24 0-30 4 8 12 16 0 30z" fill="#ff8a1c"/>
+      <g fill="#24603a"><path d="M0 250c20-60 50-80 90-70-20 20-30 50-30 70z"/><path d="M400 250c-20-60-50-80-90-70 20 20 30 50 30 70z"/><path d="M60 250c10-30 30-40 50-36-10 10-14 22-14 36z"/></g>
+    </svg>
+  </div>
+  <div class="wrap gatebox">
+    <h1>주렁주렁 하남 탐험대</h1>
+    <p>동물원 예절 시험을 통과하면 구역 지도가 열려요. 구역마다 대표 동물의 퀴즈와 사진 미션을 해결하고 동물박사 인증서를 받아 보세요.</p>
+    <form class="namefield" id="nameForm">
+      <input id="nameIn" maxlength="12" placeholder="탐험대원 이름" aria-label="탐험대원 이름" autocomplete="off">
+      <button class="btn">출발</button>
+    </form>
+    <p class="tiny" id="resumeNote" hidden></p>
+  </div>
+  <div class="hz" style="margin-top:auto"></div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#08150e;border-bottom:2px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.top b{font-family:"Black Han Sans",sans-serif;font-weight:400;color:var(--yel);font-size:20px;flex:1}
+.meter{display:flex;gap:4px}.meter i{width:18px;height:10px;border-radius:3px;background:var(--line)}.meter i.on{background:var(--yel)}
+.screen{padding:24px 0 40px}
+.screen h2{font-size:clamp(30px,7vw,42px);margin-bottom:6px}
+.lead{color:var(--dim);margin:0 0 20px}
+.card{background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:20px}
+.qno{color:var(--yel);font-weight:900;font-size:14px}
+.q{font-size:20px;font-weight:700;margin:6px 0 18px;line-height:1.4}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{min-height:96px;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:52px;background:#0a1a12;color:var(--ink);border:3px solid var(--line)}
+.ox button.o{color:#57c27a}.ox button.x{color:#ff6a5c}
+.mc{display:grid;gap:10px}
+.mc button{text-align:start;background:#0a1a12;color:var(--ink);border:2px solid var(--line);font-weight:500;font-size:17px;padding:12px 16px}
+.mc button.right,.ox button.right{border-color:#57c27a;background:#163a24}
+.mc button.wrong,.ox button.wrong{border-color:var(--red);background:#3a1512}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px;background:#0a1a12;border-left:6px solid var(--yel)}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok strong{color:#57c27a}.fb.no strong{color:#ff8a7e}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.row .btn{flex:1}
+</style>
+<header class="top" id="topbar" hidden>
+  <div class="wrap"><b id="topName">탐험대</b><div class="meter" id="meter" aria-label="진행도"></div></div>
+</header>
+
+<section class="screen" id="rules" hidden>
+  <div class="wrap">
+    <h2>입장 전 안전 교육</h2>
+    <p class="lead">탐험대원이라면 동물을 지키는 규칙부터. 3문제를 모두 맞혀야 지도가 열려요.</p>
+    <div class="card" id="ruleCard"></div>
+  </div>
+</section>
+
+<style>
+#map .mapbox{background:#0a1a12;border:2px solid var(--line);border-radius:18px;padding:8px;position:relative;overflow:hidden}
+#map svg{display:block;width:100%;height:auto}
+.zone{cursor:pointer}
+.zone:focus{outline:none}.zone:focus-visible .zr{stroke:#fff;stroke-width:5}
+.zone:hover .zr{filter:brightness(1.15)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--dim)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+.goal{margin-top:18px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:#2a1c00;border:2px solid var(--yel)}
+.goal p{margin:0;flex:1}
+</style>
+<section class="screen" id="map" hidden>
+  <div class="wrap">
+    <h2>탐험 구역 지도</h2>
+    <p class="lead">조사하고 싶은 구역을 눌러요. 순서는 자유! 다섯 구역을 모두 조사하면 인증서가 나와요.</p>
+    <div class="mapbox"><svg id="mapSvg" viewBox="0 0 400 560" role="group" aria-label="주렁주렁 하남점 구역 평면도"></svg></div>
+    <div class="legend"><span style="--c:var(--yel)">추천 관람 동선</span><span style="--c:var(--red)">조사 완료 도장</span></div>
+    <div class="goal" id="goal" hidden><p><b>모든 구역 조사 완료!</b><br>동물박사 인증서를 받을 시간이에요.</p><button class="btn red" id="toCert">인증서 받기</button></div>
+    <p class="tiny" style="margin-top:16px">구역 이름과 동물은 공개된 소개 자료를 바탕으로 만든 것이라 현장 배치와 다를 수 있어요. 대표 동물을 못 찾으면 그 구역 안내판을 찍어도 미션 성공이에요. 평면도는 실제 축척이 아닌 안내용 그림이에요.</p>
+  </div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:92svh;overflow-y:auto;border-radius:22px 22px 0 0;border-top:6px solid var(--zc,var(--yel))}
+.panel .ph{padding:20px 20px 0;display:flex;align-items:flex-start;gap:12px}
+.panel .ph div{flex:1}
+.panel h3{font-size:30px}
+.panel .sub{color:var(--dim);font-size:15px;margin-top:6px}
+.close{background:#0a1a12;color:var(--ink);border:2px solid var(--line);min-width:48px;padding:0;font-size:22px}
+.panel .body{padding:16px 20px 28px;display:grid;gap:16px}
+.step{font-family:"Black Han Sans",sans-serif;color:var(--yel);font-size:18px;margin-bottom:6px}
+.photo{display:grid;gap:12px}
+.photo label{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:2px dashed var(--yel);color:var(--yel);font-weight:700;cursor:pointer;text-align:center;padding:8px}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo img{width:100%;max-height:300px;object-fit:cover;border-radius:12px;border:3px solid var(--ink)}
+.warn{font-size:14px;background:#3a1512;border-radius:10px;padding:8px 12px;color:#ffd6d1}
+.others{font-size:14px;color:var(--dim)}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="zTitle"></div>
+</div>
+
+<style>
+#cert img{width:100%;border-radius:14px;display:block;border:2px solid var(--line)}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:12px;border-radius:12px;background:#3a1512}
+</style>
+<section class="screen" id="cert" hidden>
+  <div class="wrap">
+    <h2>동물박사 인증서</h2>
+    <p class="lead">인증서 이미지를 길게 눌러 사진첩에 저장하세요. 컴퓨터에서는 마우스 오른쪽 버튼으로 저장할 수 있어요.</p>
+    <div id="certOut"><p class="tiny">인증서를 그리는 중…</p></div>
+    <div class="row"><button class="btn ghost" id="backMap">지도로 돌아가기</button><button class="btn ghost" id="resetBtn">처음부터 다시</button></div>
+    <div class="confirm" id="resetAsk" hidden><span style="flex:1">사진과 기록이 모두 지워져요. 정말 다시 시작할까요?</span><button class="btn red" id="resetYes">지우기</button><button class="btn ghost" id="resetNo">취소</button></div>
+  </div>
+</section>
+
+<script>
+{
+const RULES=[
+ {q:'동물 사진이 어둡게 나와요. 플래시를 켜고 찍어도 될까요?',a:'X',ex:'번쩍이는 플래시는 동물의 눈을 아프게 하고 깜짝 놀라게 해요. 주렁주렁도 플래시 촬영 금지! 플래시는 꼭 끄고 찍어요.'},
+ {q:'동물이 숨어서 안 보여요. 유리벽이나 울타리를 톡톡 두드려서 불러도 될까요?',a:'X',ex:'사람에게는 톡톡이지만 동물에게는 쾅쾅 큰 소리예요. 두드리거나 소리 지르지 말고 조용히 기다리면 동물이 먼저 나와요.'},
+ {q:'먹이 주기는 직원이 정해 준 장소에서, 동물원에서 주는 먹이로만 한다.',a:'O',ex:'우리가 먹는 과자나 음식은 동물을 아프게 할 수 있어요. 그래서 외부 음식은 들고 갈 수 없고, 만지기 전후에는 손을 소독해요.'}
+];
+const ZONES=[
+ {id:'wall',name:'맹세의 벽',animal:'왈라비',c:'#8f8a6a',x:20,y:58,w:360,h:110,others:'프레리독, 우파루파, 토코투칸',
+  type:'ox',q:'왈라비 엄마는 캥거루처럼 배에 있는 주머니에서 아기를 키운다.',a:'O',
+  ex:'맞아요! 왈라비는 캥거루의 작은 사촌이에요. 아기는 엄마 주머니 속에서 몇 달 동안 젖을 먹으며 자라요.',
+  photo:'왈라비의 길고 튼튼한 꼬리나 뒷다리가 보이게 찍어 보세요. 점프할 때 균형을 잡아 주는 꼬리예요.'},
+ {id:'canyon',name:'붉은 협곡',animal:'알락꼬리여우원숭이',c:'#b5442c',x:196,y:196,w:184,h:126,others:'거북이',
+  type:'mc',q:'알락꼬리여우원숭이의 고향은 어디일까요?',opts:['호주','마다가스카르 섬','남극','알래스카'],a:1,
+  ex:'아프리카 동쪽 바다의 큰 섬, 마다가스카르에만 사는 동물이에요. 흑백 줄무늬 꼬리를 높이 세우고 무리끼리 신호를 보내요.',
+  photo:'검정·흰색 줄무늬 꼬리가 나오게 찍어 보세요. 사진을 보며 줄무늬 개수를 세어 봐도 재밌어요.'},
+ {id:'cave',name:'신비의 동굴',animal:'철갑상어',c:'#23607a',x:20,y:196,w:160,h:140,others:'아기 철갑상어',
+  type:'ox',q:'철갑상어는 공룡이 살던 아주 먼 옛날부터 지구에 살아온 물고기다.',a:'O',
+  ex:'정답! 철갑상어 무리는 약 2억 년 전부터 살아왔어요. 등과 옆구리에 뼈로 된 판이 갑옷처럼 줄지어 있어서 이름이 철갑상어예요.',
+  photo:'철갑상어 등에 줄지어 있는 갑옷 같은 뼈판이 보이게 찍어 보세요. 물고기라서 유리에 얼굴을 바짝 대고 찍으면 잘 나와요.'},
+ {id:'hill',name:'메아리 언덕',animal:'카피바라',c:'#4f8a3c',x:206,y:340,w:174,h:150,others:'수달, 사막여우, 라쿤, 나무늘보, 코아티, 기니피그',
+  type:'mc',q:'카피바라는 세계에서 가장 큰 ○○이에요. ○○에 들어갈 말은?',opts:['고양잇과 동물','설치류 (쥐·햄스터 무리)','곰과 동물','새'],a:1,
+  ex:'카피바라는 쥐·햄스터·기니피그와 같은 설치류 가운데 가장 커요. 발가락 사이에 작은 물갈퀴가 있어서 헤엄도 잘 쳐요.',
+  photo:'카피바라와 함께 나오도록 사진을 찍어 보세요. 만지거나 먹이를 줄 때는 직원 안내를 먼저 따라요.'},
+ {id:'valley',name:'오래된 골짜기',animal:'미어캣',c:'#b8893d',x:20,y:354,w:170,h:136,others:'스컹크, 슬로우로리스, 앵무새',
+  type:'mc',q:'미어캣 무리에서 한 마리가 높은 곳에 올라가 두 발로 꼿꼿이 서 있어요. 무엇을 하는 걸까요?',opts:['잠자기','위험이 오는지 망보기','노래 부르기','먹이 숨기기'],a:1,
+  ex:'보초 미어캣이에요! 친구들이 먹이를 찾는 동안 하늘과 땅을 살피다가, 위험하면 소리를 내서 알려 줘요.',
+  photo:'두 발로 서서 망보는 미어캣을 찾아 찍어 보세요. 못 찾으면 옹기종기 모여 있는 모습도 OK!'}
+];
+const KEY='zl-hanam-v1';
+let S={name:'',rules:0,zones:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zdone=z=>{const r=S.zones[z.id];return !!(r&&r.quiz&&r.photo)};
+const doneCount=()=>ZONES.filter(zdone).length;
+
+function show(v){
+  for(const id of ['gate','rules','map','cert'])$(id).hidden=id!==v;
+  $('topbar').hidden=v==='gate';
+  $('topName').textContent=(S.name||'탐험대원')+' 대원';
+  $('meter').innerHTML=ZONES.map(z=>`<i class="${zdone(z)?'on':''}"></i>`).join('');
+  if(v==='rules')drawRule();
+  if(v==='map')drawMap();
+  if(v==='cert')drawCert();
+  window.scrollTo(0,0);
+}
+
+/* gate */
+if(S.name){$('nameIn').value=S.name;$('resumeNote').hidden=false;$('resumeNote').textContent=`${S.name} 대원의 기록이 남아 있어요. 출발을 누르면 이어서 할 수 있어요.`}
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=$('nameIn').value.trim();if(!n){$('nameIn').focus();return}S.name=n;save();show(S.rules>=RULES.length?'map':'rules')});
+
+/* rules */
+let rIdx=0;
+function drawRule(){
+  rIdx=Math.min(S.rules,RULES.length-1);
+  const r=RULES[rIdx];
+  $('ruleCard').innerHTML=`<div class="qno">안전 규칙 ${rIdx+1} / ${RULES.length}</div><div class="q">${r.q}</div>
+  <div class="ox"><button class="o" data-a="O" aria-label="O 맞다">O</button><button class="x" data-a="X" aria-label="X 틀리다">X</button></div><div id="rfb"></div>`;
+}
+$('ruleCard').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.next){S.rules=rIdx+1;save();S.rules>=RULES.length?show('map'):drawRule();return}
+  if(!b.dataset.a)return;
+  const r=RULES[rIdx],ok=b.dataset.a===r.a;
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));
+  b.classList.add(ok?'right':'wrong');
+  $('rfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'정답! 훌륭한 대원이에요.':'다시 생각해 봐요!'}</strong>${ok?r.ex:'동물 입장에서 생각하면 답이 보여요. 다시 골라 보세요.'}</div>`+
+   (ok?`<div class="row"><button class="btn" data-next="1">${rIdx+1<RULES.length?'다음 규칙':'지도 열기'}</button></div>`:'');
+});
+
+/* map */
+function drawMap(){
+  const path='M80 528 C80 470 100 440 105 420 S250 470 290 415 S130 300 100 266 S240 270 290 258 S300 190 200 113 S360 60 352 36';
+  const zs=ZONES.map(z=>{const d=zdone(z),cx=z.x+z.w/2,cy=z.y+z.h/2;
+    return `<g class="zone" tabindex="0" role="button" data-z="${z.id}" aria-label="${z.name}, 대표 동물 ${z.animal}${d?', 조사 완료':''}">
+    <rect class="zr" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="20" fill="${z.c}" stroke="#f5b800" stroke-width="3" stroke-dasharray="10 6"/>
+    <text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="22" fill="#fff" stroke="#00000066" stroke-width="3" paint-order="stroke">${z.name}</text>
+    <text x="${cx}" y="${cy+18}" text-anchor="middle" font-family="Noto Sans KR,sans-serif" font-weight="700" font-size="14" fill="#fff8e0">${z.animal}</text>
+    ${d?`<g transform="translate(${z.x+z.w-30} ${z.y+28}) rotate(-14)"><circle r="24" fill="#d42a1e" stroke="#fff" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="13" fill="#fff">완료</text></g>`:''}
+    </g>`}).join('');
+  $('mapSvg').innerHTML=`<defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#163324"/></pattern></defs>
+  <rect width="400" height="560" fill="url(#gr)"/>
+  ${zs}
+  <path d="${path}" fill="none" stroke="#f5b800" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round" opacity=".9" pointer-events="none"/>
+  <g><rect x="20" y="506" width="130" height="44" rx="10" fill="#5b3a1c" stroke="#f5b800" stroke-width="2"/><text x="85" y="526" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="16" fill="#f5b800">입구</text><text x="85" y="543" text-anchor="middle" font-size="11" fill="#e8dcc0" font-family="Noto Sans KR,sans-serif">매표소 · 기억의 오두막</text></g>
+  <g><rect x="250" y="10" width="130" height="40" rx="10" fill="#5b3a1c" stroke="#f5b800" stroke-width="2"/><text x="315" y="35" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="15" fill="#f5b800">기념품샵 · 출구</text></g>
+  <g><rect x="206" y="506" width="174" height="44" rx="10" fill="#1c3a2a" stroke="#2c4a38" stroke-width="2"/><text x="293" y="533" text-anchor="middle" font-size="13" fill="#b9b39c" font-family="Noto Sans KR,sans-serif">정글 놀이터 · 카페</text></g>`;
+  $('goal').hidden=doneCount()<ZONES.length;
+}
+const openZ=e=>{const g=e.target.closest('.zone');if(g)openZone(g.dataset.z)};
+$('mapSvg').addEventListener('click',openZ);
+$('mapSvg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZ(e)}});
+$('toCert').addEventListener('click',()=>show('cert'));
+
+/* zone sheet */
+let cur=null;
+function openZone(id){
+  cur=ZONES.find(z=>z.id===id);const z=cur,r=S.zones[id]||{};
+  $('panel').style.setProperty('--zc',z.c);
+  const quiz=z.type==='ox'
+   ?`<div class="ox">${['O','X'].map(v=>`<button class="${v.toLowerCase()}" data-q="${v}" aria-label="${v}">${v}</button>`).join('')}</div>`
+   :`<div class="mc">${z.opts.map((o,i)=>`<button data-q="${i}">${i+1}. ${o}</button>`).join('')}</div>`;
+  $('panel').innerHTML=`<div class="ph"><div><h3 id="zTitle">${z.name}</h3><div class="sub">대표 동물 · <b style="color:var(--ink)">${z.animal}</b></div></div><button class="close" id="zClose" aria-label="닫기">×</button></div>
+  <div class="body">
+   <div class="card"><div class="step">미션 1 · 동물 퀴즈</div><div class="q">${z.q}</div>${quiz}<div id="zfb"></div></div>
+   <div class="card"><div class="step">미션 2 · 사진 찍기</div><p style="margin:0 0 12px">${z.photo}</p>
+    <div class="photo"><div class="warn">플래시는 끄고, 유리는 두드리지 않기!</div>
+     <label for="pin">${r.photo?'사진 다시 찍기':'카메라로 찍기 · 사진 고르기'}</label><input id="pin" type="file" accept="image/*" capture="environment">
+     <div id="pview">${r.photo?`<img src="${r.photo}" alt="${z.animal} 사진">`:''}</div></div></div>
+   <p class="others">이 구역에서 함께 찾아볼 친구들: ${z.others}</p>
+   <div id="zdone"></div>
+  </div>`;
+  if(r.quiz)markQuiz(true,true);
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  updDone();$('zClose').focus();
+}
+function closeZone(){$('sheet').hidden=true;document.body.style.overflow='';drawMap();$('meter').innerHTML=ZONES.map(z=>`<i class="${zdone(z)?'on':''}"></i>`).join('')}
+function markQuiz(ok,silent){
+  const z=cur;const btns=$('panel').querySelectorAll('[data-q]');
+  btns.forEach(b=>{b.classList.remove('right','wrong');const isA=String(b.dataset.q)===String(z.a);if(ok&&isA)b.classList.add('right')});
+  $('zfb').innerHTML=`<div class="fb ok"><strong>${silent?'이미 맞힌 문제예요':'정답!'}</strong>${z.ex}</div>`;
+}
+$('panel').addEventListener('click',e=>{
+  if(e.target.closest('#zClose')||e.target.closest('#zBack')){closeZone();return}
+  const b=e.target.closest('[data-q]');if(!b)return;
+  const z=cur,ok=String(b.dataset.q)===String(z.a);
+  if(ok){(S.zones[z.id]=S.zones[z.id]||{}).quiz=true;save();markQuiz(true);updDone()}
+  else{b.classList.add('wrong');$('zfb').innerHTML=`<div class="fb no"><strong>아쉬워요!</strong>힌트: 동물을 직접 관찰하거나 안내판을 읽어 보고 다시 골라 보세요.</div>`}
+});
+$('panel').addEventListener('change',e=>{
+  if(e.target.id!=='pin'||!e.target.files[0])return;
+  const f=e.target.files[0],url=URL.createObjectURL(f),img=new Image();
+  $('pview').innerHTML='<p class="tiny">사진 불러오는 중…</p>';
+  img.onload=()=>{const m=720,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);
+    (S.zones[cur.id]=S.zones[cur.id]||{}).photo=d;save();
+    $('pview').innerHTML=`<img src="${d}" alt="${cur.animal} 사진">`;updDone()};
+  img.onerror=()=>{$('pview').innerHTML='<p class="tiny">이 사진은 열 수 없어요. 다른 사진으로 해 보세요.</p>'};
+  img.src=url;
+});
+function updDone(){
+  const z=cur,r=S.zones[z.id]||{},el=$('zdone');
+  if(r.quiz&&r.photo){el.innerHTML=`<div class="goal" style="margin:0"><p><b>${z.name} 조사 완료!</b><br>${doneCount()<ZONES.length?`남은 구역 ${ZONES.length-doneCount()}곳`:'모든 구역을 조사했어요!'}</p><button class="btn red" id="zBack">지도에 도장 찍기</button></div>`}
+  else el.innerHTML=`<p class="tiny">${!r.quiz&&!r.photo?'퀴즈와 사진 미션을 모두 마치면 도장을 받아요.':!r.quiz?'퀴즈만 맞히면 완료!':'사진만 찍으면 완료!'}</p>`;
+}
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeZone()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeZone()});
+
+/* certificate */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function drawCert(){
+  $('certOut').innerHTML='<p class="tiny">인증서를 그리는 중…</p>';
+  try{await Promise.all([document.fonts.load('60px "Black Han Sans"'),document.fonts.load('700 30px "Noto Sans KR"')])}catch(e){}
+  const W=1080,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const T='"Black Han Sans","Noto Sans KR",sans-serif',B='"Noto Sans KR",sans-serif';
+  g.fillStyle='#0c1f15';g.fillRect(0,0,W,H);
+  for(let i=-H;i<W+H;i+=60){g.fillStyle='#f5b800';g.beginPath();g.moveTo(i,0);g.lineTo(i+30,0);g.lineTo(i+30-40,40);g.lineTo(i-40,40);g.fill();g.beginPath();g.moveTo(i,H-40);g.lineTo(i+30,H-40);g.lineTo(i-10,H);g.lineTo(i-40,H);g.fill()}
+  g.strokeStyle='#f5b800';g.lineWidth=6;g.strokeRect(40,70,W-80,H-140);
+  g.strokeStyle='#2c4a38';g.lineWidth=2;g.strokeRect(56,86,W-112,H-172);
+  g.fillStyle='#d42a1e';g.beginPath();g.arc(W/2,190,70,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#f5b800';g.stroke();
+  g.fillStyle='#f5b800';g.beginPath();g.ellipse(W/2,208,26,22,0,0,7);g.fill();
+  [[-32,-14],[-12,-30],[12,-30],[32,-14]].forEach(([x,y])=>{g.beginPath();g.arc(W/2+x,190+y,11,0,7);g.fill()});
+  g.textAlign='center';g.fillStyle='#b9b39c';g.font=`700 30px ${B}`;g.fillText('주렁주렁 하남 탐험대',W/2,315);
+  g.fillStyle='#f5b800';g.font=`110px ${T}`;g.fillText('동물박사 인증서',W/2,430);
+  g.fillStyle='#f3ecd8';g.font=`72px ${T}`;g.fillText(`${S.name||'탐험대원'} 대원`,W/2,540);
+  g.font=`400 32px ${B}`;g.fillStyle='#e8dcc0';
+  ['위 대원은 동물원 예절을 지키며 다섯 구역의','동물들을 관찰하고 퀴즈와 사진 미션을 모두 해결하였기에','이 인증서를 드립니다.'].forEach((l,i)=>g.fillText(l,W/2,610+i*48));
+  const cw=300,ch=300,gap=30,sx=(W-(cw*3+gap*2))/2;
+  for(let i=0;i<ZONES.length;i++){
+    const z=ZONES[ZONES.length-1-i],row=i<3?0:1,col=row?i-3:i;
+    const x=row?(W-(cw*2+gap))/2+col*(cw+gap):sx+col*(cw+gap),y=790+row*(ch+80);
+    g.fillStyle=z.c;g.fillRect(x-6,y-6,cw+12,ch+12);
+    const im=S.zones[z.id]&&S.zones[z.id].photo?await loadImg(S.zones[z.id].photo):null;
+    if(im){const s=Math.max(cw/im.width,ch/im.height),iw=im.width*s,ih=im.height*s;g.save();g.beginPath();g.rect(x,y,cw,ch);g.clip();g.drawImage(im,x+(cw-iw)/2,y+(ch-ih)/2,iw,ih);g.restore()}
+    else{g.fillStyle='#143023';g.fillRect(x,y,cw,ch)}
+    g.fillStyle='#f3ecd8';g.font=`36px ${T}`;g.fillText(z.animal.length>6?z.animal.slice(0,5)+'…':z.animal,x+cw/2,y+ch+50);
+  }
+  const d=new Date();g.fillStyle='#b9b39c';g.font=`700 28px ${B}`;
+  g.fillText(`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 · 주렁주렁 하남점`,W/2,1400);
+  g.save();g.translate(W-190,1330);g.rotate(-.25);g.strokeStyle='#d42a1e';g.lineWidth=8;g.beginPath();g.arc(0,0,88,0,7);g.stroke();
+  g.fillStyle='#d42a1e';g.font=`40px ${T}`;g.fillText('탐험 완료',0,-4);g.font=`700 22px ${B}`;g.fillText('ZOO DOCTOR',0,30);g.restore();
+  const url=c.toDataURL('image/jpeg',.9);
+  $('certOut').innerHTML=`<img src="${url}" alt="${esc(S.name)} 대원의 동물박사 인증서">`;
+}
+$('backMap').addEventListener('click',()=>show('map'));
+$('resetBtn').addEventListener('click',()=>{$('resetAsk').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('resetAsk').hidden=true});
+$('resetYes').addEventListener('click',()=>{S={name:'',rules:0,zones:{}};try{localStorage.removeItem(KEY)}catch(e){}$('resetAsk').hidden=true;$('nameIn').value='';$('resumeNote').hidden=true;show('gate')});
+
+show('gate');
+}
+</script>
+</body>
+</html>
