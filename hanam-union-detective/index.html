@@ -39,7 +39,7 @@ header svg{width:30px;height:30px;flex:none}
 #hdMap{background:var(--tape);color:#1a1a1a;padding:6px 14px;font-family:"Do Hyeon",sans-serif;font-size:18px;min-height:44px}
 </style>
 <div class="tapebar" aria-hidden="true"><span>유니온타워 수사 중</span></div>
-<header><div class="wrap"><h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ffd23f" stroke-width="3.5"/><path d="M20 20l8 8" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>유니온타워 탐정단</h1><span id="hdStamps">도장 0/11</span><button id="hdMap" hidden>수사 지도</button></div></header>
+<header><div class="wrap"><h1><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9" fill="none" stroke="#ffd23f" stroke-width="3.5"/><path d="M20 20l8 8" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/></svg>유니온타워 탐정단</h1><span id="hdStamps">도장 0/9</span><button id="hdMap" hidden>수사 지도</button></div></header>
 
 <!-- 시작 -->
 <style>
@@ -66,7 +66,7 @@ header svg{width:30px;height:30px;flex:none}
   <div class="cover">
    <div>
     <h2>오늘 나는<br><em>유니온타워</em> 탐정!</h2>
-    <p class="lead">예절 시험을 통과하고, 타워 곳곳에 숨은 사건 11개를 해결해 도장을 모아요. 도장을 다 모으면 <b>명탐정 자격증</b>을 받아요.</p>
+    <p class="lead">예절 시험을 통과하고, 타워 곳곳에 숨은 사건 9개를 해결해 도장을 모아요. 도장을 다 모으면 <b>명탐정 자격증</b>을 받아요.</p>
     <form id="startForm">
      <label>탐정 이름<input id="inName" maxlength="12" placeholder="여기에 이름 쓰기" autocomplete="off" required></label>
      <label>소속 (학교·반, 선택)<input id="inClass" maxlength="20" placeholder="예: 하남초 꿈나무반" autocomplete="off"></label>
@@ -140,7 +140,7 @@ header svg{width:30px;height:30px;flex:none}
 .hs .zone{fill:transparent;stroke:#c8321f;stroke-width:3;stroke-dasharray:6 5}
 .hs:hover .zone,.hs:focus .zone{fill:#ffd23f55}
 .note{font-size:14px;color:var(--mute);margin:8px 2px 0}
-.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 0;max-width:460px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;max-width:460px}
 .board div{aspect-ratio:1;border-radius:50%;border:2px dashed var(--mute);display:grid;place-items:center;font-family:"Do Hyeon",sans-serif;color:var(--mute);font-size:16px}
 .board div.on{border:3px double #fff;background:var(--r);color:#fff;transform:rotate(-8deg)}
 .board div.sm{font-size:12px;line-height:1.1;text-align:center}
@@ -198,7 +198,6 @@ header svg{width:30px;height:30px;flex:none}
     <g font-size="13" fill="#c8321f">
      <text x="44" y="462" text-anchor="middle">← 롯데월드</text><text x="44" y="477" text-anchor="middle">타워</text>
      <text x="170" y="338" text-anchor="middle">↑ 미사리 조정경기장</text>
-     <text x="262" y="358">↗ 팔당대교</text><text x="276" y="373">+ 예봉산</text>
      <text x="262" y="420">→ 검단산</text>
      <text x="262" y="456">→ 스타필드</text><text x="276" y="471">(바로 옆)</text>
     </g>
@@ -284,18 +283,16 @@ const M={
  m3:{t:'quiz',s:'105m',name:'높이 추리',q:'유니온타워 전망대는 얼마나 높을까요?',o:['약 10m','약 105m','약 1,000m'],a:1,f:'정답! 전망대는 가장 높은 곳이 약 105m예요. 아파트 35층쯤 되는 높이예요.'},
  m4:{t:'photo',s:'롯데',name:'롯데월드타워 찾기',h:'서울 쪽(서쪽)을 보세요. 뾰족하고 아주 높은 건물이에요. 창문 안내문과 망원경을 이용해요.'},
  m10:{t:'photo',s:'조정',name:'미사리 조정경기장 찍기',h:'북쪽을 보세요. 길고 곧게 뻗은 물길이 보이면 그곳이 미사리 조정경기장(미사경정공원)이에요. 배 경기를 하는 곳이에요.'},
- m12:{t:'photo',s:'팔당',name:'팔당대교 + 예봉산 함께 찍기',h:'북동쪽을 보세요. 한강을 가로지르는 긴 다리(팔당대교)와 그 뒤의 큰 산(예봉산)이 한 장에 같이 나오게 찍어요.'},
  m6:{t:'photo',s:'검단산',name:'검단산 찍기',h:'동쪽에 있는 큰 산이에요. 새해 첫날에는 이 산 위로 해가 떠올라요.'},
  m11:{t:'photo',s:'스타필드',name:'스타필드 하남 찍기',h:'타워 바로 옆에 있는 아주 큰 쇼핑몰이에요. 전망대에서 내려다보며 찾아 찍어요.'},
- m9:{t:'photo',s:'용기',name:'투명 바닥 용기 미션',h:'전망대에서 발밑이 보이는 투명 바닥을 찾아요. 발만 찍어도 좋아요. 무서우면 옆에 서서 찍어도 OK!'},
  m7:{t:'quiz',s:'분리',name:'쉼터 청소 탐정',q:'쉼터에서 음료를 다 마셨어요. 빈 컵은 어떻게 할까요?',o:['의자 위에 두고 가요','정해진 곳에 나누어 버려요','창문 옆에 숨겨요'],a:1,f:'정답! 우리가 버린 쓰레기는 바로 이 타워 아래 시설에서 처리돼요. 잘 나누어 버리면 재활용이 쉬워요.'},
  m13:{t:'photo',s:'점프',name:'친구와 점프샷',h:'같이 미션을 푼 친구와 하나, 둘, 셋에 점프! 뒤에 초록 타워가 나오면 더 멋져요. 주변 사람과 부딪히지 않게 넓은 곳에서 해요.'}
 };
-const ORDER=['m1','m2','m3','m4','m10','m12','m6','m11','m9','m7','m13'];const N=ORDER.length;
+const ORDER=['m1','m2','m3','m4','m10','m6','m11','m7','m13'];const N=ORDER.length;
 const ROOMS={
  lobby:{n:'1층 로비',f:'지상 1층',d:'수사의 시작점! 여기서 전망대로 가는 엘리베이터를 타요.',m:['m1']},
  elev:{n:'엘리베이터',f:'1층 → 전망대',d:'전망대까지 슝! 아주 빠르게 올라가요. 귀가 먹먹하면 침을 꿀꺽 삼켜 봐요.',m:['m2']},
- obs:{n:'4층 전망대',f:'약 105m',d:'360도로 빙 둘러볼 수 있는 전망대예요. 창문 안내문과 망원경으로 명소를 찾아 증거 사진을 찍어요.',m:['m3','m4','m10','m12','m6','m11','m9']},
+ obs:{n:'4층 전망대',f:'약 105m',d:'360도로 빙 둘러볼 수 있는 전망대예요. 창문 안내문과 망원경으로 명소를 찾아 증거 사진을 찍어요.',m:['m3','m4','m10','m6','m11']},
  cafe:{n:'3층 쉼터',f:'전망대 아래층',d:'계단으로 한 층 내려오면 쉬어 갈 수 있는 공간과 음료 자판기가 있어요.',m:['m7']},
  park:{n:'유니온파크',f:'땅 위 공원',d:'타워 아래 넓은 공원이에요. 땅속에서 쓰레기와 하수를 처리하고, 위에서는 사람들이 쉬어요.',m:['m13']}
 };
@@ -403,7 +400,7 @@ async function makeCert(){
  ['위 탐정은 하남 유니온타워(약 105m)에서 공공장소','예절을 지키며 '+N+'개의 사건을 모두 해결하였기에','명탐정으로 인정합니다.'].forEach((t,i)=>x.fillText(t,W/2,665+i*50));
  // 도장
  const gap=150,sy=880;
- ORDER.forEach((k,i)=>{const row=i<6?0:1,col=row?i-6:i,cx=W/2+(col-(row?2:2.5))*gap,cy=sy+row*138;x.save();x.translate(cx,cy);x.rotate(-0.18+(i%3)*0.12);x.fillStyle='#c8321f';x.beginPath();x.arc(0,0,62,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,52,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,46,0,7);x.stroke();x.fillStyle='#fff';fit(x,M[k].s,80,32,DH);x.fillText(M[k].s,0,11);x.restore()});
+ ORDER.forEach((k,i)=>{const r1=Math.ceil(N/2),row=i<r1?0:1,col=row?i-r1:i,len=row?N-r1:r1,cx=W/2+(col-(len-1)/2)*gap,cy=sy+row*138;x.save();x.translate(cx,cy);x.rotate(-0.18+(i%3)*0.12);x.fillStyle='#c8321f';x.beginPath();x.arc(0,0,62,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,0,52,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,46,0,7);x.stroke();x.fillStyle='#fff';fit(x,M[k].s,80,32,DH);x.fillText(M[k].s,0,11);x.restore()});
  // 증거 사진
  const ps=ORDER.filter(k=>S.ph[k]).slice(0,4);
  if(ps.length){const w=180,h=140,fw=w+20,tot=ps.length*fw+(ps.length-1)*24;let px=(W-tot)/2;let j=0;
