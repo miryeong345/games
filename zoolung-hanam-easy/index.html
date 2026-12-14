@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꼬마 탐험대 주렁주렁</title>
+<meta name="claude:search" content="저학년 어린이용 실내 동물원 탐험 미션 웹앱. 동물원 약속 두 가지를 O X로 고르면 지도가 열리고, 세 구역에서 동물 그림 퀴즈와 사진 찍기 미션을 한다. 큰 글씨, 읽어 주기 버튼, 두 개 중 하나 고르기 문제로 쉽게 만들었고 다 하면 꼬마 동물박사 인증서가 나온다. 정글 탐험 느낌의 녹색과 노랑 디자인.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1f15;--bg2:#143023;--ink:#fff7e2;--dim:#cfc7ab;--yel:#f5b800;--red:#d42a1e;--line:#2c4a38;--ok:#57c27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "Jua","Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Jua",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:56px;border-radius:16px;border:0;padding:0 22px}
+button:focus-visible,input:focus-visible,label:focus-within,[tabindex]:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+.btn{background:var(--yel);color:#1a1200;font-size:22px}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:transparent;color:var(--ink);border:3px solid var(--line)}
+.hz{height:14px;background:repeating-linear-gradient(-45deg,var(--yel) 0 16px,#111 16px 32px)}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="a-capy" viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="36" ry="24" fill="#a0703f"/><rect x="58" y="30" width="34" height="30" rx="14" fill="#b07c48"/><ellipse cx="88" cy="50" rx="8" ry="10" fill="#7a5230"/><circle cx="66" cy="28" r="6" fill="#7a5230"/><circle cx="74" cy="40" r="3.5" fill="#1a1208"/><rect x="24" y="78" width="9" height="14" rx="4" fill="#7a5230"/><rect x="62" y="78" width="9" height="14" rx="4" fill="#7a5230"/><path d="M80 54q6 4 10 0" stroke="#1a1208" stroke-width="2" fill="none"/></symbol>
+ <symbol id="a-meer" viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="16" ry="28" fill="#d9b27a"/><ellipse cx="50" cy="70" rx="9" ry="18" fill="#f0d8a8"/><ellipse cx="50" cy="28" rx="13" ry="15" fill="#d9b27a"/><ellipse cx="44" cy="27" rx="4.5" ry="5.5" fill="#3a2614"/><ellipse cx="56" cy="27" rx="4.5" ry="5.5" fill="#3a2614"/><circle cx="44" cy="26" r="1.6" fill="#fff"/><circle cx="56" cy="26" r="1.6" fill="#fff"/><circle cx="50" cy="37" r="3" fill="#3a2614"/><circle cx="39" cy="17" r="3.5" fill="#3a2614"/><circle cx="61" cy="17" r="3.5" fill="#3a2614"/><path d="M38 52q-8 6-4 12M62 52q8 6 4 12" stroke="#c49a60" stroke-width="6" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="a-wall" viewBox="0 0 100 100"><path d="M30 86q-26 4-22-6 6-4 24-6" fill="#8d8478"/><ellipse cx="46" cy="64" rx="22" ry="26" fill="#a39a8e"/><ellipse cx="50" cy="70" rx="11" ry="14" fill="#d8d0c2"/><ellipse cx="60" cy="30" rx="13" ry="12" fill="#a39a8e"/><path d="M52 22l-4-20 10 16zM64 20l4-20 4 18z" fill="#8d8478"/><circle cx="64" cy="28" r="3" fill="#1a1208"/><circle cx="72" cy="34" r="2.6" fill="#1a1208"/><rect x="40" y="86" width="22" height="8" rx="4" fill="#8d8478"/></symbol>
+</svg>
+
+<style>
+#gate{min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 30%,#1f4a33 0,var(--bg) 70%)}
+.hero{display:flex;justify-content:center;gap:4%;padding:26px 18px 0}
+.hero svg{width:30%;max-width:170px;aspect-ratio:1;filter:drop-shadow(0 6px 0 #00000055)}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero svg:nth-child(1){animation:hop 2.4s infinite}.hero svg:nth-child(2){animation:hop 2.4s .4s infinite}.hero svg:nth-child(3){animation:hop 2.4s .8s infinite}
+.gatebox{padding:18px 0 28px;text-align:center}
+.gatebox h1{font-size:clamp(40px,11vw,56px);color:var(--yel);text-shadow:0 3px 0 #000}
+.gatebox p{color:var(--dim);margin:10px auto 20px}
+.namefield{display:flex;gap:8px;max-width:420px;margin:0 auto}
+.namefield input{flex:1;font:inherit;font-size:22px;padding:0 14px;min-height:58px;border-radius:16px;border:3px solid var(--line);background:#081610;color:var(--ink)}
+.tiny{font-size:15px;color:var(--dim);font-family:system-ui,sans-serif}
+</style>
+<section id="gate">
+  <div class="hz"></div>
+  <div class="hero" aria-hidden="true"><svg><use href="#a-capy"/></svg><svg><use href="#a-meer"/></svg><svg><use href="#a-wall"/></svg></div>
+  <div class="wrap gatebox">
+    <h1>꼬마 탐험대</h1>
+    <p>주렁주렁 동물원에서<br>동물 친구 3마리를 찾아요!</p>
+    <form class="namefield" id="nameForm">
+      <input id="nameIn" maxlength="8" placeholder="내 이름" aria-label="내 이름" autocomplete="off">
+      <button class="btn">출발</button>
+    </form>
+    <p class="tiny" id="resumeNote" hidden></p>
+  </div>
+  <div class="hz" style="margin-top:auto"></div>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#08150e;border-bottom:3px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.top b{font-family:"Black Han Sans",sans-serif;font-weight:400;color:var(--yel);font-size:22px;flex:1}
+.meter{display:flex;gap:6px}.meter i{width:26px;height:26px;border-radius:50%;background:var(--line);border:3px solid #3d5e4a}.meter i.on{background:var(--red);border-color:#fff}
+.screen{padding:24px 0 40px}
+.screen h2{font-size:clamp(32px,8vw,42px);margin-bottom:8px}
+.lead{color:var(--dim);margin:0 0 18px}
+.card{background:var(--bg2);border:3px solid var(--line);border-radius:22px;padding:20px}
+.qhead{display:flex;align-items:center;gap:10px}
+.qno{color:var(--yel);font-size:18px;flex:1}
+.say{background:#0a1a12;color:var(--yel);border:3px solid var(--yel);min-height:48px;font-size:18px;padding:0 14px}
+.q{font-size:26px;margin:10px 0 18px;line-height:1.35}
+.pic{display:flex;justify-content:center;margin-bottom:10px}
+.pic svg{width:150px;height:150px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two button{min-height:110px;background:#0a1a12;color:var(--ink);border:4px solid var(--line);font-size:24px;line-height:1.25;padding:8px}
+.two button.big{font-family:"Black Han Sans",sans-serif;font-size:64px}
+.two .o{color:var(--ok)}.two .x{color:#ff6a5c}
+.two button.right{border-color:var(--ok);background:#163a24}
+.two button.wrong{border-color:var(--red);background:#3a1512}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;background:#0a1a12;border-left:8px solid var(--yel);font-size:21px}
+.fb strong{display:block;font-size:26px}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:#ff8a7e}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.row .btn{flex:1}
+</style>
+<header class="top" id="topbar" hidden>
+  <div class="wrap"><b id="topName">탐험대</b><div class="meter" id="meter" aria-label="모은 도장"></div></div>
+</header>
+
+<section class="screen" id="rules" hidden>
+  <div class="wrap">
+    <h2>동물원 약속</h2>
+    <p class="lead">맞으면 O, 틀리면 X를 눌러요.</p>
+    <div class="card" id="ruleCard"></div>
+  </div>
+</section>
+
+<style>
+.mapbox{background:#0a1a12;border:3px solid var(--line);border-radius:22px;padding:8px}
+#mapSvg{display:block;width:100%;height:auto}
+.zone{cursor:pointer}.zone:focus{outline:none}.zone:focus-visible .zr{stroke:#fff;stroke-width:6}
+.goal{margin-top:18px;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:#2a1c00;border:3px solid var(--yel);flex-wrap:wrap}
+.goal p{margin:0;flex:1 1 180px}
+</style>
+<section class="screen" id="map" hidden>
+  <div class="wrap">
+    <h2>탐험 지도</h2>
+    <p class="lead">동물 그림을 눌러 보세요!</p>
+    <div class="mapbox"><svg id="mapSvg" viewBox="0 0 360 520" role="group" aria-label="동물원 탐험 지도"></svg></div>
+    <div class="goal" id="goal" hidden><p>도장 3개를 다 모았어요!</p><button class="btn red" id="toCert">인증서 받기</button></div>
+    <p class="tiny" style="margin-top:16px">어른에게: 구역 이름과 동물은 공개된 소개 자료를 바탕으로 했어요. 현장 배치가 다르면 그 구역 안내판이나 다른 동물을 찍어도 괜찮아요. 사진 대신 "찾았어요" 버튼으로도 도장을 받을 수 있어요.</p>
+  </div>
+</section>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.65);display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:94svh;overflow-y:auto;border-radius:24px 24px 0 0;border-top:8px solid var(--zc,var(--yel))}
+.ph{padding:18px 18px 0;display:flex;align-items:center;gap:12px}
+.ph h3{font-size:32px;flex:1}
+.close{background:#0a1a12;color:var(--ink);border:3px solid var(--line);min-width:56px;padding:0;font-size:28px}
+.body{padding:14px 18px 30px;display:grid;gap:16px}
+.step{font-family:"Black Han Sans",sans-serif;color:var(--yel);font-size:22px}
+.photo{display:grid;gap:12px}
+.photo label{display:flex;align-items:center;justify-content:center;min-height:64px;border-radius:16px;background:var(--yel);color:#1a1200;font-size:22px;cursor:pointer;text-align:center;padding:8px}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo img{width:100%;max-height:280px;object-fit:cover;border-radius:16px;border:4px solid var(--ink)}
+.found{background:transparent;color:var(--ink);border:3px dashed var(--dim);font-size:20px}
+.warn{font-size:19px;background:#3a1512;border-radius:12px;padding:8px 12px;color:#ffd6d1}
+</style>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="zTitle"></div></div>
+
+<style>
+#certOut img{width:100%;border-radius:16px;display:block;border:3px solid var(--line)}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:12px;border-radius:14px;background:#3a1512}
+</style>
+<section class="screen" id="cert" hidden>
+  <div class="wrap">
+    <h2>꼬마 동물박사 인증서</h2>
+    <p class="lead">그림을 꾹 누르면 저장할 수 있어요.</p>
+    <div id="certOut"><p class="tiny">인증서를 만드는 중…</p></div>
+    <div class="row"><button class="btn ghost" id="backMap">지도 보기</button><button class="btn ghost" id="resetBtn">처음부터</button></div>
+    <div class="confirm" id="resetAsk" hidden><span style="flex:1">사진과 도장이 모두 지워져요. 다시 할까요?</span><button class="btn red" id="resetYes">지우기</button><button class="btn ghost" id="resetNo">아니요</button></div>
+  </div>
+</section>
+
+<script>
+{
+const RULES=[
+ {q:'사진 찍을 때 번쩍! 플래시를 켜도 돼요.',a:'X',ex:'번쩍이는 빛에 동물 눈이 아파요. 플래시는 꺼요.'},
+ {q:'동물이 안 보이면 유리를 콩콩 두드려요.',a:'X',ex:'동물 귀에는 쾅쾅 큰 소리예요. 조용히 기다려요.'}
+];
+const ZONES=[
+ {id:'wall',name:'맹세의 벽',animal:'왈라비',icon:'a-wall',c:'#8f8a6a',x:20,y:70,w:320,h:120,
+  q:'왈라비 아기는 어디에서 자랄까요?',opts:['엄마 배 주머니','나무 위 둥지'],a:0,
+  ex:'엄마 배에 있는 주머니 속에서 자라요. 캥거루랑 닮았지요?',photo:'왈라비를 찾아서 사진을 찍어요. 긴 꼬리도 보이나요?'},
+ {id:'valley',name:'오래된 골짜기',animal:'미어캣',icon:'a-meer',c:'#b8893d',x:20,y:216,w:150,h:200,
+  q:'미어캣이 두 발로 서서 무엇을 할까요?',opts:['망보기','잠자기'],a:0,
+  ex:'친구들을 지키려고 무서운 동물이 오는지 살펴봐요.',photo:'두 발로 선 미어캣을 찾아서 사진을 찍어요.'},
+ {id:'hill',name:'메아리 언덕',animal:'카피바라',icon:'a-capy',c:'#4f8a3c',x:190,y:216,w:150,h:200,
+  q:'카피바라는 물을 좋아할까요?',opts:['좋아해요','싫어해요'],a:0,
+  ex:'카피바라는 헤엄을 아주 잘 쳐요. 물놀이를 좋아해요.',photo:'카피바라랑 같이 사진을 찍어요. 만질 때는 직원 선생님 말씀을 먼저 들어요.'}
+];
+const KEY='zl-hanam-easy-v1';
+let S={name:'',rules:0,zones:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zdone=z=>{const r=S.zones[z.id];return !!(r&&r.quiz&&(r.photo||r.found))};
+const doneCount=()=>ZONES.filter(zdone).length;
+const meter=()=>{$('meter').innerHTML=ZONES.map(z=>`<i class="${zdone(z)?'on':''}"></i>`).join('')};
+
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const canSpeak='speechSynthesis' in window;
+const sayBtn=t=>canSpeak?`<button class="say" data-say="${esc(t)}">읽어 주기</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+function show(v){
+  for(const id of ['gate','rules','map','cert'])$(id).hidden=id!==v;
+  $('topbar').hidden=v==='gate';
+  $('topName').textContent=(S.name||'꼬마')+' 대원';
+  meter();
+  if(v==='rules')drawRule();
+  if(v==='map')drawMap();
+  if(v==='cert')drawCert();
+  window.scrollTo(0,0);
+}
+
+if(S.name){$('nameIn').value=S.name;$('resumeNote').hidden=false;$('resumeNote').textContent=`${S.name} 대원의 도장이 남아 있어요. 출발을 누르면 이어서 해요.`}
+$('nameForm').addEventListener('submit',e=>{e.preventDefault();const n=$('nameIn').value.trim();if(!n){$('nameIn').focus();return}S.name=n;save();show(S.rules>=RULES.length?'map':'rules')});
+
+let rIdx=0;
+function drawRule(){
+  rIdx=Math.min(S.rules,RULES.length-1);const r=RULES[rIdx];
+  $('ruleCard').innerHTML=`<div class="qhead"><div class="qno">약속 ${rIdx+1} / ${RULES.length}</div>${sayBtn(r.q)}</div><div class="q">${r.q}</div>
+  <div class="two"><button class="big o" data-a="O" aria-label="O 맞아요">O</button><button class="big x" data-a="X" aria-label="X 틀려요">X</button></div><div id="rfb"></div>`;
+}
+$('ruleCard').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.dataset.say)return;
+  if(b.dataset.next){S.rules=rIdx+1;save();S.rules>=RULES.length?show('map'):drawRule();return}
+  if(!b.dataset.a)return;
+  const r=RULES[rIdx],ok=b.dataset.a===r.a;
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));
+  b.classList.add(ok?'right':'wrong');
+  const msg=ok?r.ex:'다시 한 번 골라 볼까요?';
+  $('rfb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><strong>${ok?'딩동댕!':'앗, 아니에요'}</strong>${msg}</div>`+
+   (ok?`<div class="row"><button class="btn" data-next="1">${rIdx+1<RULES.length?'다음':'지도 열기'}</button></div>`:'');
+  if(canSpeak)speak((ok?'딩동댕! ':'앗, 아니에요. ')+msg);
+});
+
+function drawMap(){
+  const zs=ZONES.map(z=>{const d=zdone(z),wide=z.w>200,s=wide?96:100,ix=wide?z.x+30:z.x+z.w/2-50,iy=wide?z.y+12:z.y+26,cx=wide?z.x+z.w*.62:z.x+z.w/2,ty=wide?z.y+z.h/2+6:z.y+z.h-34;
+    return `<g class="zone" tabindex="0" role="button" data-z="${z.id}" aria-label="${z.name}, ${z.animal}${d?', 도장 받음':''}">
+    <rect class="zr" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="22" fill="${z.c}" stroke="#f5b800" stroke-width="4" stroke-dasharray="12 7"/>
+    <use href="#${z.icon}" x="${ix}" y="${iy}" width="${s}" height="${s}"/>
+    <text x="${cx}" y="${ty}" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="24" fill="#fff" stroke="#00000077" stroke-width="4" paint-order="stroke">${z.animal}</text>
+    <text x="${cx}" y="${ty+22}" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#fff8e0">${z.name}</text>
+    ${d?`<g transform="translate(${z.x+z.w-30} ${z.y+30}) rotate(-14)"><circle r="26" fill="#d42a1e" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="18" fill="#fff">참 잘함</text></g>`:''}
+    </g>`}).join('');
+  $('mapSvg').innerHTML=`<defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#163324"/></pattern></defs>
+  <rect width="360" height="520" fill="url(#gr)"/><path d="M90 470 C90 440 95 430 95 400 S260 450 265 400 S180 230 180 150 S300 60 300 40" fill="none" stroke="#f5b800" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round" pointer-events="none"/>${zs}
+  <rect x="20" y="440" width="140" height="56" rx="14" fill="#5b3a1c" stroke="#f5b800" stroke-width="3"/><text x="90" y="476" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="22" fill="#f5b800">입구</text>
+  <rect x="220" y="12" width="120" height="44" rx="14" fill="#5b3a1c" stroke="#f5b800" stroke-width="3"/><text x="280" y="42" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="20" fill="#f5b800">출구</text>`;
+  $('goal').hidden=doneCount()<ZONES.length;
+}
+const openZ=e=>{const g=e.target.closest('.zone');if(g)openZone(g.dataset.z)};
+$('mapSvg').addEventListener('click',openZ);
+$('mapSvg').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openZ(e)}});
+$('toCert').addEventListener('click',()=>show('cert'));
+
+let cur=null;
+function openZone(id){
+  cur=ZONES.find(z=>z.id===id);const z=cur,r=S.zones[id]||{};
+  $('panel').style.setProperty('--zc',z.c);
+  $('panel').innerHTML=`<div class="ph"><h3 id="zTitle">${z.animal} 찾기</h3><button class="close" id="zClose" aria-label="닫기">×</button></div>
+  <div class="body">
+   <div class="card"><div class="qhead"><div class="step" style="flex:1">미션 1 · 퀴즈</div>${sayBtn(z.q)}</div>
+    <div class="pic"><svg aria-hidden="true"><use href="#${z.icon}"/></svg></div>
+    <div class="q">${z.q}</div><div class="two">${z.opts.map((o,i)=>`<button data-q="${i}">${o}</button>`).join('')}</div><div id="zfb"></div></div>
+   <div class="card"><div class="qhead"><div class="step" style="flex:1">미션 2 · 사진 찍기</div>${sayBtn(z.photo)}</div><p style="margin:8px 0 12px">${z.photo}</p>
+    <div class="photo"><div class="warn">플래시 끄기! 유리 두드리지 않기!</div>
+     <label for="pin">${r.photo?'다시 찍기':'사진 찍기'}</label><input id="pin" type="file" accept="image/*" capture="environment">
+     <div id="pview">${r.photo?`<img src="${r.photo}" alt="${z.animal} 사진">`:''}</div>
+     ${r.photo?'':`<button class="found" id="found">${r.found?'찾았어요 ✓':'사진은 못 찍었지만 찾았어요'}</button>`}</div></div>
+   <div id="zdone"></div>
+  </div>`;
+  if(r.quiz)markQuiz(true);
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  updDone();$('zClose').focus();
+}
+function closeZone(){$('sheet').hidden=true;document.body.style.overflow='';try{speechSynthesis.cancel()}catch(e){}drawMap();meter()}
+function markQuiz(silent){
+  const z=cur;$('panel').querySelectorAll('[data-q]').forEach(b=>{b.classList.remove('right','wrong');if(+b.dataset.q===z.a)b.classList.add('right')});
+  $('zfb').innerHTML=`<div class="fb ok"><strong>딩동댕!</strong>${z.ex}</div>`;
+  if(!silent&&canSpeak)speak('딩동댕! '+z.ex);
+}
+$('panel').addEventListener('click',e=>{
+  if(e.target.closest('#zClose')||e.target.closest('#zBack')){closeZone();return}
+  if(e.target.closest('#found')){(S.zones[cur.id]=S.zones[cur.id]||{}).found=true;save();e.target.closest('#found').textContent='찾았어요 ✓';updDone();return}
+  const b=e.target.closest('[data-q]');if(!b)return;
+  if(+b.dataset.q===cur.a){(S.zones[cur.id]=S.zones[cur.id]||{}).quiz=true;save();markQuiz(false);updDone()}
+  else{b.classList.add('wrong');$('zfb').innerHTML=`<div class="fb no"><strong>앗, 아니에요</strong>동물을 잘 보고 다시 골라 봐요.</div>`;if(canSpeak)speak('앗, 아니에요. 다시 골라 봐요.')}
+});
+$('panel').addEventListener('change',e=>{
+  if(e.target.id!=='pin'||!e.target.files[0])return;
+  const url=URL.createObjectURL(e.target.files[0]),img=new Image();
+  $('pview').innerHTML='<p class="tiny">사진 불러오는 중…</p>';
+  img.onload=()=>{const k=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);
+    (S.zones[cur.id]=S.zones[cur.id]||{}).photo=d;save();
+    $('pview').innerHTML=`<img src="${d}" alt="${cur.animal} 사진">`;const f=$('found');if(f)f.remove();updDone()};
+  img.onerror=()=>{$('pview').innerHTML='<p class="tiny">이 사진은 열 수 없어요. 다시 찍어 봐요.</p>'};
+  img.src=url;
+});
+function updDone(){
+  const z=cur,r=S.zones[z.id]||{};
+  $('zdone').innerHTML=zdone(z)
+   ?`<div class="goal" style="margin:0"><p>${z.animal} 도장 받기!</p><button class="btn red" id="zBack">도장 쾅!</button></div>`
+   :`<p class="tiny">${!r.quiz?'퀴즈를 맞히고':''}${!r.quiz&&!(r.photo||r.found)?', ':''}${!(r.photo||r.found)?'사진을 찍으면':'이제 퀴즈만 맞히면'} 도장을 받아요.</p>`;
+}
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeZone()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeZone()});
+
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function iconImg(id){
+  const sym=document.getElementById(id).innerHTML;
+  return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="300" height="300">${sym}</svg>`));
+}
+async function drawCert(){
+  $('certOut').innerHTML='<p class="tiny">인증서를 만드는 중…</p>';
+  try{await Promise.all([document.fonts.load('60px "Black Han Sans"'),document.fonts.load('30px "Jua"')])}catch(e){}
+  const W=1080,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const T='"Black Han Sans","Jua",sans-serif',B='"Jua",sans-serif';
+  g.fillStyle='#0c1f15';g.fillRect(0,0,W,H);
+  for(let i=-80;i<W+80;i+=60){g.fillStyle='#f5b800';for(const y of [0,H-40]){g.beginPath();g.moveTo(i,y);g.lineTo(i+30,y);g.lineTo(i-10,y+40);g.lineTo(i-40,y+40);g.fill()}}
+  g.strokeStyle='#f5b800';g.lineWidth=6;g.strokeRect(40,70,W-80,H-140);
+  g.textAlign='center';
+  g.fillStyle='#cfc7ab';g.font=`34px ${B}`;g.fillText('주렁주렁 꼬마 탐험대',W/2,170);
+  g.fillStyle='#f5b800';g.font=`116px ${T}`;g.fillText('꼬마 동물박사',W/2,300);
+  g.fillStyle='#fff7e2';g.font=`80px ${T}`;g.fillText(`${S.name||'꼬마'} 대원`,W/2,420);
+  g.font=`40px ${B}`;g.fillStyle='#f0e4c4';
+  ['동물원 약속을 잘 지키고','동물 친구 셋을 모두 찾았어요.','참 잘했어요!'].forEach((l,i)=>g.fillText(l,W/2,500+i*56));
+  const cw=290,gap=30,sx=(W-(cw*3+gap*2))/2,y=700;
+  for(let i=0;i<ZONES.length;i++){
+    const z=ZONES[ZONES.length-1-i],x=sx+i*(cw+gap),r=S.zones[z.id]||{};
+    g.fillStyle=z.c;g.fillRect(x-6,y-6,cw+12,cw+12);
+    const im=r.photo?await loadImg(r.photo):await iconImg(z.icon);
+    g.fillStyle='#143023';g.fillRect(x,y,cw,cw);
+    if(im){const s=r.photo?Math.max(cw/im.width,cw/im.height):Math.min(cw/im.width,cw/im.height)*.85,iw=im.width*s,ih=im.height*s;g.save();g.beginPath();g.rect(x,y,cw,cw);g.clip();g.drawImage(im,x+(cw-iw)/2,y+(cw-ih)/2,iw,ih);g.restore()}
+    g.fillStyle='#fff7e2';g.font=`44px ${T}`;g.fillText(z.animal,x+cw/2,y+cw+64);
+  }
+  const d=new Date();g.fillStyle='#cfc7ab';g.font=`32px ${B}`;g.fillText(`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`,W/2,1270);
+  g.save();g.translate(W-200,1220);g.rotate(-.25);g.strokeStyle='#d42a1e';g.lineWidth=9;g.beginPath();g.arc(0,0,90,0,7);g.stroke();
+  g.fillStyle='#d42a1e';g.font=`46px ${T}`;g.fillText('참 잘함',0,16);g.restore();
+  $('certOut').innerHTML=`<img src="${c.toDataURL('image/jpeg',.9)}" alt="${esc(S.name)} 대원의 꼬마 동물박사 인증서">`;
+}
+$('backMap').addEventListener('click',()=>show('map'));
+$('resetBtn').addEventListener('click',()=>{$('resetAsk').hidden=false});
+$('resetNo').addEventListener('click',()=>{$('resetAsk').hidden=true});
+$('resetYes').addEventListener('click',()=>{S={name:'',rules:0,zones:{}};try{localStorage.removeItem(KEY)}catch(e){}$('resetAsk').hidden=true;$('nameIn').value='';$('resumeNote').hidden=true;show('gate')});
+
+show('gate');
+}
+</script>
+</body>
+</html>
