@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>고요한 밤, 칭찬트리</title>
+<link rel="stylesheet" href="../praise-tree-shared/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l9 12h-4l7 13H4l7-13H7z' fill='%2324594f'/><circle cx='16' cy='4' r='3' fill='%23ffd98a'/></svg>">
+<script src="../praise-tree-shared/lib/mqtt.min.js"></script><script src="../praise-tree-shared/lib/qrcode.js"></script></head>
+<body class="high"><div id="app"></div>
+<script type="module">
+import { start, el, $ } from '../praise-tree-shared/app.js';
+const MAX = 40;
+const HINTS = [
+  '언제 그 친구가 멋져 보였나요? 그때 친구가 한 일을 적어 보세요.',
+  '친구가 나를 도와준 적이 있나요? 무엇을 해 주었는지 떠올려 보세요.',
+  '친구가 열심히 노력한 일은 무엇인가요?',
+  '친구 덕분에 기분이 좋아진 날을 떠올려 보세요.',
+  '친구에게 배우고 싶은 점은 무엇인가요?',
+  '올해 친구가 전보다 더 잘하게 된 것은 무엇인가요?',
+];
+let hint = Math.floor(Math.random() * HINTS.length);
+start({
+  key: 'high',
+  title: '고요한 밤, 칭찬트리',
+  lead: '트리를 하나 골라 주세요. 내가 쓴 칭찬이 트리에 걸리고, 일곱 개가 모이면 별이 켜져요.',
+  ask: (n) => `빈 방울을 눌러<br>${n}에게<br>칭찬을 써 주세요`,
+  editor(box, { name, text, typing, save, cancel }) {
+    const f = el(`<form><h3>${name}에게 쓰는 칭찬</h3><div class="hint"><p></p><button type="button" class="soft">다른 질문</button></div><textarea maxlength="${MAX}" aria-label="칭찬" placeholder="여기에 써 주세요"></textarea><p class="count"></p><div class="row"><button type="button" class="soft" data-c>그만 쓰기</button><button class="main">트리에 걸기</button></div></form>`);
+    const ta = $('textarea', f), h = $('.hint p', f), up = () => { $('.count', f).textContent = `${ta.value.length} / ${MAX}자`; $('.main', f).disabled = !ta.value.trim(); };
+    h.textContent = HINTS[hint]; $('.hint button', f).onclick = () => { hint = (hint + 1) % HINTS.length; h.textContent = HINTS[hint]; ta.focus(); };
+    ta.value = text; up(); ta.oninput = () => { up(); typing(ta.value); };
+    ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); f.requestSubmit(); } };
+    $('[data-c]', f).onclick = cancel; f.onsubmit = (e) => { e.preventDefault(); if (ta.value.trim()) save(ta.value); };
+    box.append(f); ta.focus({ preventScroll: true });
+  },
+});
+</script></body></html>

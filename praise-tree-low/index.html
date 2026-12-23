@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>반짝반짝 칭찬트리</title>
+<link rel="stylesheet" href="../praise-tree-shared/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l9 12h-4l7 13H4l7-13H7z' fill='%2324594f'/><circle cx='16' cy='4' r='3' fill='%23ffd98a'/></svg>">
+<script src="../praise-tree-shared/lib/mqtt.min.js"></script><script src="../praise-tree-shared/lib/qrcode.js"></script></head>
+<body class="low"><div id="app"></div>
+<script type="module">
+import { start, el, $, josa } from '../praise-tree-shared/app.js';
+import { iconUrl } from '../praise-tree-shared/art.js';
+// k: 그림, n: 이름, p: 조사(받침 있음/없음), b/a: 빈칸 앞뒤 말, w: 낱말 카드
+const eul = ['을', '를'], i_ga = ['이', '가'];
+const GOOD = [
+  { k: 'draw', n: '그리기', p: eul, a: '잘 그려요', w: ['그림', '꽃', '공룡', '얼굴'] },
+  { k: 'sing', n: '노래', p: eul, a: '잘 불러요', w: ['노래', '동요', '캐럴', '생일 노래'] },
+  { k: 'sport', n: '운동', p: eul, a: '잘해요', w: ['달리기', '공놀이', '줄넘기', '춤'] },
+  { k: 'make', n: '만들기', p: eul, a: '잘 만들어요', w: ['블록', '집', '로봇', '인형'] },
+  { k: 'help', n: '돕기', p: eul, a: '잘 도와줘요', w: ['친구', '동생', '선생님', '가족'] },
+  { k: 'greet', n: '인사', p: eul, a: '잘해요', w: ['인사', '대답', '악수', '하이파이브'] },
+  { k: 'share', n: '나누기', p: eul, a: '나눠 줘요', w: ['간식', '장난감', '색연필', '책'] },
+  { k: 'tidy', n: '정리', p: eul, a: '잘 정리해요', w: ['책상', '장난감', '가방', '신발'] },
+  { k: 'read', n: '읽기', p: eul, a: '잘 읽어요', w: ['책', '글자', '그림책', '숫자'] },
+  { k: 'smile', n: '웃음', p: i_ga, a: '예뻐요', w: ['웃음', '미소', '목소리', '말'] },
+  { k: 'heart', n: '마음', b: '마음이', a: '', w: ['착해요', '따뜻해요', '넓어요', '예뻐요'] },
+  { k: 'wait', n: '기다리기', p: eul, a: '잘 기다려요', w: ['차례', '친구', '순서', '밥'] },
+];
+const talk = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u); } catch { /* 읽어 주기가 없는 기기 */ } };
+const line = (g, w) => [g.b, w && g.p ? w + josa(w, ...g.p) : w, g.a].filter(Boolean).join(' ');
+start({
+  key: 'low', speak: talk,
+  title: '반짝반짝 칭찬트리',
+  lead: '친구 트리를 눌러요.',
+  ask: (n) => `동그라미를 눌러요<br>${n}를 칭찬해요`,
+  editor(box, { name, text, icon, typing, save, cancel }) {
+    const who = name + '는';
+    const choose = () => {
+      const f = el(`<div><h3>${who} 무엇을 잘해요?</h3><div class="icons"></div><div class="row" style="margin-top:14px"><button class="soft">닫기</button></div></div>`);
+      for (const g of GOOD) { const b = el(`<button><img src="${iconUrl(g.k)}" alt=""><span>${g.n}</span></button>`); b.onclick = () => { talk(g.n); write(g, ''); }; $('.icons', f).append(b); }
+      $('.soft', f).onclick = cancel; box.replaceChildren(f); typing('', '');
+    };
+    const write = (g, first) => {
+      const f = el(`<form><div class="fill"><img src="${iconUrl(g.k)}" alt="${g.n}"><span>${who}</span>${g.b ? `<span>${g.b}</span>` : ''}<input maxlength="8" autocomplete="off" aria-label="빈칸에 낱말 쓰기"><span class="tail"></span></div><div class="words"></div><div class="row"><button type="button" class="soft" data-b>그림 다시 고르기</button><button type="button" class="soft" data-t>듣기</button><button class="main">트리에 걸기</button></div></form>`);
+      const inp = $('input', f), word = () => inp.value.trim();
+      const up = () => { const w = word(); $('.tail', f).textContent = `${g.p ? josa(w || '가', ...g.p) : ''} ${g.a}`.trim(); $('.main', f).disabled = !w; f.querySelectorAll('.words button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === w)); typing(line(g, w), g.k); };
+      for (const w of g.w) { const b = el(`<button type="button">${w}</button>`); b.onclick = () => { inp.value = w; up(); talk(w); }; $('.words', f).append(b); }
+      inp.oninput = up; $('[data-b]', f).onclick = choose; $('[data-t]', f).onclick = () => talk(`${who} ${line(g, word())}`);
+      f.onsubmit = (e) => { e.preventDefault(); if (!word()) return; talk(`${who} ${line(g, word())}`); save(line(g, word()), g.k); };
+      box.replaceChildren(f); inp.value = first; up();
+    };
+    const g = GOOD.find((x) => x.k === icon);
+    if (!g) return choose();
+    // 고치기: 저장된 문장에서 빈칸 낱말만 다시 꺼냅니다
+    let w = text; if (g.b && w.startsWith(g.b)) w = w.slice(g.b.length).trim(); if (g.a && w.endsWith(g.a)) w = w.slice(0, -g.a.length).trim();
+    if (g.p) { const p = w.slice(0, -1); if (p && w === p + josa(p, ...g.p)) w = p; }
+    write(g, w.slice(0, 8));
+  },
+});
+</script></body></html>
