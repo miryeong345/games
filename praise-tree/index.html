@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>고요한 밤, 칭찬트리</title>
+<link rel="stylesheet" href="../praise-tree-shared/style.css?v=3">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l9 12h-4l7 13H4l7-13H7z' fill='%2324594f'/><circle cx='16' cy='4' r='3' fill='%23ffd98a'/></svg>">
+<script src="../praise-tree-shared/lib/mqtt.min.js"></script><script src="../praise-tree-shared/lib/qrcode.js"></script></head>
+<body class="high"><div id="app"></div>
+<script type="module">
+import { start, el, $, josa } from '../praise-tree-shared/app.js?v=3';
+import { iconUrl } from '../praise-tree-shared/art.js';
+const MAX = 40;
+const HINTS = [
+  '언제 그 친구가 멋져 보였나요? 그때 친구가 한 일을 적어 보세요.',
+  '친구가 나를 도와준 적이 있나요? 무엇을 해 주었는지 떠올려 보세요.',
+  '친구가 열심히 노력한 일은 무엇인가요?',
+  '친구 덕분에 기분이 좋아진 날을 떠올려 보세요.',
+  '친구에게 배우고 싶은 점은 무엇인가요?',
+  '올해 친구가 전보다 더 잘하게 된 것은 무엇인가요?',
+];
+let hint = Math.floor(Math.random() * HINTS.length);
+// k: 그림, n: 이름, p: 조사(받침 있음/없음), b/a: 빈칸 앞뒤 말, w: 낱말 카드
+const eul = ['을', '를'], i_ga = ['이', '가'];
+const GOOD = [
+  { k: 'draw', n: '그리기', p: eul, a: '잘 그려요', w: ['그림', '꽃', '공룡', '얼굴'] },
+  { k: 'sing', n: '노래', p: eul, a: '잘 불러요', w: ['노래', '동요', '캐럴', '생일 노래'] },
+  { k: 'sport', n: '운동', p: eul, a: '잘해요', w: ['달리기', '공놀이', '줄넘기', '춤'] },
+  { k: 'make', n: '만들기', p: eul, a: '잘 만들어요', w: ['블록', '집', '로봇', '인형'] },
+  { k: 'help', n: '돕기', p: eul, a: '잘 도와줘요', w: ['친구', '동생', '선생님', '가족'] },
+  { k: 'greet', n: '인사', p: eul, a: '잘해요', w: ['인사', '대답', '악수', '하이파이브'] },
+  { k: 'share', n: '나누기', p: eul, a: '나눠 줘요', w: ['간식', '장난감', '색연필', '책'] },
+  { k: 'tidy', n: '정리', p: eul, a: '잘 정리해요', w: ['책상', '장난감', '가방', '신발'] },
+  { k: 'read', n: '읽기', p: eul, a: '잘 읽어요', w: ['책', '글자', '그림책', '숫자'] },
+  { k: 'smile', n: '웃음', p: i_ga, a: '예뻐요', w: ['웃음', '미소', '목소리', '말'] },
+  { k: 'heart', n: '마음', b: '마음이', a: '', w: ['착해요', '따뜻해요', '넓어요', '예뻐요'] },
+  { k: 'wait', n: '기다리기', p: eul, a: '잘 기다려요', w: ['차례', '친구', '순서', '밥'] },
+];
+const talk = (t) => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 0.85; speechSynthesis.speak(u); } catch { /* 읽어 주기가 없는 기기 */ } };
+const line = (g, w) => [g.b, w && g.p ? w + josa(w, ...g.p) : w, g.a].filter(Boolean).join(' ');
+
+// 일반 작성: 생각 질문을 보고 스스로 쓰기
+function plain(box, { name, text, typing, save, back }) {
+  const f = el(`<form><h3>${name}에게 쓰는 칭찬</h3><div class="hint"><p></p><button type="button" class="soft">다른 질문</button></div><textarea maxlength="${MAX}" aria-label="칭찬" placeholder="여기에 써 주세요"></textarea><p class="count"></p><div class="row"><button type="button" class="soft" data-m>처음으로</button><button class="main">트리에 걸기</button></div></form>`);
+  const ta = $('textarea', f), h = $('.hint p', f), up = () => { $('.count', f).textContent = `${ta.value.length} / ${MAX}자`; $('.main', f).disabled = !ta.value.trim(); };
+  h.textContent = HINTS[hint]; $('.hint button', f).onclick = () => { hint = (hint + 1) % HINTS.length; h.textContent = HINTS[hint]; ta.focus(); };
+  ta.value = text; up(); ta.oninput = () => { up(); typing(ta.value); };
+  ta.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); f.requestSubmit(); } };
+  $('[data-m]', f).onclick = back; f.onsubmit = (e) => { e.preventDefault(); if (ta.value.trim()) save(ta.value); };
+  box.replaceChildren(f); ta.focus({ preventScroll: true });
+}
+
+// 쉬운 작성: 장점 그림을 고르고 빈칸에 낱말 넣기
+function easy(box, { name, text, icon, typing, save, back }) {
+  box.classList.add('easy');
+  const who = name + '는';
+  const choose = () => {
+    const f = el(`<div><h3>${who} 무엇을 잘해요?</h3><div class="icons"></div><div class="row" style="margin-top:14px"><button class="soft">처음으로</button></div></div>`);
+    for (const g of GOOD) { const b = el(`<button><img src="${iconUrl(g.k)}" alt=""><span>${g.n}</span></button>`); b.onclick = () => { talk(g.n); write(g, ''); }; $('.icons', f).append(b); }
+    $('.soft', f).onclick = back; box.replaceChildren(f); typing('', '');
+  };
+  const write = (g, first) => {
+    const f = el(`<form><div class="fill"><img src="${iconUrl(g.k)}" alt="${g.n}"><span>${who}</span>${g.b ? `<span>${g.b}</span>` : ''}<input maxlength="8" autocomplete="off" aria-label="빈칸에 낱말 쓰기"><span class="tail"></span></div><div class="words"></div><div class="row"><button type="button" class="soft" data-b>그림 다시 고르기</button><button type="button" class="soft" data-t>듣기</button><button class="main">트리에 걸기</button></div></form>`);
+    const inp = $('input', f), word = () => inp.value.trim();
+    const up = () => { const w = word(); $('.tail', f).textContent = `${g.p ? josa(w || '가', ...g.p) : ''} ${g.a}`.trim(); $('.main', f).disabled = !w; f.querySelectorAll('.words button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === w)); typing(line(g, w), g.k); };
+    for (const w of g.w) { const b = el(`<button type="button">${w}</button>`); b.onclick = () => { inp.value = w; up(); talk(w); }; $('.words', f).append(b); }
+    inp.oninput = up; $('[data-b]', f).onclick = choose; $('[data-t]', f).onclick = () => talk(`${who} ${line(g, word())}`);
+    f.onsubmit = (e) => { e.preventDefault(); if (!word()) return; talk(`${who} ${line(g, word())}`); save(line(g, word()), g.k); };
+    box.replaceChildren(f); inp.value = first; up();
+  };
+  const g = GOOD.find((x) => x.k === icon);
+  if (!g) return choose();
+  // 고치기: 저장된 문장에서 빈칸 낱말만 다시 꺼냅니다
+  let w = text; if (g.b && w.startsWith(g.b)) w = w.slice(g.b.length).trim(); if (g.a && w.endsWith(g.a)) w = w.slice(0, -g.a.length).trim();
+  if (g.p) { const p = w.slice(0, -1); if (p && w === p + josa(p, ...g.p)) w = p; }
+  write(g, w.slice(0, 8));
+}
+
+const PEN = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6h34l10 10v42H10z" fill="#fff" stroke="#7f97bd" stroke-width="2"/><path d="M18 22h22M18 32h28M18 42h14" stroke="#9db1cf" stroke-width="3" stroke-linecap="round"/><path d="M34 50l3-10 18-18 7 7-18 18z" fill="#ffd98a" stroke="#a8741c" stroke-width="2" stroke-linejoin="round"/><path d="M34 50l3-10 7 7z" fill="#33230a"/></svg>';
+start({
+  key: 'one', speak: talk,
+  title: '고요한 밤, 칭찬트리',
+  lead: '트리를 하나 골라 주세요. 내가 쓴 칭찬이 트리에 걸리고, 일곱 개가 모이면 별이 켜져요.',
+  ask: (n) => `빈 방울을 눌러<br>${n}를<br>칭찬해 주세요`,
+  editor(box, o) {
+    const choose = () => {
+      box.classList.remove('easy'); o.typing('', '');
+      const f = el(`<div><h3>${o.name}에게 어떻게 쓸까요?</h3><div class="ways"><button data-p>${PEN}<b>일반 작성</b><span>내가 직접 써요</span></button><button data-e><span class="four">${['draw', 'heart', 'sport', 'help'].map((k) => `<img src="${iconUrl(k)}" alt="">`).join('')}</span><b>쉬운 작성</b><span>그림을 고르고 빈칸을 채워요</span></button></div><div class="row"><button class="soft" data-c>닫기</button></div></div>`);
+      const go = (fn) => fn(box, { ...o, back: () => { o.text = ''; o.icon = ''; choose(); } });
+      $('[data-p]', f).onclick = () => go(plain); $('[data-e]', f).onclick = () => go(easy); $('[data-c]', f).onclick = o.cancel;
+      box.replaceChildren(f);
+    };
+    const back = () => { o.text = ''; o.icon = ''; choose(); };
+    if (o.icon) easy(box, { ...o, back }); else if (o.text) plain(box, { ...o, back }); else choose();
+  },
+});
+</script></body></html>

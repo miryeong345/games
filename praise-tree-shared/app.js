@@ -119,7 +119,7 @@ export async function start(mode) {
       const add = (t, f, k = 'soft') => { const b = el(`<button class="${k}">${t}</button>`); b.onclick = f; row.append(b); return b; };
       if (mode.speak) add('듣기', () => mode.speak(e.x));
       if (net.mine(e) || teacher) { add('고치기', () => pick(s, true)); add('떼기', () => { net.put(open, s, ''); closeCard(); }); }
-      add('닫기', closeCard, 'main').focus({ preventScroll: true }); center.append(v); mode.speak?.(e.x); return;
+      add('닫기', closeCard, 'main').focus({ preventScroll: true }); center.append(v); return;
     }
     const t = open;
     mode.editor(center, { name: called(names[t]), text: e?.x || '', icon: e?.i || '', typing: (x, i) => net.type(t, s, x, i), cancel: closeCard,
@@ -178,9 +178,9 @@ export async function start(mode) {
 
   // ---------- 선생님 ----------
   function teacherMenu() {
-    const base = new URL('../', location.href).href.split(/[?#]/)[0], q = location.search, link = (k) => `${base}praise-tree-${k}/${q}#${room.code}`;
+    const base = new URL('../', location.href).href.split(/[?#]/)[0], q = location.search, link = `${base}praise-tree/${q}#${room.code}`;
     const qr = (u) => { const x = qrcode(0, 'M'); x.addData(u); x.make(); return x.createSvgTag({ cellSize: 4, margin: 8, scalable: true }); };
-    const d = dlg(`<h2>선생님 메뉴</h2><div class="qrs">${[['high', '생각하며 쓰기'], ['low', '그림 고르고 단어 쓰기']].map(([k, t]) => `<div><b>${t}</b><a href="${link(k)}">${qr(link(k))}</a></div>`).join('')}</div>
+    const d = dlg(`<h2>선생님 메뉴</h2><div class="qrs"><a href="${link}" aria-label="칭찬트리 주소">${qr(link)}</a></div>
 <p>태블릿 카메라로 비추면 바로 들어와요. 반 코드는 <b>${room.code}</b>예요.</p>
 <label class="chk"><input type="checkbox" ${teacher ? 'checked' : ''}> 이 기기에서 모든 칭찬을 고치거나 떼기</label>
 <form class="wipe"><label for="wipe">처음부터 다시 하려면 <b>모두 지우기</b>라고 적어 주세요. 되돌릴 수 없어요.</label><div class="row"><input id="wipe" autocomplete="off"><button class="soft" disabled>모두 지우기</button></div></form><div class="row"><button class="main" data-x>닫기</button></div>`);
