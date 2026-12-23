@@ -1,9 +1,10 @@
 // 실시간 함께 쓰기: 내용은 반 코드로 암호화한 뒤 공개 중계 서버(MQTT)로 주고받습니다.
-// 중계 서버 하나가 막히거나 쉬어도 되도록 세 곳에 동시에 연결합니다.
+// 중계 서버 하나가 막히거나 쉬어도 되도록 네 곳에 동시에 연결합니다.
 import { SALT, ROSTER } from './roster.js';
 
 const BROKERS = [
   'wss://mqtt.eclipseprojects.io:443/mqtt',
+  'wss://public:public@public.cloud.shiftr.io:443',
   'wss://broker.emqx.io:8084/mqtt',
   'wss://broker.hivemq.com:8884/mqtt',
 ];
@@ -65,17 +66,23 @@ export class Board extends EventTarget {
       const c = mqtt.connect(url, { clientId: 'pt' + Math.random().toString(36).slice(2, 14), clean: true, keepalive: 30, reconnectPeriod: 4000, connectTimeout: 9000, queueQoSZero: false });
       this.clients.push(c);
       c.on('connect', () => {
-        this.emit('status');
+        this.emit('status'); c.seen = new Map();
         c.subscribe(this.root + '/#', { qos: 1 }, () => {
           // 서버에 남은 내용을 받은 뒤, 이 기기에만 있는 칭찬을 다시 올려 둡니다.
-          c.seen = c.seen || new Map();
-          setTimeout(() => { for (const [k, e] of this.items) if ((c.seen.get(k) ?? -1) < e.v) this.push(e, c); }, 2500);
+          setTimeout(() => { for (const [k, e] of this.items) if ((c.seen.get(k) ?? -1) < e.v) this.push(e, c); this.hello(c); }, 2500);
         });
       });
       c.on('close', () => this.emit('status'));
       c.on('error', () => {});
       c.on('message', (topic, buf) => this.receive(topic, buf, c));
     }
+  }
+  // 새로 들어온 기기가 가진 내용이 다르면, 먼저 있던 기기들이 전체를 다시 보내 줍니다.
+  digest() { return [...this.items.values()].map((e) => `${e.t}${e.s}${e.v}${e.d}`).sort().join('|'); }
+  async hello(c) { const topic = this.root + '/hello'; if (c.connected) c.publish(topic, await this.seal(topic, { d: device, g: this.digest() }), { qos: 1 }); }
+  gotHello(h, c) {
+    if (h.d === device || h.g === this.digest() || Date.now() - (c.resent || 0) < 5000) return;
+    c.resent = Date.now(); setTimeout(() => { for (const e of this.items.values()) this.push(e, c); }, Math.random() * 1500);
   }
   async seal(topic, obj) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -89,6 +96,7 @@ export class Board extends EventTarget {
       e = JSON.parse(dec.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12), additionalData: enc.encode(topic) }, this.key, b.slice(12))));
     } catch { return; }
     if (topic === this.root + '/draft') return this.gotDraft(e);
+    if (topic === this.root + '/hello') return this.gotHello(e, c);
     if (!this.valid(e) || topic !== `${this.root}/s/${e.t}-${e.s}`) return;
     const k = e.t + '-' + e.s;
     c.seen = c.seen || new Map(); c.seen.set(k, Math.max(c.seen.get(k) ?? -1, e.v));
