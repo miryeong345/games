@@ -50,6 +50,7 @@ h1:focus,h2:focus{outline:none}
 .ver input:checked+span{border-color:var(--line);background:var(--line);color:#fff}.ver input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
 .ver .wide{grid-column:1/-1}
 .board .go{font-size:20px;min-height:54px}
+@media (max-width:760px) and (orientation:portrait){#title{align-items:flex-start;padding:min(27vh,220px) 14px 20px}.board{margin:0 auto}.board .band{padding:12px 20px 12px}.board h1{font-size:36px}.route{margin-top:8px}.board .body{padding:12px 20px 16px;gap:11px}}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
 .foot button{padding:4px 12px;font-size:14px}
 .err{color:#a8203a;font-weight:600;font-size:14px}
@@ -2723,7 +2724,7 @@ function buildCity(){
   fence(b,W0+.3,W1,-48.2,-48,H);fence(b,E0,E1-.2,-34.9,-34.7,H);fence(b,E0,E1-.2,-59.2,-59,H);
   // 승강기 출구
   b.box('#dfe6ea',17,20,2.6,2.9,0,3).box('#5d2f78',16.95,20.05,2.9,3.25,-.05,3.05);for(const x of[17,19.9])for(const z of[0,2.9])b.box('#7b858d',x,x+.1,H,2.6,z,z+.1);b.box('#b9d3dc',17.05,17.1,H,2.6,0,3).box('#b9d3dc',19.9,19.95,H,2.6,0,3).box('#9fb9c2',17.1,19.9,H,2.6,2.85,2.9);wall(16.9,20.1,.2,3.2);wall(16,21,3.2,6);
-  shopSign('엘리베이터 · 2번 출구 쪽','#5d2f78',2.9,.33,18.5,3.08,-.07,Math.PI);
+  shopSign('굽은다리역 · 2번 출구 쪽','#5d2f78',2.9,.33,18.5,3.08,-.07,Math.PI);
   // 길 건너 4번 출구
   b.box('#9aa3ab',-2.5,1.2,2.7,2.95,4,11).box('#b9d3dc',1.1,1.15,.2,2.7,4,11).box('#b9d3dc',-2.5,-2.45,.2,2.7,4,11);for(let i=0;i<6;i++)b.box('#6d6a66',-2.3,1,.0,.16+.001*i,10-i,10.9-i);b.box('#4a4d52',.9,1.5,H,3.6,1.6,1.95);shopSign('4',"#ffc629",.56,.56,1.2,3.2,1.58,Math.PI,'#1d1b22');put(sign('4',.56,.56,{bg:'#ffc629'}),city,1.52,3.2,1.78,Math.PI/2);put(sign('굽은다리역 4번 출구',3.2,.4,{bg:'#5d2f78',fg:'#fff'}),city,1.24,3.2,7.5,Math.PI/2);
   // 서쪽 건물
@@ -2990,10 +2991,12 @@ $('e-retry').onclick=submit;
 $('e-copy').onclick=()=>navigator.clipboard.writeText([`${rec.grade}학년 ${rec.cls}반 ${rec.num}번 ${rec.name}`,...rec.q.map((a,i)=>`${i+1}. ${a}`),`소감: ${rec.review}`].join('\n')).then(()=>$('e-copy').textContent='복사했어요',()=>{});
 const demo=store.get(K+'local')||[];
 $('e-home').onclick=()=>{$('m-end').hidden=true;home();$('t-h1').focus()};
-function home(){document.title='학교 가는 길';g.mode='title';$('hud').hidden=true;$('title').hidden=false;Object.assign(g,{x:19.2,z:-5.9,th:.35,v:0,w:0,who:null});g.y=ground(g.x,g.z);$('w-num').value=$('w-name').value='';zone();offer()}
+// 첫 화면 배경: 역 출구 앞의 휠체어
+function pose(){Object.assign(g,{x:19.2,z:-5.9,th:.35,v:0,w:0});g.y=ground(g.x,g.z);zone();cam.position.set(16.6,1.3,-10.1);look.set(20,1,-6)}
+function home(){document.title='학교 가는 길';g.mode='title';g.who=null;$('hud').hidden=true;$('title').hidden=false;$('w-num').value=$('w-name').value='';pose();init3D();offer()}
 function offer(){const s=store.get(K+'save'),b=$('b-resume');b.hidden=true;if(s&&s.who&&(s.rd||ready)&&Date.now()-s.at<36e5*3){b.hidden=false;b.textContent=`이어서 하기 (${s.who.grade}학년 ${s.who.cls}반 ${s.who.num}번 ${s.who.name||''})`;b.onclick=()=>{if(s.rd){A=true;readerStart(null,s);return}A=false;reset();Object.assign(g,{who:s.who,id:s.id,x:s.x,z:s.z,th:s.th,time:s.time,blocks:s.blocks,ans:s.ans,qdone:s.qdone});s.stars.forEach((v,i)=>{stars[i].got=v;stars[i].o.visible=!v});setRamp(!!s.ramp);setBlock(!!s.blk);if(!surface()&&g.z<-34)g.z=-32;enter()}}}
 const startBtn=()=>{const b=$('b-start'),no=!R&&!A;b.disabled=!A&&!ready;b.textContent=A||ready?'출발하기':no?'이 기기에서는 3D를 켤 수 없어요':'길을 만드는 중…';$('no3d').hidden=!no};
-function setMode(v,keep){A=v==='r';M=v==='m';document.documentElement.classList.toggle('m',M);$('v-pc').checked=v==='pc';$('v-m').checked=M;$('v-r').checked=A;relax();$('act').dataset.t='';startBtn();if(!A)init3D();if(keep)store.set(K+'mode',v)}
+function setMode(v,keep){A=v==='r';M=v==='m';document.documentElement.classList.toggle('m',M);$('v-pc').checked=v==='pc';$('v-m').checked=M;$('v-r').checked=A;relax();$('act').dataset.t='';startBtn();if(!A)init3D();else setTimeout(()=>{if(g.mode==='title')init3D()},700);if(keep&&!A)store.set(K+'mode',v)}
 for(const[i,v]of[['v-pc','pc'],['v-m','m'],['v-r','r']])$(i).onchange=()=>setMode(v,1);
 $('b-start').onclick=()=>{const c=$('w-cls').value.trim(),n=$('w-num').value.trim(),nm=$('w-name').value.trim(),e=$('w-err');if(!/^\d{1,2}$/.test(c)||!/^\d{1,2}$/.test(n)){e.textContent='반과 번호를 숫자로 적어 주세요.';e.hidden=false;{const x=/^\d{1,2}$/.test(c)?$('w-num'):$('w-cls');x.setAttribute('aria-invalid',true);x.focus()}return}if(!nm){e.textContent='이름을 적어 주세요.';e.hidden=false;$('w-name').setAttribute('aria-invalid',true);$('w-name').focus();return}for(const i of['w-cls','w-num','w-name'])$(i).removeAttribute('aria-invalid');e.hidden=true;(A?readerStart:begin)({name:nm,grade:$('w-grade').value,cls:String(+c),num:String(+n)})};
 for(const i of['w-cls','w-num','w-name'])$(i).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('b-start').click()};
@@ -3077,7 +3080,7 @@ function world(dt,t){
  g.push+=Math.abs(g.v)*dt*2.2+Math.abs(g.w)*dt*.8;const s=Math.sin(g.push*1.6);arms.forEach((a,i)=>a.rotation.x=.12+s*.42*(g.w*(i?1:-1)>.4&&Math.abs(g.v)<.3?-1:1)*Math.min(1,Math.abs(g.v)+Math.abs(g.w)));
  // 카메라
  g.shake=Math.max(0,g.shake-dt*.7);const sh=g.shake?(Math.random()-.5)*g.shake:0;let tx,ty,tz,lx,ly,lz;
- if(g.mode==='title'){const a=innerWidth>760?-1.15:0;tx=16.6+Math.sin(t*.25)*.25;ty=1.3;tz=-10.1;lx=g.x+(innerWidth>760?1.5:0);ly=1.05+(innerWidth>760?0:-1.1);lz=g.z+a*0;avatar.visible=true;me.visible=true}
+ if(g.mode==='title'){const P=innerWidth<=760&&innerHeight>innerWidth;tx=(P?17.2:16.6)+Math.sin(t*.25)*(P?.15:.25);ty=P?2.1:1.3;tz=P?-14.4:-10.1;lx=P?18.7:g.x+(innerWidth>760?1.5:0);ly=P?-3.3:1.05;lz=g.z;avatar.visible=true;me.visible=true}
  else if(g.first){me.visible=false;tx=g.x+fx*.05;ty=g.y+1.2;tz=g.z+fz*.05;lx=g.x+fx*5;ly=ty-.35+pitch*4;lz=g.z+fz*5}
  else{me.visible=true;let D=3.7;for(let d=.7;d<=3.7;d+=.3){const X=g.x-fx*d,Z=g.z-fz*d;if(cols.some(c=>{if(!c.tall||!c.on)return false;const[p,q]=c.f?c.f.l(X,Z):[X,Z];return p>c.x0-.25&&p<c.x1+.25&&q>c.z0-.25&&q<c.z1+.25})){D=Math.max(1.1,d-.3);break}}camD+=(D-camD)*Math.min(1,dt*(D<camD?12:3));tx=g.x-fx*camD;tz=g.z-fz*camD;ty=Math.max(ground(tx,tz),g.y)+2.15+(3.7-camD)*.12;lx=g.x+fx*2.4;ly=g.y+.95;lz=g.z+fz*2.4}
  const kk=g.first||g.snap?1:Math.min(1,dt*9);cam.position.lerp(V(tx,ty+sh,tz),cam.position.distanceTo(V(tx,ty,tz))>12?1:kk);look.lerp(V(lx,ly+sh,lz),look.distanceTo(V(lx,ly,lz))>12?1:kk);cam.lookAt(look);
@@ -3178,13 +3181,13 @@ $('r-snd').onclick=e=>{$('b-snd').onclick({target:$('b-snd')});e.currentTarget.s
 let made;
 function init3D(){return made||(made=R?(async()=>{
  try{await Promise.race([document.fonts.load('40px "Do Hyeon"',FT),wait(2500)])}catch{}
- buildUnder();buildCity();ready=true;$('view').style.visibility='';if(g.mode==='title'){home();cam.position.set(16.6,1.3,-10.1);look.set(20,1,-6)}startBtn();
+ buildUnder();buildCity();ready=true;$('view').style.visibility='';if(g.mode==='title'){pose();offer()}startBtn();
  if(location.hash==='#test')window.__t={movers,blockCar,prog,at,ALLEY,g,key,stars,goals,cols,step,world,render:()=>R.render(scene,cam),info:()=>R.info.render,elev:()=>elev,doAct,ask,get act(){return act},ground,zone};else requestAnimationFrame(loop);
 })():0)}
 const FT='굽은다리역신명중학교넓은개찰구나가는곳엘리베이터반대쪽입니다분식문구점약국세탁소꽃집서점빵집오늘의메뉴떡볶이하루편의점가간갈감강개거건검것게겼경계고골곳공과관교구국굽권금기길김까꽃끝나난남내너넘노농높놓는늘니다단달담대더도돌동되된두드든들등따뚝띠라란람럭레려로록류른를리린림막만말맞먼면명모목무문물미민밀바밥방배버번벚베벨벽병보볼봇부분불붙블빠빨빵뽑뿌사산색서선세소수스승시식신실심쌓쓰아안앞애약양어없에엘여역영옆예오올옮와왼요용움원월위유으은을의이인임입있자작잠장재전점정제졌좁좌주줄중지직진짐집째쪽쯤차창찾체초출충치칠커퀴크큰킥킨탁태터턱토통퉁트특틈파판편표품피하학한할해행향헬현호화회횡휠도움벨경사로';
 // 보내지 못한 답이 남아 있으면 조용히 다시 보낸다
  const p=store.get(K+'pending');if(p&&API)call({action:'submit',rec:p}).then(r=>{if(r&&r.ok){store.del(K+'pending');store.del(K+'save');offer()}}).catch(()=>{});
-{const v=location.hash==='#read'?'r':store.get(K+'mode');setMode(['pc','m','r'].includes(v)?v:matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'m':'pc')}
+{const v=location.hash==='#read'?'r':store.get(K+'mode');setMode(v==='pc'||v==='m'||location.hash==='#read'?v:matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'m':'pc')}
 offer();
 }
 </script>
