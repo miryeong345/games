@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>학교 가는 길</title>
 <meta name="claude:search" content="굽은다리역 개찰구에서 신명중학교까지 휠체어로 이동하는 3D 웹 게임. 중학생 장애인식개선교육용. 키보드나 화면 조이스틱으로 움직이며 별 10개를 모으고, 이동권에 대한 생각을 적는 질문 5개와 활동 소감을 쓴다. 교사용 응답 보기 화면이 있다. Wheelchair accessibility 3D game for class.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gothic+A1:wght@400;600;800&display=swap">
 <style>
@@ -22,11 +22,13 @@ textarea{width:100%;resize:vertical;line-height:1.6}
 [hidden]{display:none!important}
 h1,h2{font-family:var(--head);font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
 p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1:focus,h2:focus{outline:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="3D 게임 화면"></canvas>
+<canvas id="view" style="visibility:hidden" aria-hidden="true"></canvas>
 
 <style>
 #title{position:fixed;inset:0;display:flex;align-items:center;padding:24px clamp(16px,5vw,72px);overflow:auto}
@@ -46,6 +48,7 @@ p{margin:0}
 .ver label{position:relative;cursor:pointer}.ver input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
 .ver span{display:block;height:100%;border:2px solid #b9aec2;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.45}.ver b{display:block;font-size:17px}
 .ver input:checked+span{border-color:var(--line);background:var(--line);color:#fff}.ver input:focus-visible+span{outline:3px solid var(--star);outline-offset:2px}
+.ver .wide{grid-column:1/-1}
 .board .go{font-size:20px;min-height:54px}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
 .foot button{padding:4px 12px;font-size:14px}
@@ -53,19 +56,21 @@ p{margin:0}
 </style>
 <main id="title">
  <div class="board">
-  <div class="band"><h1>학교 가는 길</h1>
-   <div class="route"><span>굽은다리역</span><i></i><span>신명중학교</span></div></div>
+  <div class="band"><h1 id="t-h1" tabindex="-1">학교 가는 길</h1>
+   <div class="route"><span>굽은다리역</span><i aria-hidden="true"></i><span><span class="sr">에서 </span>신명중학교<span class="sr">까지</span></span></div></div>
   <div class="body">
    <p>오늘은 휠체어를 타고 학교에 갑니다. 길에 있는 별 10개를 모두 줍고, 5개의 질문에 내 생각을 적어 보세요.</p>
    <div class="who">
     <label>학년<select id="w-grade"><option>1</option><option>2</option><option>3</option></select></label>
-    <label>반<input id="w-cls" inputmode="numeric" maxlength="2" autocomplete="off"></label>
-    <label>번호<input id="w-num" inputmode="numeric" maxlength="2" autocomplete="off"></label>
-    <label class="nm">이름<input id="w-name" maxlength="10" autocomplete="off"></label>
+    <label>반<input id="w-cls" aria-describedby="w-err" inputmode="numeric" maxlength="2" autocomplete="off"></label>
+    <label>번호<input id="w-num" aria-describedby="w-err" inputmode="numeric" maxlength="2" autocomplete="off"></label>
+    <label class="nm">이름<input id="w-name" aria-describedby="w-err" maxlength="10" autocomplete="off"></label>
    </div>
    <fieldset class="ver"><legend>어떤 기기로 하나요?</legend>
-    <label><input type="radio" name="ver" id="v-pc" checked><span><b>크롬북 버전</b>키보드로 움직여요</span></label>
-    <label><input type="radio" name="ver" id="v-m"><span><b>모바일 버전</b>화면을 눌러 움직여요</span></label></fieldset>
+    <label><input type="radio" name="ver" id="v-pc" checked><span><b>크롬북 버전</b> 키보드로 움직여요</span></label>
+    <label><input type="radio" name="ver" id="v-m"><span><b>모바일 버전</b> 화면을 눌러 움직여요</span></label>
+    <label class="wide"><input type="radio" name="ver" id="v-r"><span><b>화면낭독 버전</b> 화면을 보지 않고 글과 소리로 해요. 화면낭독기·키보드용</span></label></fieldset>
+   <p class="err" id="no3d" hidden>화면낭독 버전은 3D 없이도 할 수 있어요.</p>
    <p class="err" id="w-err" role="alert" hidden></p>
    <button class="go" id="b-start" disabled>길을 만드는 중…</button>
    <button id="b-resume" hidden></button>
@@ -116,7 +121,7 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
 </style>
 <section id="hud" hidden>
  <div class="bar"><span class="stars" id="h-star">★ 0/10</span><div class="metro" id="metro" aria-hidden="true"><span id="fill"></span></div><span class="clock" id="h-time">9:00</span><button id="b-view">시점</button><button id="b-snd">소리 켜기</button></div>
- <div class="goal" id="goal"></div>
+ <div class="goal" id="goal" role="status"></div>
  <button id="skip" hidden>학교 정문으로 바로 가기</button>
  <div id="toast" role="status"></div>
  <button id="act" hidden></button>
@@ -140,15 +145,43 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
 .sum div{background:var(--soft);border-radius:8px;padding:12px 6px;font-size:14px}
 .sum b{display:block;white-space:nowrap;font:400 clamp(26px,7vw,34px)/1.1 var(--head);color:var(--deep)}
 </style>
+<style>
+#reader{position:fixed;inset:0;overflow:auto;background:var(--rb,#fff);color:var(--ri,#1d1b22);font-size:1.2rem;line-height:1.7}
+.big{font-size:1.75rem!important}.big .q,.big .fact,.big p{font-size:inherit}
+.dark{--rb:#000;--ri:#fff;--rl:#ffd84a;--rs:#1f1f1f}
+#reader .in{max-width:46rem;margin:0 auto;padding:1rem 1.25rem 4rem;display:grid;gap:1rem}
+#reader h2{font-size:1.7em;color:var(--rl,#5d2f78)}#reader h3{font-size:1em;margin:.4em 0 0}
+#r-tools{display:flex;flex-wrap:wrap;gap:8px}
+#reader button,.dark .sheet button{background:var(--rb,#fff);color:var(--ri,#1d1b22);border:3px solid var(--rl,#5d2f78)}
+#reader button.go,#reader button[aria-pressed=true],.dark .sheet button.go{background:var(--rl,#5d2f78);color:var(--rb,#fff)}
+#r-c{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}#r-c button{width:100%;text-align:start;min-height:56px;font-size:1em}
+#r-d{display:grid;gap:.6em}#r-msg,#r-say:not(:empty){background:var(--rs,#fff0b8);border-radius:8px;padding:.7em .9em;font-weight:800}
+#reader textarea,.dark .sheet textarea{background:var(--rb,#fff);color:var(--ri,#1d1b22);border-color:var(--ri,#1d1b22);font-size:1em}
+#reader label{font-weight:800;display:block;margin-bottom:.4em}#reader .err,.dark .err{color:var(--rl,#a8203a);font-size:1em}
+#reader :focus-visible,.dark :focus-visible{outline:4px solid var(--rl,#1f5fbf);outline-offset:3px}
+.dark .sheet{background:#000;color:#fff;border:3px solid var(--rl)}.dark .sheet>header{background:#000;color:var(--rl)}.dark .sum div,.dark .fact{background:var(--rs)}.dark .sum b{color:var(--rl)}.dark .row small{color:#fff}
+</style>
+<main id="reader" hidden><div class="in">
+ <div id="r-tools" role="group" aria-label="보기 설정"><button type="button" id="r-big" aria-pressed="false">큰 글씨</button><button type="button" id="r-dark" aria-pressed="false">검은 바탕</button><button type="button" id="r-snd" aria-pressed="false">효과음</button></div>
+ <h2 id="r-h" tabindex="-1"></h2>
+ <p id="r-msg" hidden></p>
+ <div id="r-scene"><div id="r-d"></div><h3 id="r-ch">어떻게 할까요?</h3><ul id="r-c" aria-labelledby="r-ch"></ul></div>
+ <div id="r-quiz" hidden>
+  <div id="r-ask"><p id="r-sit"></p><label id="r-q" for="r-a"></label><textarea id="r-a" rows="5" maxlength="400" aria-describedby="r-tip r-err"></textarea><p id="r-tip">정답은 없어요. 내 생각을 5글자 이상 자유롭게 적어 주세요.</p><p class="err" id="r-err" role="alert"></p><button type="button" class="go" id="r-ok">생각 남기기</button></div>
+  <div id="r-fact" hidden><p id="r-f"></p><button type="button" class="go" id="r-next">계속 가기</button></div></div>
+ <p id="r-say" role="status"></p>
+ <p id="r-stat"></p>
+ <button type="button" id="r-quit">잠시 멈추고 첫 화면으로</button>
+</div></main>
 <section class="modal" id="m-quiz" hidden role="dialog" aria-modal="true" aria-labelledby="q-h"><div class="sheet"><header><h2 id="q-h"></h2><span id="q-n"></span></header>
  <div id="q-ask"><p id="q-sit"></p><p class="q" id="q-q"></p><textarea id="q-a" rows="4" maxlength="400" aria-labelledby="q-q" placeholder="정답은 없어요. 내 생각을 한두 문장으로 적어 보세요."></textarea><div class="row"><small id="q-c">5글자 이상 적으면 계속할 수 있어요</small><button class="go" id="q-ok" disabled>생각 남기기</button></div></div>
  <div id="q-fact" hidden><p class="q">알고 있었나요?</p><p class="fact" id="q-f"></p><div class="row"><small></small><button class="go" id="q-next">계속 가기</button></div></div></div></section>
 
-<section class="modal" id="m-end" hidden role="dialog" aria-modal="true" aria-labelledby="e-h"><div class="sheet"><header><h2 id="e-h"></h2></header>
+<section class="modal" id="m-end" hidden role="dialog" aria-modal="true" aria-labelledby="e-h"><div class="sheet"><header><h2 id="e-h" tabindex="-1"></h2></header>
  <div id="e-write"><div class="sum"><div><b id="e-s"></b>모은 별</div><div><b id="e-t"></b>걸린 시간</div><div><b id="e-b"></b>길이 나를 막은 횟수</div></div>
  <p class="fact" id="e-m"></p>
- <label class="q" for="e-a">활동 소감을 적어 주세요.</label><textarea id="e-a" rows="5" maxlength="600" placeholder="새롭게 알게 된 점, 느낀 점, 내가 바꿔 보고 싶은 것을 자유롭게 적어요."></textarea>
- <div class="row"><small id="e-c">5글자 이상 적어 주세요</small><button class="go" id="e-ok" disabled>제출하기</button></div></div>
+ <label class="q" for="e-a">활동 소감을 적어 주세요.</label><textarea id="e-a" aria-describedby="e-c e-err" rows="5" maxlength="600" placeholder="새롭게 알게 된 점, 느낀 점, 내가 바꿔 보고 싶은 것을 자유롭게 적어요."></textarea>
+ <div class="row"><small id="e-c">5글자 이상 적어 주세요</small><span class="err" id="e-err" role="alert"></span><button class="go" id="e-ok" disabled>제출하기</button></div></div>
  <div id="e-done" hidden><p class="q" id="e-r" role="status"></p><p id="e-d"></p><div class="row"><button id="e-copy" hidden>내 답 복사하기</button><button class="go" id="e-retry" hidden>다시 보내기</button><button class="go" id="e-home" hidden>처음 화면으로</button></div></div></div></section>
 
 <style>
@@ -170,17 +203,17 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
 .note{background:#fff3cc;border-radius:8px;padding:12px 16px}
 @media(max-width:600px){#t-list .ans{grid-template-columns:1fr;gap:2px}}
 </style>
-<section id="teacher" hidden><header><h2>학생 응답 보기</h2><button id="t-close">첫 화면으로</button></header>
+<main id="teacher" hidden><header><h2 id="t-h" tabindex="-1">학생 응답 보기</h2><button id="t-close">첫 화면으로</button></header>
  <div class="in">
   <p class="note" id="t-note" hidden></p>
   <form id="t-setup" class="tools" hidden><label for="t-url" style="flex-basis:100%;font-weight:800">구글 Apps Script 웹 앱 주소 (한 번만 넣으면 학생용 주소와 QR코드가 나와요)</label><input id="t-url" style="flex:1 1 320px" placeholder="https://script.google.com/macros/s/…/exec"><button class="go">학생용 주소 만들기</button><output id="t-link" style="flex-basis:100%;overflow-wrap:anywhere"></output></form>
   <form id="t-login" class="tools" hidden><label for="t-pw" style="font-weight:800">선생님 비밀번호</label><input id="t-pw" type="password" autocomplete="off"><button class="go">응답 보기</button><span class="err" id="t-err" role="alert"></span></form>
   <div id="t-main" hidden style="display:grid;gap:16px">
-   <div class="tools"><strong id="t-count" style="font:400 26px/1 var(--head)"></strong><select id="t-g" aria-label="학년"></select><select id="t-cl" aria-label="반"></select><button id="t-ref">새로고침</button><button id="t-copy">표로 복사</button></div>
+   <div class="tools"><strong role="status" id="t-count" style="font:400 26px/1 var(--head)"></strong><select id="t-g" aria-label="학년"></select><select id="t-cl" aria-label="반"></select><button id="t-ref">새로고침</button><button id="t-copy">표로 복사</button></div>
    <div class="tools" id="t-tabs"></div>
    <p class="q" id="t-q"></p>
    <div id="t-list"></div>
-  </div></div></section>
+  </div></div></main>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -2500,6 +2533,7 @@ const QUIZ=[
 {
 const $=i=>document.getElementById(i),T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
 const inClaude=!!window.claude;
+let A=false,ready=false; // A: 화면낭독 버전
 let M=false; // true 면 모바일 조작
 let api=API_ID;{const s=new URLSearchParams(location.search).get('s');if(s&&/^[\w-]{20,200}$/.test(s))api=s}
 const API=api?`https://script.google.com/macros/s/${api}/exec`:'';
@@ -2888,7 +2922,7 @@ Object.defineProperty(goals[4],'z',{get:()=>elev.st==='open'?-35.8:-32.6});
 const gates=[[()=>prog()>3,0,2],[()=>prog()>134,1,4],[()=>prog()>166,2,5],[()=>prog()>190,3,6],[()=>prog()>403.5,4,9]];
 
 /* ===== 저장/이어하기 ===== */
-const save=()=>{if(g.who)store.set(K+'save',{who:g.who,id:g.id,x:g.x,z:g.z,th:g.th,time:g.time,blocks:g.blocks,ans:g.ans,qdone:g.qdone,stars:stars.map(s=>s.got),ramp:porchRamp,blk:blockCar.st!=='park',first:g.first,at:Date.now()})};
+const save=()=>{if(g.who)store.set(K+'save',{who:g.who,id:g.id,x:g.x,z:g.z,th:g.th,time:g.time,blocks:g.blocks,ans:g.ans,qdone:g.qdone,stars:stars.map(s=>s.got),ramp:porchRamp,rd:A?{...rd}:null,blk:!!blockCar&&blockCar.st!=='park',first:g.first,at:Date.now()})};
 function setRamp(v){porchRamp=v;rampObj.visible=v;rampCol.on=!v}
 function reset(){goals.forEach(q=>q.hit=0);Object.assign(g,{x:S-2,z:4.6,th:0,v:0,w:0,arm:1,time:0,blocks:0,ans:['','','','',''],qdone:[0,0,0,0,0],over:false,left:0});stars.forEach(s=>{s.got=false;s.o.visible=true});setRamp(false);setBlock(false);Object.assign(g,{stuck:0,jump:false,bell:0,tired:false,roughSaid:0,slopeSaid:0,tiredSaid:0,redSaid:0,qTmp:0});elev={st:'idle',t:0};doorCol.on=true;crowd.visible=false}
 function enter(){$('title').hidden=true;$('hud').hidden=false;g.mode='play';g.y=ground(g.x,g.z);zone();hud();document.activeElement?.blur();window.focus()}
@@ -2937,10 +2971,10 @@ function toTheGate(){fade('학교 정문으로 이동해요',()=>{g.x=X0+1.5;g.z
 function finish(){relax();g.v=0;g.mode='end';const n=stars.filter(s=>s.got).length;$('hud').hidden=true;
  $('e-h').textContent=n===10?'미션 클리어! 학교에 도착했어요':'학교에 도착했어요';$('e-s').textContent=n+'/10';$('e-t').textContent=mmss(g.time);$('e-b').textContent=g.blocks+'번';
  $('e-m').textContent=(g.blocks?`오늘 나를 ${g.blocks}번 막은 것은 휠체어가 아니라 길이었어요. `:'길을 막는 것들을 잘 피해 왔어요. ')+'턱이 낮고, 길이 넓고, 엘리베이터가 있었다면 학교 가는 길은 어떻게 달라졌을까요? 이 체험은 게임이라 실제 휠체어 이용자의 하루를 다 담지는 못해요. 하지만 길은 우리가 바꿀 수 있어요.';
- $('e-write').hidden=false;$('e-done').hidden=true;$('e-a').value='';$('e-ok').disabled=true;$('m-end').hidden=false;$('m-end').scrollTop=0;save()}
-$('e-a').oninput=()=>{$('e-ok').disabled=len($('e-a').value)<5};
+ $('e-write').hidden=false;$('e-done').hidden=true;$('e-a').value='';$('e-ok').disabled=true;$('m-end').hidden=false;$('m-end').scrollTop=0;$('e-err').textContent='';if(A){$('e-ok').disabled=false;$('e-h').focus()}save()}
+$('e-a').oninput=()=>{const n=len($('e-a').value)<5;$('e-ok').disabled=!A&&n;if(!n)$('e-err').textContent=''};
 let rec=null;
-$('e-ok').onclick=()=>{rec={id:g.id,at:new Date().toISOString(),grade:g.who.grade,cls:g.who.cls,num:g.who.num,name:g.who.name||'',q:g.ans.map(a=>a||''),review:$('e-a').value.trim(),stars:stars.filter(s=>s.got).length,sec:Math.round(g.time),blocks:g.blocks};$('e-write').hidden=true;$('e-done').hidden=false;submit()};
+$('e-ok').onclick=()=>{if(len($('e-a').value)<5){$('e-err').textContent='5글자 이상 적어 주세요.';$('e-a').focus();return}rec={id:g.id,at:new Date().toISOString(),grade:g.who.grade,cls:g.who.cls,num:g.who.num,name:g.who.name||'',q:g.ans.map(a=>a||''),review:$('e-a').value.trim(),stars:stars.filter(s=>s.got).length,sec:Math.round(g.time),blocks:g.blocks};$('e-write').hidden=true;$('e-done').hidden=false;submit()};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function call(body,ms=25000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
 async function submit(){
@@ -2950,18 +2984,18 @@ async function submit(){
  for(let i=0;i<7;i++){await wait(Math.random()*(i?1500*2**Math.min(i,4):1200)); // 여러 명이 동시에 보내도 몰리지 않게 나눠 보낸다
   try{const r=await call({action:'submit',rec});if(r&&r.ok)return done('선생님께 잘 보냈어요!','오늘의 활동은 여기까지예요. 수고했어요.')}catch{}
   $('e-d').textContent=`많은 친구들이 함께 보내고 있어요. 다시 시도하는 중… (${i+1}/7)`}
- $('e-r').textContent='아직 보내지 못했어요.';$('e-d').textContent='답은 이 노트북에 안전하게 남아 있어요. 인터넷을 확인하고 다시 보내기를 눌러 주세요.';$('e-retry').hidden=$('e-copy').hidden=false}
-function done(a,b){store.del(K+'save');store.del(K+'pending');$('e-r').textContent=a;$('e-d').textContent=b;$('e-home').hidden=false}
+ $('e-r').textContent='아직 보내지 못했어요.';$('e-d').textContent='답은 이 노트북에 안전하게 남아 있어요. 인터넷을 확인하고 다시 보내기를 눌러 주세요.';$('e-retry').hidden=$('e-copy').hidden=false;$('e-retry').focus()}
+function done(a,b){store.del(K+'save');store.del(K+'pending');$('e-r').textContent=a;$('e-d').textContent=b;$('e-home').hidden=false;$('e-home').focus()}
 $('e-retry').onclick=submit;
 $('e-copy').onclick=()=>navigator.clipboard.writeText([`${rec.grade}학년 ${rec.cls}반 ${rec.num}번 ${rec.name}`,...rec.q.map((a,i)=>`${i+1}. ${a}`),`소감: ${rec.review}`].join('\n')).then(()=>$('e-copy').textContent='복사했어요',()=>{});
 const demo=store.get(K+'local')||[];
-$('e-home').onclick=()=>{$('m-end').hidden=true;home()};
-function home(){g.mode='title';$('hud').hidden=true;$('title').hidden=false;Object.assign(g,{x:19.2,z:-5.9,th:.35,v:0,w:0,who:null});g.y=ground(g.x,g.z);$('w-num').value=$('w-name').value='';zone();offer()}
-function offer(){const s=store.get(K+'save'),b=$('b-resume');b.hidden=true;if(s&&s.who&&Date.now()-s.at<36e5*3){b.hidden=false;b.textContent=`이어서 하기 (${s.who.grade}학년 ${s.who.cls}반 ${s.who.num}번 ${s.who.name||''})`;b.onclick=()=>{reset();Object.assign(g,{who:s.who,id:s.id,x:s.x,z:s.z,th:s.th,time:s.time,blocks:s.blocks,ans:s.ans,qdone:s.qdone});s.stars.forEach((v,i)=>{stars[i].got=v;stars[i].o.visible=!v});setRamp(!!s.ramp);setBlock(!!s.blk);if(!surface()&&g.z<-34)g.z=-32;enter()}}}
-function setMode(m,keep){M=m;document.documentElement.classList.toggle('m',m);$('v-pc').checked=!m;$('v-m').checked=m;relax();if($('act'))$('act').dataset.t='';if(keep)store.set(K+'mode',m?'m':'pc')}
-$('v-pc').onchange=()=>setMode(false,1);$('v-m').onchange=()=>setMode(true,1);
-{const v=store.get(K+'mode');setMode(v?v==='m':matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)}
-$('b-start').onclick=()=>{const c=$('w-cls').value.trim(),n=$('w-num').value.trim(),nm=$('w-name').value.trim(),e=$('w-err');if(!/^\d{1,2}$/.test(c)||!/^\d{1,2}$/.test(n)){e.textContent='반과 번호를 숫자로 적어 주세요.';e.hidden=false;(/^\d{1,2}$/.test(c)?$('w-num'):$('w-cls')).focus();return}if(!nm){e.textContent='이름을 적어 주세요.';e.hidden=false;$('w-name').focus();return}e.hidden=true;begin({name:nm,grade:$('w-grade').value,cls:String(+c),num:String(+n)})};
+$('e-home').onclick=()=>{$('m-end').hidden=true;home();$('t-h1').focus()};
+function home(){document.title='학교 가는 길';g.mode='title';$('hud').hidden=true;$('title').hidden=false;Object.assign(g,{x:19.2,z:-5.9,th:.35,v:0,w:0,who:null});g.y=ground(g.x,g.z);$('w-num').value=$('w-name').value='';zone();offer()}
+function offer(){const s=store.get(K+'save'),b=$('b-resume');b.hidden=true;if(s&&s.who&&(s.rd||ready)&&Date.now()-s.at<36e5*3){b.hidden=false;b.textContent=`이어서 하기 (${s.who.grade}학년 ${s.who.cls}반 ${s.who.num}번 ${s.who.name||''})`;b.onclick=()=>{if(s.rd){A=true;readerStart(null,s);return}A=false;reset();Object.assign(g,{who:s.who,id:s.id,x:s.x,z:s.z,th:s.th,time:s.time,blocks:s.blocks,ans:s.ans,qdone:s.qdone});s.stars.forEach((v,i)=>{stars[i].got=v;stars[i].o.visible=!v});setRamp(!!s.ramp);setBlock(!!s.blk);if(!surface()&&g.z<-34)g.z=-32;enter()}}}
+const startBtn=()=>{const b=$('b-start'),no=!R&&!A;b.disabled=!A&&!ready;b.textContent=A||ready?'출발하기':no?'이 기기에서는 3D를 켤 수 없어요':'길을 만드는 중…';$('no3d').hidden=!no};
+function setMode(v,keep){A=v==='r';M=v==='m';document.documentElement.classList.toggle('m',M);$('v-pc').checked=v==='pc';$('v-m').checked=M;$('v-r').checked=A;relax();$('act').dataset.t='';startBtn();if(!A)init3D();if(keep)store.set(K+'mode',v)}
+for(const[i,v]of[['v-pc','pc'],['v-m','m'],['v-r','r']])$(i).onchange=()=>setMode(v,1);
+$('b-start').onclick=()=>{const c=$('w-cls').value.trim(),n=$('w-num').value.trim(),nm=$('w-name').value.trim(),e=$('w-err');if(!/^\d{1,2}$/.test(c)||!/^\d{1,2}$/.test(n)){e.textContent='반과 번호를 숫자로 적어 주세요.';e.hidden=false;{const x=/^\d{1,2}$/.test(c)?$('w-num'):$('w-cls');x.setAttribute('aria-invalid',true);x.focus()}return}if(!nm){e.textContent='이름을 적어 주세요.';e.hidden=false;$('w-name').setAttribute('aria-invalid',true);$('w-name').focus();return}for(const i of['w-cls','w-num','w-name'])$(i).removeAttribute('aria-invalid');e.hidden=true;(A?readerStart:begin)({name:nm,grade:$('w-grade').value,cls:String(+c),num:String(+n)})};
 for(const i of['w-cls','w-num','w-name'])$(i).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('b-start').click()};
 
 /* ===== 매 프레임 계산 ===== */
@@ -3051,7 +3085,7 @@ function world(dt,t){
  sun.position.set(g.x-16,g.y+30,g.z+12);sun.target.position.set(g.x,g.y,g.z)}
 let camD=3.7;const look=V(0,1,-8);
 let last=0,acc=0,frames=0,low=0;
-function loop(ts){requestAnimationFrame(loop);const raw=(ts-last)/1000;last=ts;if(!(raw>0))return;const dt=Math.min(.05,raw);if(!$('teacher').hidden)return;
+function loop(ts){requestAnimationFrame(loop);const raw=(ts-last)/1000;last=ts;if(!(raw>0))return;const dt=Math.min(.05,raw);if(!$('teacher').hidden||!$('reader').hidden)return;
  step(dt);world(dt,ts/1000);R.render(scene,cam);
  acc+=raw;frames++;if(acc>2.5){const fps=frames/acc;acc=frames=0;if(document.hidden===false&&fps<30&&low<3){low++;if(low===1){pr=Math.min(pr,1)}else if(low===2)sun.castShadow=false;else pr=.75;size()}}}
 
@@ -3060,10 +3094,10 @@ const EX=[{grade:'2',cls:'3',num:'7',name:'홍길동',q:['학교에 지각했을
 let rows=[],tab=-1,pw='',tm=0;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const who=r=>`${r.grade}학년 ${r.cls}반 ${r.num}번 ${r.name||''}`.trim();
-$('b-teacher').onclick=()=>{$('teacher').hidden=false;$('t-err').textContent='';
- if(API){$('t-login').hidden=!!pw;$('t-main').hidden=!pw;if(pw)load();else $('t-pw').focus()}
+$('b-teacher').onclick=()=>{$('teacher').hidden=false;$('title').inert=true;$('t-err').textContent='';$('t-h').focus();
+ if(API){$('t-login').hidden=!!pw;$('t-main').hidden=!pw;if(pw)load()}
  else{$('t-note').hidden=false;$('t-note').textContent='아직 구글 시트와 연결되지 않은 체험 모드예요. 아래에는 이 기기에서 쓴 답과 예시 응답 2개가 보여요.';$('t-setup').hidden=inClaude;$('t-main').hidden=false;rows=[...demo].reverse().concat(EX);draw()}};
-$('t-close').onclick=()=>{$('teacher').hidden=true;clearInterval(tm)};
+$('t-close').onclick=()=>{$('teacher').hidden=true;$('title').inert=false;$('b-teacher').focus();clearInterval(tm)};
 $('t-setup').onsubmit=e=>{e.preventDefault();const m=$('t-url').value.trim().match(/^https:\/\/script\.google\.com\/(?:a\/)?macros\/s\/([\w-]{20,200})\/exec$/);const out=$('t-link');out.replaceChildren();if(!m){out.textContent='주소가 맞지 않아요. /exec 로 끝나는 웹 앱 주소를 붙여 넣어 주세요.';return}const base=location.origin+location.pathname.replace(/index\.html$/,'').replace(/m\/$/,'');{const n='학생용 주소 (크롬북·휴대폰 공용)',u=`${base}?s=${m[1]}`,d=el('div','lk'),a=el('a','',u);a.href=u;const c=el('button','','주소 복사');c.type='button';c.onclick=()=>navigator.clipboard.writeText(u).then(()=>c.textContent='복사했어요',()=>{});d.append(el('strong','',n),a,c);if(window.qrcode){const q=qrcode(0,'M');q.addData(u);q.make();const i=new Image();i.src=q.createDataURL(5,12);i.alt=n+' QR 코드';d.append(i)}out.append(d)}};
 $('t-login').onsubmit=async e=>{e.preventDefault();pw=$('t-pw').value;await load()};
 async function load(){$('t-err').textContent='불러오는 중…';try{const r=await call({action:'list',pw});if(!r.ok){pw='';$('t-login').hidden=false;$('t-main').hidden=true;$('t-err').textContent=r.error==='setup'?'Apps Script의 비밀번호를 먼저 바꿔 주세요.':'비밀번호가 맞지 않아요.';return}
@@ -3080,15 +3114,78 @@ function draw(){const uq=k=>[...new Set(rows.map(r=>String(r[k])))].sort((a,b)=>
 $('t-g').onchange=$('t-cl').onchange=draw;$('t-ref').onclick=()=>API?load():draw();
 $('t-copy').onclick=()=>{const c=v=>{v=String(v??'').replace(/[\t\r\n]+/g,' ');return/^[=+\-@]/.test(v)?"'"+v:v};navigator.clipboard.writeText([['학년','반','번호','이름',...QUIZ.map((_,i)=>'질문'+(i+1)),'소감','별','시간(초)','막힌 횟수'],...shown().map(r=>[r.grade,r.cls,r.num,r.name,...r.q,r.review,r.stars,r.sec,r.blocks])].map(a=>a.map(c).join('\t')).join('\n')).then(()=>{$('t-copy').textContent='복사했어요. 시트에 붙여 넣으세요';setTimeout(()=>$('t-copy').textContent='표로 복사',2500)},()=>$('t-copy').textContent='복사가 막혀 있어요')};
 
+
+/* ===== 화면낭독 버전: 3D 없이 글과 단추로 같은 길을 간다 ===== */
+// d: 상황 설명, c: 고를 수 있는 행동. no=막힘(횟수 증가), ok=다음 장면으로, star=별 줍기, say=안내만
+const SC=[
+ {h:'굽은다리역 개찰구',d:['지하철에서 내려 개찰구 앞에 왔어요. 앞에는 폭이 60cm인 개찰구가 여러 개 나란히 있어요. 오른쪽 끝에는 휠체어 그림이 그려진 넓은 개찰구가 하나 있어요.'],c:[['바로 앞에 있는 개찰구로 간다',{no:'바퀴가 양쪽에 걸려요. 개찰구가 좁아서 휠체어가 들어가지 않아요.'}],['오른쪽 끝의 넓은 개찰구로 간다',{ok:'넓은 개찰구를 통과했어요. 대신 옆으로 한참 돌아왔어요.'}]]},
+ {h:'역 안, 계단 앞',st:0,d:['정면에 4번 출구로 올라가는 계단이 있어요. 사람들의 발소리가 계단 위로 멀어져요. 엘리베이터는 오른쪽 통로 끝에 있고, 길 건너 2번 출구 쪽으로 나간다고 적혀 있어요. 가까운 곳에 별이 있어요.'],c:[['계단으로 간다',{no:'계단이에요. 휠체어로는 올라갈 수 없어요.'}],['오른쪽 통로를 따라 엘리베이터로 간다',{ok:'긴 통로를 지나 엘리베이터 앞에 왔어요.'}]]},
+ {h:'엘리베이터 앞',st:1,d:['엘리베이터는 다른 층에 있어요. 문 앞에 별이 하나 있어요.'],c:[['엘리베이터를 부른다',{ok:'단추를 눌렀어요. 한참 기다리니 “띵” 소리가 나고 문이 열려요.'}]]},
+ {h:'가득 찬 엘리베이터',d:['문이 열렸는데 안에 사람이 가득해요. 휠체어가 들어갈 자리가 없어요.'],c:[['그래도 들어가 본다',{no:'들어갈 자리가 없어요. 문이 다시 닫히려고 해요.'}],['이번 것은 보내고 다음 것을 기다린다',{ok:'다시 한참을 기다려서 드디어 탔어요. 계단으로 간 사람들은 벌써 밖에 있을 거예요.'}]]},
+ {h:'길 건너편으로 나왔어요',d:['밖으로 나오니 차 소리가 크게 들려요. 학교 쪽은 4번 출구인데, 엘리베이터는 큰길 건너편으로 나왔어요. 큰길을 건너야 학교로 갈 수 있어요.'],c:[['인도를 따라 횡단보도 쪽으로 간다',{ok:'인도를 따라가기 시작했어요.'}]],quiz:0},
+ {h:'자전거가 막은 인도',d:['공유자전거 여러 대가 인도 안쪽, 건물 쪽에 쓰러질 듯 모여 있어요. 차도 쪽으로 조금 틈이 있어요.'],c:[['건물 쪽으로 지나간다',{no:'바퀴가 자전거에 걸려요. 이쪽은 막혔어요.'}],['차도 쪽 틈으로 조심조심 지나간다',{ok:'자전거를 피해서 지나왔어요.'}]]},
+ {h:'말뚝과 입간판',st:2,d:['이번에는 차도 쪽에 말뚝이 줄지어 있고, 그 옆에 가게 입간판이 나와 있어요. 건물 쪽에는 틈이 있어요. 그 너머 버스정류장 근처에 별이 있어요.'],c:[['말뚝 사이로 지나간다',{no:'말뚝 사이가 좁아서 휠체어가 지나갈 수 없어요.'}],['건물 쪽 틈으로 지나 횡단보도까지 간다',{ok:'입간판과 버스정류장을 돌아 횡단보도 앞에 왔어요.'}]]},
+ {h:'큰길 횡단보도 앞',d:['찻길로 내려가는 곳에 15cm쯤 되는 턱이 있어요. 조금 옆에는 턱을 낮춘 노란 경사면이 있어요. 신호는 빨간불이에요.'],c:[['턱에서 바로 내려간다',{no:'턱이 높아서 내려갈 수 없어요. 앞으로 넘어질 뻔했어요.'}],['노란 경사면으로 가서 초록불을 기다린다',{ok:'초록불이 켜졌어요. 넓은 길이라 팔을 쉬지 않고 밀어서 겨우 건넜어요.'}]]},
+ {h:'골목 입구를 막은 차',st:3,d:['큰길을 건너 빵집 모퉁이에 왔어요. 골목으로 내려가는 노란 경사면 앞에 차가 한 대 서 있어요. 경사면 옆은 모두 턱이에요. 바로 옆에 별이 있어요.'],c:[['차 옆의 턱으로 내려간다',{no:'여기도 턱이 높아요. 경사면으로만 내려갈 수 있어요.'}],['차 주인에게 전화해서 비켜 달라고 한다',{ok:'“죄송해요, 금방 뺄게요!” 한참 기다리니 차가 비켜 줬어요. 드디어 골목으로 들어가요.'}]]},
+ {h:'골목에서 만난 오토바이',d:['인도가 없는 골목이에요. 앞쪽에서 배달 오토바이 소리가 점점 커져요. 오른쪽에는 짐이 쌓여 있고, 왼쪽에는 자리가 있어요.'],c:[['가던 대로 계속 간다',{no:'“빵!” 오토바이가 바로 앞에서 멈췄어요.'}],['왼쪽으로 비켜서 지나가기를 기다린다',{ok:'오토바이가 지나갔어요. 사거리에서도 차를 보내고 나서 건넜어요.'}]],quiz:1},
+ {h:'팔 힘으로 올라가는 오르막',st:4,hill:1,d:['가파른 오르막이에요. 팔로 바퀴를 밀면 올라가고, 팔 힘이 떨어져요. 힘이 다 빠지면 멈춰서 쉬어야 해요. 오르막 끝까지는 6번을 밀어야 해요. 길 가운데에 별이 있어요.'],quiz:2},
+ {h:'골목을 가로지르는 배수구',drain:1,d:['골목을 가로질러 쇠로 된 배수구 덮개가 있어요. 틈이 넓어서 작은 앞바퀴가 빠질 수 있어요. 왼쪽 끝에는 노란 철판이 덮여 있어요.'],c:[['배수구를 그대로 지나간다',{drain:1}],['왼쪽 끝의 노란 철판 위로 지나간다',{ok:'덜컹거리지 않고 잘 지나왔어요.'}]]},
+ {h:'아이스크림 할인점',d:['할인점 안에 별이 있어요. 그런데 가게 문 앞에 15cm쯤 되는 턱이 있어요. 문 옆에는 도움벨이 있어요.'],c:[['턱을 그대로 넘어 본다',{no:'앞바퀴가 턱에 부딪혔어요. 휠체어로는 넘을 수 없어요.'}],['그냥 지나간다',{say:'안에 별이 있어요. 별을 모두 모아야 미션을 끝낼 수 있어요.'}],['도움벨을 누른다',{ok:'“잠시만요, 경사로 가져다 드릴게요!” 조금 기다리니 경사로가 놓였어요.'}]]},
+ {h:'할인점 안',st:5,d:['경사로를 올라 가게 안으로 들어왔어요. 별이 바로 앞에 있어요.'],c:[['경사로로 다시 나와서 길을 간다',{ok:'가게에서 나와 골목을 계속 가요.'}]],quiz:3},
+ {h:'좁아진 아파트 담장 길',st:6,d:['왼쪽은 아파트 담장이에요. 오른쪽에는 주차된 차와 쓰레기 더미가 길의 절반을 막고 있어요. 담장 쪽에 좁은 틈이 있어요. 그 끝에 별이 있어요.'],c:[['오른쪽으로 지나간다',{no:'주차된 차에 막혔어요. 이쪽으로는 갈 수 없어요.'}],['왼쪽 담장 옆 틈으로 지나간다',{ok:'담장에 바짝 붙어 지나왔어요. 편의점이 있는 큰길이 나왔어요.'}]]},
+ {h:'공사 중인 인도',d:['인도의 절반을 파내는 공사를 하고 있어요. 건물 쪽으로 휠체어 하나가 겨우 지나갈 나무판 길이 있어요. 반대쪽은 턱 아래 찻길이에요.'],c:[['찻길로 내려가서 돌아간다',{no:'턱이 높고 차가 달려요. 이쪽은 위험해요.'}],['나무판 길로 천천히 지나간다',{ok:'덜컹거리는 나무판 위를 똑바로 지나왔어요.'}]]},
+ {h:'두 번째 횡단보도와 깨진 보도블록',st:7,d:['초록불에 맞춰 길을 한 번 더 건넜어요. 이번에는 나무뿌리 때문에 보도블록이 들뜨고 깨져 있어요. 그 끝에 별이 있어요.'],c:[['빠르게 지나간다',{no:'앞바퀴가 깨진 틈에 걸려 몸이 앞으로 쏠렸어요.'}],['천천히 지나간다',{ok:'덜컹거렸지만 무사히 지나왔어요. 왼쪽으로 돌면 학교 앞 길이에요.'}]]},
+ {h:'학교 앞 트럭',st:8,d:['짐을 내리는 트럭이 길 왼쪽과 가운데를 막고 있어요. 오른쪽에 틈이 있어요. 학교 앞에 별이 있어요.'],c:[['왼쪽으로 지나간다',{no:'트럭과 벽 사이가 막혀 있어요.'}],['오른쪽 틈으로 지나 정문으로 간다',{ok:'트럭 옆을 지나 신명중학교 정문으로 들어왔어요.'}]],quiz:4},
+ {h:'학교 현관 앞',d:['현관으로 올라가는 계단이 정면에 있어요. 경사로는 건물 오른쪽 끝에서 시작해요.'],c:[['정면 계단으로 간다',{no:'학교 현관 앞도 계단이에요. 휠체어로는 올라갈 수 없어요.'}],['오른쪽 끝까지 돌아가 경사로로 올라간다',{ok:'긴 경사로를 올라 현관 앞에 왔어요.'}]]},
+ {h:'학교 현관',st:9,d:['현관문 앞에 마지막 별이 있어요.'],c:[['현관으로 들어간다',{ok:'학교에 도착했어요!',end:1}]]}];
+const rd={i:0,arm:4,up:0,stuck:0,last:'',phase:'scene',msg:''};let rdT=0;
+const say=t=>{const s=$('r-say');s.textContent='';setTimeout(()=>s.textContent=t,60)};
+const nStar=()=>stars.filter(s=>s.got).length;
+const btn=(t,f,go)=>{const b=el('button',go?'go':'',t);b.type='button';b.onclick=f;return b};
+function rdHead(t){$('r-h').textContent=t;document.title=t+' - 학교 가는 길';$('reader').scrollTop=0;$('r-h').focus()}
+function rdStat(){$('r-stat').textContent=`전체 ${SC.length}곳 가운데 ${rd.i+1}번째 장소, 별 10개 가운데 ${nStar()}개, 질문 5개 가운데 ${g.qdone.filter(Boolean).length}개 답함`}
+function readerStart(who,s){
+ if(s){Object.assign(g,{who:s.who,id:s.id,time:s.time,blocks:s.blocks,ans:s.ans,qdone:s.qdone});stars.forEach((q,i)=>q.got=s.stars[i]);Object.assign(rd,s.rd)}
+ else{Object.assign(g,{who,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:0,blocks:0,ans:['','','','',''],qdone:[0,0,0,0,0],jump:false});stars.forEach(q=>q.got=false);Object.assign(rd,{i:0,arm:4,up:0,stuck:0,last:'',phase:'scene',msg:''})}
+ g.mode='read';$('title').hidden=true;$('reader').hidden=false;$('r-say').textContent='';clearInterval(rdT);rdT=setInterval(()=>{if(g.mode==='read'&&!document.hidden)g.time++},1000);
+ rd.phase==='quiz'?rdQuiz(SC[rd.i].quiz):rd.phase==='fact'?rdFact(SC[rd.i].quiz):rdScene()}
+function rdScene(){const s=SC[rd.i];rd.phase='scene';$('r-quiz').hidden=true;$('r-scene').hidden=false;
+ $('r-msg').hidden=!rd.msg;$('r-msg').textContent=rd.msg;$('r-d').replaceChildren(...s.d.map(t=>el('p','',t)));$('r-say').textContent='';rdStat();rdBtns();rdHead(`${rd.i+1}. ${s.h}`);save()}
+function rdBtns(focusFirst){const s=SC[rd.i],B=[],hasStar=s.st!=null&&!stars[s.st].got;
+ if(rd.stuck){for(const t of['왼쪽','오른쪽'])B.push(btn(t+'으로 바퀴를 튼다',()=>{if(rd.last===t){say('같은 쪽이에요. 반대쪽으로 틀어 보세요.');return}rd.last=t;rd.stuck--;beep(180,.08,'triangle',.15);if(rd.stuck){say(`조금 움직였어요. ${rd.stuck}번 남았어요.`);save()}else next('드디어 앞바퀴가 빠졌어요! 다음에는 노란 철판을 찾아야겠어요.')}))}
+ else{
+  if(hasStar)B.push(btn('별 줍기',()=>{stars[s.st].got=true;beep(880,.12);beep(1320,.25,'sine',.08,.1);rdStat();rdBtns(1);say(`별을 주웠어요. 지금까지 ${nStar()}개예요.`);save()},1));
+  if(s.hill){B.push(btn('바퀴를 민다',()=>{if(rd.arm<=0){g.blocks++;say('팔에 힘이 다 빠졌어요. 뒤로 밀리려고 해요. 멈춰서 쉬어요.');beep(110,.18,'triangle',.2);return}if(rd.up>=5&&!stars[s.st].got){say('아직 줍지 않은 별이 있어요.');return}rd.arm--;rd.up++;if(rd.up>=6)return next('마지막까지 밀어서 오르막을 다 올라왔어요. 팔이 후들거려요.');say(`${rd.up}번 밀었어요. ${6-rd.up}번 남았어요. 팔 힘은 ${rd.arm}칸이에요.`);save()}),btn('멈춰서 쉰다',()=>{rd.arm=4;say('브레이크를 잡고 쉬었어요. 팔 힘이 4칸으로 돌아왔어요.')}))}
+  for(const[t,a]of s.c||[])B.push(btn(t,()=>{
+   if(a.no){g.blocks++;say(a.no);beep(110,.18,'triangle',.2);save();return}if(a.say){say(a.say);return}
+   if(a.drain){g.blocks++;rd.stuck=6;rd.last='';rdBtns(1);say('앞바퀴가 배수구 틈에 빠졌어요! 왼쪽과 오른쪽으로 번갈아 바퀴를 틀어 빠져나와요. 6번 남았어요.');beep(100,.25,'triangle',.2);save();return}
+   if(hasStar&&!stars[s.st].got){say('아직 줍지 않은 별이 있어요.');return}
+   if(a.end){readerEnd();return}next(a.ok)}))}
+ $('r-c').replaceChildren(...B.map(b=>{const l=el('li');l.append(b);return l}));if(focusFirst)B[0].focus()}
+function next(msg){const s=SC[rd.i];rd.msg=msg;rd.stuck=0;if(s.quiz!=null&&!g.qdone[s.quiz])return rdQuiz(s.quiz);rd.i++;rdScene()}
+function rdQuiz(i){const q=QUIZ[i];rd.phase='quiz';$('r-scene').hidden=true;$('r-quiz').hidden=false;$('r-ask').hidden=false;$('r-fact').hidden=true;$('r-msg').hidden=!rd.msg;$('r-msg').textContent=rd.msg;$('r-say').textContent='';$('r-sit').textContent=q.sit;$('r-q').textContent=q.q;$('r-a').value=g.ans[i]||'';rdErr('');rdStat();rdHead(`질문 ${i+1}. ${q.h}`);save()}
+function rdErr(t){$('r-err').textContent=t;$('r-a').setAttribute('aria-invalid',!!t)}
+$('r-a').oninput=()=>{g.ans[SC[rd.i].quiz]=$('r-a').value;if(len($('r-a').value)>=5)rdErr('');save()};
+$('r-ok').onclick=()=>{const i=SC[rd.i].quiz;if(len($('r-a').value)<5){rdErr('5글자 이상 적어 주세요.');$('r-a').focus();return}g.ans[i]=$('r-a').value.trim();g.qdone[i]=1;rdFact(i)};
+function rdFact(i){rd.phase='fact';rd.msg='';$('r-scene').hidden=true;$('r-quiz').hidden=false;$('r-msg').hidden=true;$('r-ask').hidden=true;$('r-fact').hidden=false;$('r-f').textContent=QUIZ[i].f;rdStat();rdHead('알고 있었나요?');save()}
+$('r-next').onclick=()=>{rd.msg='';rd.i++;rdScene()};
+function readerEnd(){clearInterval(rdT);$('reader').hidden=true;finish();document.title='미션 클리어 - 학교 가는 길'}
+$('r-quit').onclick=()=>{save();clearInterval(rdT);$('reader').hidden=true;home();$('b-resume').focus()};
+{const tog=(id,cls,key)=>{const b=$(id),set=v=>{$('reader').classList.toggle(cls,v);$('m-end').classList.toggle(cls,v);b.setAttribute('aria-pressed',v)};set(!!store.get(K+key));b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';set(v);store.set(K+key,v)}};tog('r-big','big','big');tog('r-dark','dark','dark')}
+$('r-snd').onclick=e=>{$('b-snd').onclick({target:$('b-snd')});e.currentTarget.setAttribute('aria-pressed',snd)};
+
 /* ===== 시작 ===== */
-if(R)(async()=>{
- try{await Promise.race([document.fonts.load('40px "Do Hyeon"','굽은다리역신명중학교넓은개찰구나가는곳엘리베이터반대쪽입니다분식문구점약국세탁소꽃집서점빵집오늘의메뉴떡볶이하루편의점가간갈감강개거건검것게겼경계고골곳공과관교구국굽권금기길김까꽃끝나난남내너넘노농높놓는늘니다단달담대더도돌동되된두드든들등따뚝띠라란람럭레려로록류른를리린림막만말맞먼면명모목무문물미민밀바밥방배버번벚베벨벽병보볼봇부분불붙블빠빨빵뽑뿌사산색서선세소수스승시식신실심쌓쓰아안앞애약양어없에엘여역영옆예오올옮와왼요용움원월위유으은을의이인임입있자작잠장재전점정제졌좁좌주줄중지직진짐집째쪽쯤차창찾체초출충치칠커퀴크큰킥킨탁태터턱토통퉁트특틈파판편표품피하학한할해행향헬현호화회횡휠도움벨경사로'),wait(2500)])}catch{}
- buildUnder();buildCity();home();cam.position.set(16.6,1.3,-10.1);look.set(20,1,-6);
- // 보내지 못한 답이 남아 있으면 조용히 다시 보낸다
- const p=store.get(K+'pending');if(p&&API)call({action:'submit',rec:p}).then(r=>{if(r&&r.ok){store.del(K+'pending');store.del(K+'save');offer()}}).catch(()=>{});
- $('b-start').disabled=false;$('b-start').textContent='출발하기';
+let made;
+function init3D(){return made||(made=R?(async()=>{
+ try{await Promise.race([document.fonts.load('40px "Do Hyeon"',FT),wait(2500)])}catch{}
+ buildUnder();buildCity();ready=true;$('view').style.visibility='';if(g.mode==='title'){home();cam.position.set(16.6,1.3,-10.1);look.set(20,1,-6)}startBtn();
  if(location.hash==='#test')window.__t={movers,blockCar,prog,at,ALLEY,g,key,stars,goals,cols,step,world,render:()=>R.render(scene,cam),info:()=>R.info.render,elev:()=>elev,doAct,ask,get act(){return act},ground,zone};else requestAnimationFrame(loop);
-})();
+})():0)}
+const FT='굽은다리역신명중학교넓은개찰구나가는곳엘리베이터반대쪽입니다분식문구점약국세탁소꽃집서점빵집오늘의메뉴떡볶이하루편의점가간갈감강개거건검것게겼경계고골곳공과관교구국굽권금기길김까꽃끝나난남내너넘노농높놓는늘니다단달담대더도돌동되된두드든들등따뚝띠라란람럭레려로록류른를리린림막만말맞먼면명모목무문물미민밀바밥방배버번벚베벨벽병보볼봇부분불붙블빠빨빵뽑뿌사산색서선세소수스승시식신실심쌓쓰아안앞애약양어없에엘여역영옆예오올옮와왼요용움원월위유으은을의이인임입있자작잠장재전점정제졌좁좌주줄중지직진짐집째쪽쯤차창찾체초출충치칠커퀴크큰킥킨탁태터턱토통퉁트특틈파판편표품피하학한할해행향헬현호화회횡휠도움벨경사로';
+// 보내지 못한 답이 남아 있으면 조용히 다시 보낸다
+ const p=store.get(K+'pending');if(p&&API)call({action:'submit',rec:p}).then(r=>{if(r&&r.ok){store.del(K+'pending');store.del(K+'save');offer()}}).catch(()=>{});
+{const v=location.hash==='#read'?'r':store.get(K+'mode');setMode(['pc','m','r'].includes(v)?v:matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'m':'pc')}
+offer();
 }
 </script>
 </body></html>
