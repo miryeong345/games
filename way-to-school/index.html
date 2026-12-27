@@ -77,7 +77,7 @@ h1:focus,h2:focus,#e-r:focus{outline:none}
    <p class="err" id="w-err" role="alert" hidden></p>
    <button class="go" id="b-start" disabled>길을 만드는 중…</button>
    <button id="b-resume" hidden></button>
-   <div class="foot"><span>약 10분 · 쓴 답은 선생님이 봐요</span><button id="b-teacher">선생님 화면</button></div>
+   <div class="foot"><span>약 10~15분 · 쓴 답은 선생님이 봐요</span><button id="b-teacher">선생님 화면</button></div>
   </div>
  </div>
 </main>
@@ -181,7 +181,7 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
  <div id="q-fact" hidden><p class="q">알고 있었나요?</p><p class="fact" id="q-f"></p><div class="row"><small></small><button class="go" id="q-next" aria-describedby="q-f">계속 가기</button></div></div></div></section>
 
 <section class="modal" id="m-end" hidden role="dialog" aria-modal="true" aria-labelledby="e-h"><div class="sheet"><header><h2 id="e-h" tabindex="-1"></h2></header>
- <div id="e-write"><div class="sum"><div>모은 별 <b id="e-s"></b></div><div>걸린 시간 <b id="e-t"></b></div><div>길이 나를 막은 횟수 <b id="e-b"></b></div></div>
+ <div id="e-write"><div class="sum"><div>모은 별 <b id="e-s"></b></div><div>이동 시간 <b id="e-t"></b></div><div>길이 나를 막은 횟수 <b id="e-b"></b></div></div>
  <p class="fact" id="e-m"></p>
  <label class="q" for="e-a">활동 소감을 적어 주세요.</label><textarea id="e-a" aria-describedby="e-c e-err" rows="5" maxlength="600" placeholder="새롭게 알게 된 점, 느낀 점, 내가 바꿔 보고 싶은 것을 자유롭게 적어요."></textarea>
  <div class="row"><small id="e-c">5글자 이상 적어 주세요</small><span class="err" id="e-err" role="alert"></span><button class="go" id="e-ok" disabled>제출하기</button></div></div>
@@ -2525,7 +2525,7 @@ var qrcode = function() {
 <script>
 /* ===== 설정 ===== */
 const API_ID='AKfycbxQubqNC329adApg7UsbgLsSeKPbA_g352yj2z34ubqF1Mf3de7vn5S1ztTuRS3RmO9';            // Apps Script 배포 ID (주소의 /s/ 와 /exec 사이). 비우면 체험 모드
-const PLAY_LIMIT=540;       // 이동+퀴즈 제한 시간(초). 소감 1분을 더해 10분
+const PLAY_LIMIT=540;       // 이동 제한 시간(초). 질문에 답하는 시간은 빼고 센다
 const SKIP_AT=450;          // 이 시간이 지나면 '학교 정문으로 바로 가기' 표시
 const QUIZ=[
  {h:'하나뿐인 엘리베이터',sit:'걸어가는 사람들은 4번 출구로 바로 나갔어요. 나는 멀리 돌아 엘리베이터를 탔는데, 나와 보니 큰길 건너편이에요.',q:'만약 그 엘리베이터가 고장 나 있었다면 나는 어떻게 됐을까요? 그런 일을 막으려면 역에 무엇이 필요할까요?',f:'원하는 곳으로 이동할 권리, ‘이동권’은 법에 적혀 있어요. 「교통약자의 이동편의 증진법」 제3조는 교통약자가 교통수단과 여객시설, 도로를 차별 없이 안전하고 편리하게 이용할 권리가 있다고 말해요. 교통약자는 장애인, 고령자, 임산부, 어린이처럼 이동에 불편을 느끼는 사람이에요.'},
@@ -2981,7 +2981,7 @@ function hud(){const n=stars.filter(s=>s.got).length;$('h-star').textContent=`�
 
 /* ===== 퀴즈 ===== */
 let qi=0;
-function ask(i){relax();g.v=g.w=0;qi=i;g.mode='quiz';$('hud').inert=true;const q=QUIZ[i];$('q-h').textContent=q.h;$('q-n').textContent=`질문 ${i+1} / 5`;$('q-sit').textContent=q.sit;$('q-q').textContent=q.q;$('q-f').textContent=q.f;$('q-a').value=g.ans[i]||'';$('q-ask').hidden=false;$('q-fact').hidden=true;$('m-quiz').hidden=false;qlen();$('q-a').focus();beep(520,.2)}
+function ask(i){relax();g.v=g.w=0;qi=i;g.mode='quiz';$('hud').inert=true;const q=QUIZ[i];$('q-h').textContent=q.h;$('q-n').textContent=`질문 ${i+1} / 5 · 시간 멈춤`;$('q-sit').textContent=q.sit;$('q-q').textContent=q.q;$('q-f').textContent=q.f;$('q-a').value=g.ans[i]||'';$('q-ask').hidden=false;$('q-fact').hidden=true;$('m-quiz').hidden=false;qlen();$('q-a').focus();beep(520,.2)}
 const len=s=>s.replace(/\s/g,'').length;
 const qlen=()=>{$('q-ok').disabled=len($('q-a').value)<5};
 $('q-a').oninput=()=>{g.ans[qi]=$('q-a').value;qlen();save()};
@@ -3025,7 +3025,7 @@ for(const i of['w-cls','w-num','w-name'])$(i).onkeydown=e=>{if(e.key==='Enter'&&
 
 /* ===== 매 프레임 계산 ===== */
 function step(dt){
- const t0=g.time;if(g.mode==='play'||g.mode==='quiz')g.time+=dt;
+ const t0=g.time;if(g.mode==='play')g.time+=dt; // 질문에 답하는 동안에는 시간이 멈춘다
  if(g.mode!=='play')return;
  if(g.time>=PLAY_LIMIT&&!g.over){g.over=true;if(prog()>=400)fade('시간이 다 되었어요.\n학교에 도착했어요!',()=>finish());
   else fade('시간이 다 되었어요.\n학교 앞으로 가 볼게요.',()=>{Object.assign(g,{x:X0+8.5,z:Z0,th:Math.PI/2,v:0,w:0,stuck:0,mode:'look'});g.y=ground(g.x,g.z);zone();$('hud').hidden=false;$('act').hidden=$('skip').hidden=$('arm').hidden=true;$('goal').textContent=lastGoal='신명중학교 정문이에요';$('toast').classList.remove('show');setTimeout(()=>{if(g.mode==='look')finish()},3800)});return}
@@ -3175,7 +3175,7 @@ function rdStat(){$('r-stat').textContent=`전체 ${SC.length}곳 가운데 ${rd
 function readerStart(who,s){
  if(s){Object.assign(g,{who:s.who,id:s.id,time:s.time,blocks:s.blocks,ans:s.ans,qdone:s.qdone});stars.forEach((q,i)=>q.got=s.stars[i]);Object.assign(rd,s.rd)}
  else{Object.assign(g,{who,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),time:0,blocks:0,ans:['','','','',''],qdone:[0,0,0,0,0],jump:false});stars.forEach(q=>q.got=false);Object.assign(rd,{i:0,arm:4,up:0,stuck:0,last:'',phase:'scene',msg:''})}
- g.mode='read';$('title').hidden=true;$('reader').hidden=false;$('r-say').textContent='';clearInterval(rdT);rdT=setInterval(()=>{if(g.mode==='read'&&!document.hidden)g.time++},1000);
+ g.mode='read';$('title').hidden=true;$('reader').hidden=false;$('r-say').textContent='';clearInterval(rdT);rdT=setInterval(()=>{if(g.mode==='read'&&rd.phase==='scene'&&!document.hidden)g.time++},1000);
  rd.phase==='quiz'?rdQuiz(SC[rd.i].quiz):rd.phase==='fact'?rdFact(SC[rd.i].quiz):rdScene()}
 function rdScene(){const s=SC[rd.i];rd.phase='scene';$('r-quiz').hidden=true;$('r-scene').hidden=false;
  $('r-msg').hidden=!rd.msg;$('r-msg').textContent=rd.msg;$('r-d').replaceChildren(...s.d.map(t=>el('p','',t)));$('r-say').textContent='';rdStat();rdBtns();rdHead(`${rd.i+1}. ${s.h}`);save()}
