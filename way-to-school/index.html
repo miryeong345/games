@@ -129,7 +129,7 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
  <div id="toast" role="status"></div>
  <button id="act" hidden></button>
  <div class="arm" id="arm" hidden>팔 힘<div><i id="armi"></i></div></div>
- <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 이동</span><span><kbd>Space</kbd> 별 줍기·버튼</span><span><kbd>Shift</kbd> 브레이크</span><span><kbd>V</kbd> 시점</span></div>
+ <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 이동</span><span><kbd>Space</kbd> 부르기·전화하기</span><span><kbd>Shift</kbd> 브레이크</span><span><kbd>V</kbd> 시점</span></div>
  <div class="touch"><div id="joy" aria-label="이동 조이스틱"><div id="nub"></div></div><button id="stop">바퀴<br>멈춤</button></div>
 </section>
 <div id="fade"></div>
@@ -2951,9 +2951,9 @@ const missed=()=>g.jump?-1:MISS.findIndex((f,i)=>!got(i)&&f());
 function aim(go,m){
  const fx=-Math.sin(g.th);if(surface()){if(g.x>2&&g.x<=16)return{x:fx>0?17.2:.9,z:-41.1};if(g.x>-145&&g.x<=-136.5)return{x:fx>0?-134.8:-147,z:-129}}
  if(m<0)return go;if(m!==5)go={x:stars[m].x,z:stars[m].z};if(m<2)return go;const p=prog();let b=null;for(const w of BACK)if(w[0]<p-(p<80?.5:3)&&w[0]>SP[m]+4)b=w;return b?{x:b[1],z:b[2]}:go}
+// 별에 닿으면 저절로 줍는다
+function pick(){for(const s of stars)if(!s.got&&s.o.visible&&Math.hypot(s.x-g.x,s.z-g.z)<1.3){s.got=true;s.o.visible=false;beep(880,.12);beep(1320,.25,'sine',.08,.1);const n=stars.filter(s=>s.got).length;toast(n==10?'별 10개를 모두 모았어요! 현관으로 들어가요.':`별을 주웠어요! ${n}/10`,1.8);hud();save()}}
 function action(){
- let best=null,bd=2.2;for(const[i,s]of stars.entries())if(!s.got){const d=Math.hypot(s.x-g.x,s.z-g.z);if(d<bd){bd=d;best={t:'별 줍기',f:()=>{s.got=true;s.o.visible=false;beep(880,.12);beep(1320,.25,'sine',.08,.1);const n=stars.filter(s=>s.got).length;toast(n==10?'별 10개를 모두 모았어요! 현관으로 들어가요.':`별을 주웠어요! ${n}/10`,1.8);hud();save()}}}}
- if(best)return best;
  if(!surface()&&elev.st==='idle'&&Math.hypot(S+11-g.x,-33-g.z)<2.6)return{t:'엘리베이터 부르기',s:'부르기',f:()=>{const m=[0,1].filter(i=>!got(i));if(m.length){toast('아직 역 안에 줍지 않은 별이 있어요.');return}elev={st:'wait1',t:5};toast('엘리베이터를 불렀어요. 다른 층에 있네요. 기다려요…',4.5)}};
  if(surface()&&!porchRamp&&!g.bell&&(p=>Math.hypot(p.x-g.x,p.z-g.z))(SHOP.w(3,3.7))<2)return{t:'도움벨 누르기',s:'벨 누르기',f:()=>{g.bell=4;beep(990,.3);toast('“잠시만요, 경사로 가져다 드릴게요!”',3.8)}};
  if(surface()&&blockCar.st==='park'&&Math.hypot(-1.8-g.x,-50-g.z)<2.6)return{t:'차 주인에게 전화하기',s:'전화하기',f:()=>{blockCar.st='call';blockCar.w=5;beep(700,.3);beep(700,.3,'sine',.08,.5);toast('“아, 죄송해요. 금방 뺄게요!” 차가 나올 때까지 기다려요.',4.6)}};
@@ -3048,6 +3048,7 @@ function step(dt){
   if(d<1e-9){g.x=px;g.z=pz}else{const l=Math.sqrt(d);g.x=qx+dx/l*r;g.z=qz+dz/l*r}
   const nx=dx,nz=dz,into=-(f.x*nx+f.z*nz)*Math.sign(g.v)/(Math.sqrt(d)||1);if(into>.55){if(Math.abs(g.v)>.5&&c.msg)hit=c;g.v*=.4}}
  g.bumpT-=dt;if(hit&&g.bumpT<=0){g.bumpT=2.2;if(!hit.soft){g.blocks++;g.shake=.25}toast(hit.msg);beep(110,.18,'triangle',.2)}
+ pick();
  // 질문 지점
  for(const[on,i,need]of gates)if(!g.qdone[i]&&on()){if(!g.jump&&stars.slice(0,need).some(s=>!s.got)){g.x=px;g.z=pz;g.v=-1;toast('놓친 별이 있어요. 뒤를 살펴봐요.')}else ask(i);return}
  // 엘리베이터
@@ -3066,7 +3067,7 @@ function step(dt){
  const oc=old(g.x,g.z);if(sf&&g.x<X0&&oc[1]<-128.2&&oc[0]>82&&oc[0]<86){if(stars.every(s=>s.got)||g.jump&&got(9))finish();else if(g.bumpT<=0){g.bumpT=3;toast('별을 다 모아야 미션 클리어예요. 빠뜨린 별을 찾아봐요.')}}
  hudTick(t0)}
 function hudTick(t0){
- if(g.tip&&Math.abs(g.v)>.6){g.tip=0;toast(`노란 화살표를 따라가요. 별 가까이에서 ‘${M?'별 줍기':'Space'}’를 눌러요.`,6)}
+ if(g.tip&&Math.abs(g.v)>.6){g.tip=0;toast(`노란 화살표를 따라가요. 별에 닿으면 저절로 주워져요.`,6)}
  act=g.stuck?null:action();const ab=$('act');if(act){if(ab.dataset.t!==act.t||ab.hidden){ab.dataset.t=act.t;ab.innerHTML=M?'':'<kbd>Space</kbd> ';ab.append(M&&act.s||act.t);ab.setAttribute('aria-label',act.t);ab.hidden=false}}else ab.hidden=true;
  $('skip').hidden=!(g.time>SKIP_AT&&!g.jump&&prog()<396);
  for(const q of goals)if(q===g.goal0&&!q.keep&&Math.hypot(q.x-g.x,q.z-g.z)<.5)q.hit=1;
