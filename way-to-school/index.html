@@ -111,10 +111,10 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
 #joy{left:calc(14px + env(safe-area-inset-left));bottom:18px;width:148px;height:148px;border-radius:50%;background:rgba(29,27,34,.5);border:3px solid rgba(255,255,255,.75);display:grid;place-items:center}
 #joy::before,#joy::after{content:"▲";position:absolute;top:6px;color:#fff;font-size:15px;opacity:.85}#joy::after{content:"▼";top:auto;bottom:6px}
 #nub{width:62px;height:62px;border-radius:50%;background:#fff;border-bottom:5px solid var(--line)}
-#hud #stop{right:16px;bottom:22px;width:84px;height:84px;border-radius:50%;padding:0;background:var(--ink);color:#fff;border:3px solid rgba(255,255,255,.75);font-size:17px}
-.m #act{left:auto;right:16px;bottom:124px;transform:none;max-width:210px;min-height:64px;font-size:19px}
+#hud #stop{right:16px;bottom:22px;width:84px;height:84px;border-radius:50%;padding:0;background:var(--ink);color:#fff;border:3px solid rgba(255,255,255,.75);font-size:17px;line-height:1.25}
+.m #act{touch-action:none;user-select:none;-webkit-user-select:none;left:auto;right:16px;bottom:124px;transform:none;max-width:210px;min-height:64px;font-size:19px}
 .m .arm{left:14px;bottom:182px;width:132px}
-.m #toast{top:24%;width:max-content}
+.m #toast{top:114px;width:max-content;font-size:17px;padding:9px 14px}
 @media (max-width:760px){.goal{font-size:15px;width:max-content}.metro{margin:0 4px}.metro b{width:14px;height:14px;border-width:3px}.stars,.clock{font-size:20px}#toast{font-size:17px}.bar{gap:9px}.bar button{padding:4px 8px}}
 @media (max-height:480px){.m .arm{left:178px;bottom:18px}.m #act{bottom:22px;right:116px}.goal{top:60px;padding:4px 12px}.m #toast{top:106px;font-size:16px;padding:7px 14px}.bar{min-height:48px;padding-block:3px}}
 @media (max-width:900px) and (min-width:761px){.keys{display:none}}
@@ -128,9 +128,9 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
  <button id="skip" hidden>학교 정문으로 바로 가기</button>
  <div id="toast" role="status"></div>
  <button id="act" hidden></button>
- <div class="arm" id="arm">팔 힘<div><i id="armi"></i></div></div>
+ <div class="arm" id="arm" hidden>팔 힘<div><i id="armi"></i></div></div>
  <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 이동</span><span><kbd>Space</kbd> 별 줍기·버튼</span><span><kbd>Shift</kbd> 브레이크</span><span><kbd>V</kbd> 시점</span></div>
- <div class="touch"><div id="joy" aria-label="이동 조이스틱"><div id="nub"></div></div><button id="stop">멈춤</button></div>
+ <div class="touch"><div id="joy" aria-label="이동 조이스틱"><div id="nub"></div></div><button id="stop">바퀴<br>멈춤</button></div>
 </section>
 <div id="fade"></div>
 
@@ -2642,7 +2642,7 @@ const arrow=new T.Mesh((()=>{const s=new T.Shape([[0,.42],[.32,0],[.12,.06],[.12
 /* ===== 별 ===== */
 const starGeo=(()=>{const s=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.17:.38;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}const g=new T.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1});g.translate(0,0,-.05);return g})();
 const starMat=new T.MeshLambertMaterial({color:lin('#ffc629'),emissive:lin('#b87800')}),beamMat=new T.MeshBasicMaterial({color:lin('#ffd95e'),transparent:true,opacity:.3,depthWrite:false,side:T.DoubleSide});
-const P=p=>[p.x,p.z],stars=[[S+5.2,-4.2],[S+11,-25],[19.9,-29],[.2,-52.8],P(at(ALLEY,54,-.6)),P(SHOP.w(6.2,0)),P(at(ALLEY,125.5,2.4)),[-146.9,-154.2],[-177,-183.6],[X0-28.4,Z0]].map(([x,z])=>{const o=new T.Group(),m=new T.Mesh(starGeo,starMat);const b=new T.Mesh(new T.CylinderGeometry(.34,.34,2.2,14,1,true),beamMat);b.position.y=.2;o.add(m,b);o.position.set(x,ground(x,z)+.95,z);scene.add(o);return{x,z,o,m,got:false}});
+const P=p=>[p.x,p.z],stars=[[S+5.2,-4.2],[S+11,-25],[18.9,-29.2],[.2,-52.8],P(at(ALLEY,54,-.6)),P(SHOP.w(6.2,0)),P(at(ALLEY,125.5,2.4)),[-146.9,-154.2],[-177,-183.6],[X0-28.4,Z0]].map(([x,z])=>{const o=new T.Group(),m=new T.Mesh(starGeo,starMat);const b=new T.Mesh(new T.CylinderGeometry(.34,.34,2.2,14,1,true),beamMat);b.position.y=.2;o.add(m,b);o.position.set(x,ground(x,z)+.95,z);scene.add(o);return{x,z,o,m,got:false}});
 
 /* ===== 굽은다리역 ===== */
 let elev={st:'idle',t:0},doors=[],crowd=new T.Group(),climbers=[],doorCol,elevSign;
@@ -2727,6 +2727,9 @@ function buildCity(){
   // 승강기 출구
   b.box('#dfe6ea',17,20,2.6,2.9,0,3).box('#5d2f78',16.95,20.05,2.9,3.25,-.05,3.05);for(const x of[17,19.9])for(const z of[0,2.9])b.box('#7b858d',x,x+.1,H,2.6,z,z+.1);b.box('#b9d3dc',17.05,17.1,H,2.6,0,3).box('#b9d3dc',19.9,19.95,H,2.6,0,3).box('#9fb9c2',17.1,19.9,H,2.6,2.85,2.9);wall(16.9,20.1,.2,3.2);wall(16,21,3.2,6);
   shopSign('굽은다리역 · 2번 출구 쪽','#5d2f78',2.9,.33,18.5,3.08,-.07,Math.PI);
+  // 약도와 방향 표지
+  {const m=mapSign();put(m,city,20.1,1.75,-8.6,-.35);b.f=frame(20.1,-8.6,-.35);b.box('#5d2f78',-1.02,1.02,.95,2.95,-.1,-.02);for(const x of[-.9,.82])b.box('#5a6068',x,x+.08,0,1,-.1,-.02);b.f=null;wall(19.1,21,-8.95,-8.2,'학교 가는 길 약도예요.',{soft:true})}
+  b.add(G.cyl,'#5a6068',-2.45,1.6,-55,.05,3.2,.05);put(sign('← 신명중학교',2.3,.55,{bg:'#5d2f78',fg:'#fff'}),city,-1.9,2.9,-54.92);put(sign('신명중학교 →',2.3,.55,{bg:'#5d2f78',fg:'#fff'}),city,-1.9,2.9,-55.08,Math.PI);
   // 길 건너 4번 출구
   b.box('#9aa3ab',-2.5,1.2,2.7,2.95,4,11).box('#b9d3dc',1.1,1.15,.2,2.7,4,11).box('#b9d3dc',-2.5,-2.45,.2,2.7,4,11);for(let i=0;i<6;i++)b.box('#6d6a66',-2.3,1,.0,.16+.001*i,10-i,10.9-i);b.box('#4a4d52',.9,1.5,H,3.6,1.6,1.95);shopSign('4',"#ffc629",.56,.56,1.2,3.2,1.58,Math.PI,'#1d1b22');put(sign('4',.56,.56,{bg:'#ffc629'}),city,1.52,3.2,1.78,Math.PI/2);put(sign('굽은다리역 4번 출구',3.2,.4,{bg:'#5d2f78',fg:'#fff'}),city,1.24,3.2,7.5,Math.PI/2);
   // 서쪽 건물
@@ -2747,7 +2750,7 @@ function buildCity(){
   b.box('#2b2e35',18.75,19.6,H,H+.08,-19.7,-19.1).box('#f7f2e6',18.8,19.55,H+.08,H+1.5,-19.45,-19.35);put(sign('오늘의\n할인',.72,1.3,{bg:'#c8553d',fg:'#fff'}),city,19.17,H+.8,-19.33);wall(18.7,19.65,-19.7,-19.1,'가게 입간판이 인도에 나와 있어요.');
   // 버스정류장
   b.box('#5a6068',16.5,18.1,2.5,2.65,-27.2,-23.6).box('#b9d3dc',18,18.05,.5,2.4,-27.1,-23.7).box('#7e6b58',17.45,17.9,.55,.63,-26.6,-24.2);for(const z of[-27.1,-23.8])b.box('#5a6068',17.95,18.08,H,2.5,z,z+.12);wall(16.4,18.15,-27.2,-23.6,'버스정류장이에요. 옆으로 돌아가요.');
-  [['#d9738a','#444','#1c1c1c','#3d6b8c',19.1,-24.6],['#3d6b8c','#333','#888','',18.9,-26.3]].forEach(a=>{const p=person(a[0],a[1],a[2],a[3]);p.position.set(a[4],H,a[5]);p.rotation.y=Math.PI/2;city.add(p);wall(a[4]-.2,a[4]+.2,a[5]-.2,a[5]+.2,'버스를 기다리는 사람이 있어요. “잠시만요!”',{soft:true})});
+  [['#d9738a','#444','#1c1c1c','#3d6b8c',18.55,-24.6],['#3d6b8c','#333','#888','',18.5,-26.3]].forEach(a=>{const p=person(a[0],a[1],a[2],a[3]);p.position.set(a[4],H,a[5]);p.rotation.y=Math.PI/2;city.add(p);wall(a[4]-.2,a[4]+.2,a[5]-.2,a[5]+.2,'버스를 기다리는 사람이 있어요. “잠시만요!”',{soft:true})});
   // 두 번째 자전거 더미
   for(let i=0;i<6;i++)bike(b,16.75+i*.42,H,-32.8-(i*5%3)*.3,-.3-(i%3)*.25,['#e8b92e','#35b36b'][i%2]);wall(16.2,19.3,-33.9,-32,bk);
   for(const z of[-6.5,-17,-29.5,-37.4]){b.box('#6e5a48',16.3,17.1,H,H+.02,z-.4,z+.4);tree(b,16.7,H,z,1.05);wall(16.5,16.9,z-.2,z+.2,'가로수예요.')}for(const z of[-10,-20,-30,18,28,-62,-74])tree(b,1.3,H,z,1.1);for(const z of[-56,-68,-80])tree(b,16.8,H,z,1.05);
@@ -2848,6 +2851,9 @@ function buildCity(){
   b.box('#dcc7a0',60,110,U-.4,U,-131,-100.6);b.box('#c9b48c',78,90,U,U+.006,-126,-101);
   for(const[a,c]of[[58,81],[87,112]]){b.box('#a8604a',a,c,U-.2,U+1.3,-100.6,-100.3).box('#e6ddcc',a,c,U+1.3,U+1.45,-100.7,-100.2);sw(a,c,-100.7,-100.1)}
   for(const x of[80.4,87]){b.box('#a8604a',x,x+.7,U,U+2.7,-100.8,-100).box('#e6ddcc',x-.08,x+.78,U+2.7,U+2.9,-100.9,-99.9)}
+  b.box('#5a6068',80.55,80.75,U+2.8,U+5.6,-100.5,-100.3).box('#5a6068',87.35,87.55,U+2.8,U+5.6,-100.5,-100.3).box('#5d2f78',80.3,87.8,U+3.95,U+5.65,-100.55,-100.25);sp(sign('신명중학교',7.3,1.55,{bg:'#5d2f78',fg:'#fff'}),84.05,U+4.8,-100.2);
+  for(const x of[76.6,91.4])sp(sign('신명중학교',5.4,1.05,{bg:'#5d2f78',fg:'#fff'}),x,U+.68,-100.22);
+  sp(sign('신명중학교',9.6,1.9,{bg:'#a8604a',fg:'#fff'}),84,U+14.4,-129.82);
   sp(sign('신\n명\n중\n학\n교',.55,2.1,{bg:'#f4efe3'}),80.75,U+1.45,-99.98);sp(sign('신\n명\n중\n학\n교',.55,2.1,{bg:'#f4efe3'}),87.35,U+1.45,-99.98);sw(58,66,-131,-100);sw(102,112,-131,-100);
   for(const x of[66,102])b.box('#7f9f86',x-.05,x+.05,U,U+1.4,-130,-100.6);
   b.box('#e9dcc3',64,104,U,U+14.6,-142,-130).box('#a8604a',64,104,U,U+3.4,-130.02,-129.95).box('#a8604a',79,89,U,U+15.6,-130.4,-129.9).box('#f4efe3',63.8,104.2,U+14.6,U+15,-142,-129.8);
@@ -2875,11 +2881,17 @@ function buildCity(){
  mv(rider(),t=>{const p=at(ALLEY,131-t,3.2-3*Math.min(1,Math.max(0,(t-1)/9)));return[p.x,U,p.z,p.a+Math.PI]},8,3.5,.4,1,9,-4,'오토바이가 골목으로 들어와요!');
  {const f=fr(27.5);mv(car('#e8ecec'),t=>{const p=f.w(-24+t,1.4);return[p.x,0,p.z,f.a-Math.PI/2]},48,5.5,1,2.2,4,-3,'사거리에서 차가 와요!');mv(car('#c8553d'),t=>{const p=f.w(24-t,-1.4);return[p.x,0,p.z,f.a+Math.PI/2]},48,5.5,1,2.2,7,-9,'사거리에서 차가 와요!')}
  // 경사면을 막은 차
- {const m=car('#3a3d44'),p=at(ALLEY,3.3,0);city.add(m);blockCar={m,t:0,st:'park',col:obb(frame(p.x,p.z,p.a),-1.25,1.25,-2.4,2.9,'차가 노란 경사면을 막고 있어요! 차 주인에게 전화해 볼까요?')};placeBlock()}
+ {const m=car('#3a3d44'),p=at(ALLEY,3.3,0);city.add(m);blockCar={m,t:0,st:'park',col:obb(frame(p.x,p.z,p.a),-1.25,1.25,-2.4,2.9,'차가 경사면을 막았어요!')};placeBlock()}
  const w=(s,p,h,bag,pts,k)=>{const o=person(s,p,h,bag);city.add(o);walkers.push({o,pts,t:k,v:1.35})},A=(s,o)=>{const p=at(ALLEY,s,o);return[p.x,p.z]};
  w('#f4f1ea','#3b4663','#2b2024','#c8553d',[A(2,3.1),A(9,3.1)],3);w('#d9738a','#444','#1c1c1c','',[A(35,-.2),A(42,-1)],9);w('#f4f1ea','#3b4663','#3a2a22','#3d6b8c',[A(45,-3),A(57,-3.1)],22);w('#f4f1ea','#3b4663','#1c1c1c','#8d4fb0',[A(91,-3),A(97,-3)],5);w('#f0b03f','#333','#888','',[A(121,-2.8),A(130,-2.8)],2);
  w('#f4f1ea','#3b4663','#4a3426','#f0b03f',[[-147.8,-126],[-147.8,-137]],2);w('#3d6b8c','#333','#888','',[[.8,-20],[.8,-34]],12);w('#f4f1ea','#3b4663','#2b2024','#2f6f73',[[-189,-180],[-211,-180]],8);w('#f4f1ea','#3b4663','#3a2a22','#c8553d',[[-196,-175],[-209,-190]],15);w('#d9738a','#444','#1c1c1c','#2f6f73',[[20.6,-36],[20.6,-46]],1)}
 let B2;
+function mapSign(){const c=document.createElement('canvas');c.width=600;c.height=600;const k=c.getContext('2d'),X=x=>535+(x-18)*1.95,Y=z=>455+z*1.62;k.fillStyle='#fff';k.fillRect(0,0,600,600);k.fillStyle='#5d2f78';k.fillRect(0,0,600,84);k.fillStyle='#fff';k.textAlign='center';k.textBaseline='middle';k.font=`56px ${FONT}`;k.fillText('학교 가는 길',300,46);
+ k.lineCap=k.lineJoin='round';const ln=(P,w,col)=>{k.strokeStyle=col;k.lineWidth=w;k.beginPath();P.forEach(([x,z],i)=>k[i?'lineTo':'moveTo'](X(x),Y(z)));k.stroke()},rt=[[18,0],[18,-41],[0,-41],[-1,-50],...ALLEY.P,[-134,-129],[-147,-129],[-147,-161],...SCH.P,[-181,-180],[-205,-180]];
+ ln([[9,20],[9,-215]],26,'#dcd8e0');ln([[-141,-60],[-141,-215]],20,'#dcd8e0');ln(rt,13,'#8d4fb0');
+ const dot=(x,z,t,dx,dy,col)=>{k.fillStyle=col;k.beginPath();k.arc(X(x),Y(z),15,0,7);k.fill();k.font=`38px ${FONT}`;k.fillStyle='#1d1b22';k.fillText(t,X(x)+dx,Y(z)+dy)};dot(18,0,'현재 위치',-62,48,'#ffc629');dot(-205,-180,'신명중학교',28,-40,'#c8553d');
+ k.font=`30px ${FONT}`;k.fillStyle='#615a69';k.fillText('큰길',X(9)-6,Y(-175));k.fillText('골목',X(-65),Y(-65)+44);k.fillText('큰길',X(-141)+52,Y(-85));
+ const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return new T.Mesh(new T.PlaneGeometry(1.9,1.9),new T.MeshBasicMaterial({map:t}))}
 function lampAt(x,z,d,y){for(const[k,h,c]of[['r',3.42,'#ff4b3e'],['g',2.98,'#3bea84']]){if(!lamps[k]){lamps[k]=new T.MeshBasicMaterial({color:lin(c)});lamps[k].c=lin(c)}put(new T.Mesh(new T.CircleGeometry(.15,16),lamps[k]),city,x+d*.21,y+h,z,d*Math.PI/2)}}
 function apt(b,x,z,f,n,grp){const h=36;b.box('#ece5d6',x-6,x+6,-1,h,z-5,z+5).box('#d8cfbd',x-6.1,x+6.1,h,h+.8,z-5.1,z+5.1).box('#e0c558',x+6,x+6.05,h-7,h-5.6,z-5,z+5);for(let k=0;k<12;k++)b.box('#7d99a4',x+6,x+6.06,1+k*2.7,2.4+k*2.7,z-4.4,z-.8).box('#7d99a4',x+6,x+6.06,1+k*2.7,2.4+k*2.7,z+.8,z+4.4).box('#cfc6b4',x+6,x+6.3,.5+k*2.7,.95+k*2.7,z-4.6,z+4.6);const p=f.w(x+6.1,z);put(sign(n,3,1.5,{bg:'#ece5d6',fg:'#6c675e'}),grp,p.x,f.y+h-3,p.z,f.a+Math.PI/2)}
 function placeBlock(){const p=at(ALLEY,3.3+blockCar.t,blockCar.t>18?(blockCar.t-18)*.3:0);blockCar.m.position.set(p.x,0,p.z);blockCar.m.rotation.y=p.a;blockCar.m.visible=blockCar.t<27}
@@ -2927,20 +2939,28 @@ const gates=[[()=>prog()>3,0,2],[()=>prog()>134,1,4],[()=>prog()>166,2,5],[()=>p
 /* ===== 저장/이어하기 ===== */
 const save=()=>{if(g.who)store.set(K+'save',{who:g.who,id:g.id,x:g.x,z:g.z,th:g.th,time:g.time,blocks:g.blocks,ans:g.ans,qdone:g.qdone,stars:stars.map(s=>s.got),ramp:porchRamp,rd:A?{...rd}:null,blk:!!blockCar&&blockCar.st!=='park',first:g.first,at:Date.now()})};
 function setRamp(v){porchRamp=v;rampObj.visible=v;rampCol.on=!v}
-function reset(){goals.forEach(q=>q.hit=0);Object.assign(g,{x:S-2,z:4.6,th:0,v:0,w:0,arm:1,time:0,blocks:0,ans:['','','','',''],qdone:[0,0,0,0,0],over:false,left:0});stars.forEach(s=>{s.got=false;s.o.visible=true});setRamp(false);setBlock(false);Object.assign(g,{stuck:0,jump:false,bell:0,tired:false,roughSaid:0,slopeSaid:0,tiredSaid:0,redSaid:0,qTmp:0});elev={st:'idle',t:0};doorCol.on=true;crowd.visible=false}
+function reset(){goals.forEach(q=>q.hit=0);Object.assign(g,{x:S-2,z:4.6,th:0,v:0,w:0,arm:1,time:0,blocks:0,ans:['','','','',''],qdone:[0,0,0,0,0],over:false,left:0});stars.forEach(s=>{s.got=false;s.o.visible=true});setRamp(false);setBlock(false);Object.assign(g,{stuck:0,jump:false,bell:0,tired:false,roughSaid:0,slopeSaid:0,tiredSaid:0,redSaid:0,look:0,missSaid:[],tip:0});elev={st:'idle',t:0};doorCol.on=true;crowd.visible=false}
 function enter(){$('title').hidden=true;$('hud').hidden=false;g.mode='play';g.y=ground(g.x,g.z);zone();hud();document.activeElement?.blur();window.focus()}
-function begin(who){reset();g.who=who;g.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);enter();toast(M?'왼쪽 아래 조이스틱을 밀어 출발해요.':'휠체어 바퀴를 굴려 출발해요. ↑ 키를 눌러요.',4);save()}
+function begin(who){reset();g.who=who;g.id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);enter();g.tip=1;toast(M?'왼쪽 아래 조이스틱을 밀어 출발해요.':'휠체어 바퀴를 굴려 출발해요. ↑ 키를 눌러요.',60);save()}
 
 /* ===== 행동 버튼 ===== */
+/* 놓친 별: 별마다 '지나쳤다'고 볼 위치. 돌아가는 길도 화살표로 이어 준다 */
+const MISS=[()=>!surface()&&g.z<-8,()=>!surface()&&g.z<-29,...[32.6,108,158,186.5,229,334,391].map(p=>()=>prog()>p)],SP=[0,0,29,76,154,181,225.5,330,378],
+BACK=[[33.05,20.35,-31.6],[34.8,20.3,-35.4],[41,17.2,-41.1],[70.5,.9,-41.1],[75,-.5,-49.8],...[...Array(18)].map((_,i)=>{const p=at(ALLEY,4+i*8);return[104+i*8,p.x,p.z]}),[256,-133.9,-106],[263,-133.85,-112],[272,-133.85,-121.5],[279,-134.8,-129],[305,-146.6,-129],[337.5,-147,-161.5],...[8,20].map(k=>{const p=at(SCH,k,2.7);return[350+k*.97,p.x,p.z]}),[383,-181.5,-180]];
+const missed=()=>g.jump?-1:MISS.findIndex((f,i)=>!got(i)&&f());
+function aim(go,m){
+ const fx=-Math.sin(g.th);if(surface()){if(g.x>2&&g.x<=16)return{x:fx>0?17.2:.9,z:-41.1};if(g.x>-145&&g.x<=-136.5)return{x:fx>0?-134.8:-147,z:-129}}
+ if(m<0)return go;if(m!==5)go={x:stars[m].x,z:stars[m].z};if(m<2)return go;const p=prog();let b=null;for(const w of BACK)if(w[0]<p-(p<80?.5:3)&&w[0]>SP[m]+4)b=w;return b?{x:b[1],z:b[2]}:go}
 function action(){
- let best=null,bd=1.75;for(const[i,s]of stars.entries())if(!s.got){const d=Math.hypot(s.x-g.x,s.z-g.z);if(d<bd){bd=d;best={t:'별 줍기',f:()=>{s.got=true;s.o.visible=false;beep(880,.12);beep(1320,.25,'sine',.08,.1);const n=stars.filter(s=>s.got).length;toast(n==10?'별 10개를 모두 모았어요! 현관으로 들어가요.':`별을 주웠어요! ${n}/10`,1.8);hud();save()}}}}
+ let best=null,bd=2.2;for(const[i,s]of stars.entries())if(!s.got){const d=Math.hypot(s.x-g.x,s.z-g.z);if(d<bd){bd=d;best={t:'별 줍기',f:()=>{s.got=true;s.o.visible=false;beep(880,.12);beep(1320,.25,'sine',.08,.1);const n=stars.filter(s=>s.got).length;toast(n==10?'별 10개를 모두 모았어요! 현관으로 들어가요.':`별을 주웠어요! ${n}/10`,1.8);hud();save()}}}}
  if(best)return best;
- if(!surface()&&elev.st==='idle'&&Math.hypot(S+11-g.x,-33-g.z)<2.6)return{t:'엘리베이터 부르기',f:()=>{const m=[0,1].filter(i=>!got(i));if(m.length){toast('아직 역 안에 줍지 않은 별이 있어요.');return}elev={st:'wait1',t:5};toast('엘리베이터를 불렀어요. 다른 층에 있네요. 기다려요…',4.5)}};
- if(surface()&&!porchRamp&&!g.bell&&(p=>Math.hypot(p.x-g.x,p.z-g.z))(SHOP.w(3,3.7))<2)return{t:'도움벨 누르기',f:()=>{g.bell=4;beep(990,.3);toast('“잠시만요, 경사로 가져다 드릴게요!”',3.8)}};
- if(surface()&&blockCar.st==='park'&&Math.hypot(-1.8-g.x,-50-g.z)<2.6)return{t:'차 주인에게 전화하기',f:()=>{blockCar.st='call';blockCar.w=5;beep(700,.3);beep(700,.3,'sine',.08,.5);toast('“아, 죄송해요. 금방 뺄게요!” 차가 나올 때까지 기다려요.',4.6)}};
+ if(!surface()&&elev.st==='idle'&&Math.hypot(S+11-g.x,-33-g.z)<2.6)return{t:'엘리베이터 부르기',s:'부르기',f:()=>{const m=[0,1].filter(i=>!got(i));if(m.length){toast('아직 역 안에 줍지 않은 별이 있어요.');return}elev={st:'wait1',t:5};toast('엘리베이터를 불렀어요. 다른 층에 있네요. 기다려요…',4.5)}};
+ if(surface()&&!porchRamp&&!g.bell&&(p=>Math.hypot(p.x-g.x,p.z-g.z))(SHOP.w(3,3.7))<2)return{t:'도움벨 누르기',s:'벨 누르기',f:()=>{g.bell=4;beep(990,.3);toast('“잠시만요, 경사로 가져다 드릴게요!”',3.8)}};
+ if(surface()&&blockCar.st==='park'&&Math.hypot(-1.8-g.x,-50-g.z)<2.6)return{t:'차 주인에게 전화하기',s:'전화하기',f:()=>{blockCar.st='call';blockCar.w=5;beep(700,.3);beep(700,.3,'sine',.08,.5);toast('“아, 죄송해요. 금방 뺄게요!” 차가 나올 때까지 기다려요.',4.6)}};
  return null}
 let act=null;const doAct=()=>{if(g.mode==='play'&&act){act.f();act=null}};
-$('act').onclick=e=>{doAct();e.currentTarget.blur()};
+const press=(b,f)=>{let t=-1e9;b.onpointerdown=e=>{if(e.button)return;e.preventDefault();t=performance.now();f()};b.onclick=()=>{if(performance.now()-t>900)f();b.blur()}};
+press($('act'),doAct);
 
 /* ===== 키보드와 터치 ===== */
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'brake',ShiftRight:'brake'};
@@ -2967,7 +2987,7 @@ const qlen=()=>{$('q-ok').disabled=len($('q-a').value)<5};
 $('q-a').oninput=()=>{g.ans[qi]=$('q-a').value;qlen();save()};
 $('q-ok').onclick=()=>{g.ans[qi]=$('q-a').value.trim();g.qdone[qi]=1;save();hud();$('q-ask').hidden=true;$('q-fact').hidden=false;$('q-next').focus()};
 $('q-next').onclick=()=>{$('m-quiz').hidden=true;$('hud').inert=false;g.mode='play';window.focus();document.activeElement?.blur()};
-$('skip').onclick=e=>{e.target.blur();toTheGate()};
+press($('skip'),()=>{if(g.mode==='play')toTheGate()});
 function toTheGate(){fade('학교 정문으로 이동해요',()=>{g.x=X0+1.5;g.z=Z0;g.th=Math.PI/2;g.v=0;g.stuck=0;g.jump=true;g.qdone=g.qdone.map((v,i)=>i<4?1:v);stars.forEach((s,i)=>{if(i<9&&!s.got)s.o.visible=false});g.mode='play';zone();hud()})}
 
 /* ===== 끝 ===== */
@@ -3007,8 +3027,9 @@ for(const i of['w-cls','w-num','w-name'])$(i).onkeydown=e=>{if(e.key==='Enter'&&
 function step(dt){
  const t0=g.time;if(g.mode==='play'||g.mode==='quiz')g.time+=dt;
  if(g.mode!=='play')return;
- if(g.time>=PLAY_LIMIT&&!g.over){g.over=true;fade('시간이 다 되었어요.\n학교에 도착했어요!',()=>{g.x=X0-20;g.z=Z0;g.th=Math.PI/2;finish()});return}
- const sf=surface(),inA=sf&&g.x<=-2.8&&g.x>-131.2,A=inA?proj(ALLEY,g.x,g.z):null,slope=inA&&A.s>44&&A.s<64,rough=sf&&g.x>-148.5&&g.x<-145&&g.z<-138.6&&g.z>-150.9,road=sf&&(g.x>2&&g.x<16||g.x>-145&&g.x<-136.5);
+ if(g.time>=PLAY_LIMIT&&!g.over){g.over=true;if(prog()>=400)fade('시간이 다 되었어요.\n학교에 도착했어요!',()=>finish());
+  else fade('시간이 다 되었어요.\n학교 앞으로 가 볼게요.',()=>{Object.assign(g,{x:X0+8.5,z:Z0,th:Math.PI/2,v:0,w:0,stuck:0,mode:'look'});g.y=ground(g.x,g.z);zone();$('hud').hidden=false;$('act').hidden=$('skip').hidden=$('arm').hidden=true;$('goal').textContent=lastGoal='신명중학교 정문이에요';$('toast').classList.remove('show');setTimeout(()=>{if(g.mode==='look')finish()},3800)});return}
+ const sf=surface(),inA=sf&&g.x<=-2.8&&g.x>-131.2,A=inA?proj(ALLEY,g.x,g.z):null,slope=inA&&A.s>44&&A.s<64,rough=sf&&g.x>-148.5&&g.x<-145&&g.z<-138.6&&g.z>-150.9,road=sf&&(g.x>2&&g.x<16||g.x>-145&&g.x<-136.5);g.slope=slope;
  if(stuck(A))return hudTick(t0);
  const f=V(-Math.sin(g.th),0,-Math.cos(g.th)),sd=slope?at(ALLEY,A.s).a:0,up=slope?Math.cos(g.th-sd):0; // +면 오르막 방향
  let max=3.5,acc=4.2;if(rough)max=1.5;if(road)max=2.7;
@@ -3039,20 +3060,21 @@ function step(dt){
  if(blockCar.st==='call'&&(blockCar.w-=dt)<=0){blockCar.st='go';blockCar.col.on=false;toast('차가 비켜 줬어요. 골목으로 들어가요!',2.5)}
  if(g.bell>0){g.bell-=dt;if(g.bell<=0){g.bell=0;setRamp(true);toast('경사로가 생겼어요!',2)}}
  if(rough&&Math.abs(g.v)>.4){g.shake=Math.max(g.shake,.09);if(!g.roughSaid){g.roughSaid=1;toast('깨진 보도블록이에요. 바퀴가 덜컹거려요.')}}
- if(slope&&!g.slopeSaid){g.slopeSaid=1;toast('오르막이에요. 팔이 지치면 '+(M?'멈춤 버튼으로':'Shift로')+' 쉬어요. 손을 놓으면 뒤로 밀려요!',4.5)}
- if(slope&&g.tired&&!g.tiredSaid){g.tiredSaid=1;toast('팔에 힘이 다 빠졌어요. '+(M?'멈춤 버튼을':'Shift를')+' 누르고 쉬어요.')}
+ if(slope&&!g.slopeSaid){g.slopeSaid=1;toast(`오르막이에요. 지치면 ‘${M?'바퀴 멈춤':'Shift'}’${M?'을':'를'} 누르고 쉬어요.`,4.5)}
+ if(slope&&g.tired&&!g.tiredSaid){g.tiredSaid=1;toast('팔에 힘이 다 빠졌어요. '+(M?'‘바퀴 멈춤’을':'Shift를')+' 누르고 쉬어요.')}
  if(road&&!green&&!g.redSaid){g.redSaid=1;toast('건너는 중에 빨간불로 바뀌었어요! 차들이 기다려 줘요.',3)}
  const oc=old(g.x,g.z);if(sf&&g.x<X0&&oc[1]<-128.2&&oc[0]>82&&oc[0]<86){if(stars.every(s=>s.got)||g.jump&&got(9))finish();else if(g.bumpT<=0){g.bumpT=3;toast('별을 다 모아야 미션 클리어예요. 빠뜨린 별을 찾아봐요.')}}
  hudTick(t0)}
 function hudTick(t0){
- act=g.stuck?null:action();const ab=$('act');if(act){if(ab.dataset.t!==act.t||ab.hidden){ab.dataset.t=act.t;ab.innerHTML=M?'':'<kbd>Space</kbd> ';ab.append(act.t);ab.hidden=false}}else ab.hidden=true;
+ if(g.tip&&Math.abs(g.v)>.6){g.tip=0;toast(`노란 화살표를 따라가요. 별 가까이에서 ‘${M?'별 줍기':'Space'}’를 눌러요.`,6)}
+ act=g.stuck?null:action();const ab=$('act');if(act){if(ab.dataset.t!==act.t||ab.hidden){ab.dataset.t=act.t;ab.innerHTML=M?'':'<kbd>Space</kbd> ';ab.append(M&&act.s||act.t);ab.setAttribute('aria-label',act.t);ab.hidden=false}}else ab.hidden=true;
  $('skip').hidden=!(g.time>SKIP_AT&&!g.jump&&prog()<396);
- for(const q of goals)if(q===g.goal&&!q.keep&&Math.hypot(q.x-g.x,q.z-g.z)<.5)q.hit=1;
+ for(const q of goals)if(q===g.goal0&&!q.keep&&Math.hypot(q.x-g.x,q.z-g.z)<.5)q.hit=1;
  for(const q of goals){if(q.hit)continue;if(q.done())q.hit=1;else if(!(g.jump&&!q.end))break}
- const go=goals.find((q,i)=>!q.hit&&!q.done()&&!(g.jump&&!q.end)),L=PLAY_LIMIT-g.time;g.goal=go;
- let txt=go.t;const wt=surface()&&(g.x>16&&g.x<18.6&&g.z<-38.8||g.x>-136.5&&g.x<-134&&g.z<-126.5),on=surface()&&(g.x>2&&g.x<=16||g.x>-145&&g.x<=-136.5);if(wt||on)txt=green?`초록불 ${Math.ceil(signalT)}초! 길을 건너요`:wt?`빨간불이에요. ${Math.ceil(signalT)}초 기다려요`:'빨간불로 바뀌었어요. 서둘러요!';if(g.stuck)txt=(M?'조이스틱을 왼쪽·오른쪽으로 번갈아 흔들어요!':'←와 →를 번갈아 눌러 빠져나와요!')+` (${g.stuck}번)`;
- txt=txt.replace('@로',M?'멈춤 버튼으로':'Shift로');if(txt!==lastGoal)$('goal').textContent=lastGoal=txt;
- $('h-time').textContent=mmss(L);$('h-time').classList.toggle('low',L<60);$('armi').style.width=g.arm*100+'%';$('arm').classList.toggle('tired',!!g.tired);
+ const go=goals.find((q,i)=>!q.hit&&!q.done()&&!(g.jump&&!q.end)),L=PLAY_LIMIT-g.time;const ms=missed();g.goal=aim(go,ms);g.goal0=go;
+ let txt=go.t;if(ms>=0){txt='놓친 별이 뒤에 있어요. 돌아가서 주워요';if(!g.missSaid[ms]){g.missSaid[ms]=1;toast('놓친 별이 뒤에 있어요!',3);beep(300,.2)}}const wt=surface()&&(g.x>16&&g.x<18.6&&g.z<-38.8||g.x>-136.5&&g.x<-134&&g.z<-126.5),on=surface()&&(g.x>2&&g.x<=16||g.x>-145&&g.x<=-136.5);const wb=ms===2&&surface()&&g.x>-.6&&g.x<=2&&g.z>-43.5;if(on||wb||wt&&ms<0)txt=green?`초록불 ${Math.ceil(signalT)}초! 길을 건너요`:wt||wb?`빨간불이에요. ${Math.ceil(signalT)}초 기다려요`:'빨간불로 바뀌었어요. 서둘러요!';if(g.stuck)txt=(M?'조이스틱을 왼쪽·오른쪽으로 번갈아 흔들어요!':'←와 →를 번갈아 눌러 빠져나와요!')+` (${g.stuck}번)`;
+ txt=txt.replace('@로',M?'‘바퀴 멈춤’으로':'Shift로');if(txt!==lastGoal)$('goal').textContent=lastGoal=txt;
+ $('h-time').textContent=mmss(L);$('h-time').classList.toggle('low',L<60);$('arm').hidden=!g.slope;$('armi').style.width=g.arm*100+'%';$('arm').classList.toggle('tired',!!g.tired);
  if(Math.floor(g.time/5)>Math.floor(t0/5))save()}
 /* 배수구에 바퀴가 빠지는 순간 */
 function stuck(A){
@@ -3084,9 +3106,9 @@ function world(dt,t){
  g.shake=Math.max(0,g.shake-dt*.7);const sh=g.shake?(Math.random()-.5)*g.shake:0;let tx,ty,tz,lx,ly,lz;
  if(g.mode==='title'){const P=innerWidth<=760&&innerHeight>innerWidth;tx=(P?17.2:16.6)+Math.sin(t*.25)*(P?.15:.25);ty=P?2.1:1.3;tz=P?-14.4:-10.1;lx=P?18.7:g.x+(innerWidth>760?1.5:0);ly=P?-3.3:1.05;lz=g.z;avatar.visible=true;me.visible=true}
  else if(g.first){me.visible=false;tx=g.x+fx*.05;ty=g.y+1.2;tz=g.z+fz*.05;lx=g.x+fx*5;ly=ty-.35+pitch*4;lz=g.z+fz*5}
- else{me.visible=true;let D=3.7;for(let d=.7;d<=3.7;d+=.3){const X=g.x-fx*d,Z=g.z-fz*d;if(cols.some(c=>{if(!c.tall||!c.on)return false;const[p,q]=c.f?c.f.l(X,Z):[X,Z];return p>c.x0-.25&&p<c.x1+.25&&q>c.z0-.25&&q<c.z1+.25})){D=Math.max(1.1,d-.3);break}}camD+=(D-camD)*Math.min(1,dt*(D<camD?12:3));tx=g.x-fx*camD;tz=g.z-fz*camD;ty=Math.max(ground(tx,tz),g.y)+2.15+(3.7-camD)*.12;lx=g.x+fx*2.4;ly=g.y+.95;lz=g.z+fz*2.4}
+ else{me.visible=true;let D=3.7;for(let d=.7;d<=3.7;d+=.3){const X=g.x-fx*d,Z=g.z-fz*d;if(cols.some(c=>{if(!c.tall||!c.on)return false;const[p,q]=c.f?c.f.l(X,Z):[X,Z];return p>c.x0-.25&&p<c.x1+.25&&q>c.z0-.25&&q<c.z1+.25})){D=Math.max(1.1,d-.3);break}}camD+=(D-camD)*Math.min(1,dt*(D<camD?12:3));tx=g.x-fx*camD;tz=g.z-fz*camD;ty=Math.max(ground(tx,tz),g.y)+2.15+(3.7-camD)*.12;lx=g.x+fx*2.4;ly=g.y+.95+(surface()&&g.x>X0-2&&fx<-.7?(g.mode==='look'?1.5:1.1)*Math.min(1,Math.max(0,(-171-g.x)/4)):0);lz=g.z+fz*2.4}
  const kk=g.first||g.snap?1:Math.min(1,dt*9);cam.position.lerp(V(tx,ty+sh,tz),cam.position.distanceTo(V(tx,ty,tz))>12?1:kk);look.lerp(V(lx,ly+sh,lz),look.distanceTo(V(lx,ly,lz))>12?1:kk);cam.lookAt(look);
- arrowBox.visible=g.mode==='play'&&!!g.goal;if(arrowBox.visible){const k=g.first?.5:Math.min(1,.35+camD/5.7);arrowBox.scale.setScalar(k);arrowBox.position.set(g.x+(g.first?fx*2:0),g.y+(g.first?1.72:1.95)+Math.sin(t*4)*.04,g.z+(g.first?fz*2:0));arrowBox.rotation.set(.85,g.th,0);arrow.rotation.y=Math.atan2(-(g.goal.x-g.x),-(g.goal.z-g.z))-g.th}
+ arrowBox.visible=g.mode==='play'&&!!g.goal;if(arrowBox.visible){const k=g.first?.5:Math.min(1,.35+camD/5.7);arrowBox.scale.setScalar(k);const ga=Math.atan2(-(g.goal.x-g.x),-(g.goal.z-g.z)),of=.75;arrowBox.position.set(g.x+(g.first?fx*2:-Math.sin(ga)*of),g.y+(g.first?1.72:1.95)+Math.sin(t*4)*.04,g.z+(g.first?fz*2:-Math.cos(ga)*of));arrowBox.rotation.set(.85,g.th,0);arrow.rotation.y=Math.atan2(-(g.goal.x-g.x),-(g.goal.z-g.z))-g.th}
  sun.position.set(g.x-16,g.y+30,g.z+12);sun.target.position.set(g.x,g.y,g.z)}
 let camD=3.7;const look=V(0,1,-8);
 let last=0,acc=0,frames=0,low=0;
@@ -3186,7 +3208,7 @@ function init3D(){return made||(made=R?(async()=>{
  buildUnder();buildCity();ready=true;$('view').style.visibility='';if(g.mode==='title'){pose();offer()}startBtn();
  if(location.hash==='#test')window.__t={movers,blockCar,prog,at,ALLEY,g,key,stars,goals,cols,step,world,render:()=>R.render(scene,cam),info:()=>R.info.render,elev:()=>elev,doAct,ask,get act(){return act},ground,zone};else requestAnimationFrame(loop);
 })():0)}
-const FT='굽은다리역신명중학교넓은개찰구나가는곳엘리베이터반대쪽입니다분식문구점약국세탁소꽃집서점빵집오늘의메뉴떡볶이하루편의점가간갈감강개거건검것게겼경계고골곳공과관교구국굽권금기길김까꽃끝나난남내너넘노농높놓는늘니다단달담대더도돌동되된두드든들등따뚝띠라란람럭레려로록류른를리린림막만말맞먼면명모목무문물미민밀바밥방배버번벚베벨벽병보볼봇부분불붙블빠빨빵뽑뿌사산색서선세소수스승시식신실심쌓쓰아안앞애약양어없에엘여역영옆예오올옮와왼요용움원월위유으은을의이인임입있자작잠장재전점정제졌좁좌주줄중지직진짐집째쪽쯤차창찾체초출충치칠커퀴크큰킥킨탁태터턱토통퉁트특틈파판편표품피하학한할해행향헬현호화회횡휠도움벨경사로';
+const FT='굽은다리역신명중학교넓은개찰구나가는곳엘리베이터반대쪽입니다분식문구점약국세탁소꽃집서점빵집오늘의메뉴떡볶이하루편의점가간갈감강개거건검것게겼경계고골곳공과관교구국굽권금기길김까꽃끝나난남내너넘노농높놓는늘니다단달담대더도돌동되된두드든들등따뚝띠라란람럭레려로록류른를리린림막만말맞먼면명모목무문물미민밀바밥방배버번벚베벨벽병보볼봇부분불붙블빠빨빵뽑뿌사산색서선세소수스승시식신실심쌓쓰아안앞애약양어없에엘여역영옆예오올옮와왼요용움원월위유으은을의이인임입있자작잠장재전점정제졌좁좌주줄중지직진짐집째쪽쯤차창찾체초출충치칠커퀴크큰킥킨탁태터턱토통퉁트특틈파판편표품피하학한할해행향헬현호화회횡휠도움벨경사로←→';
 // 보내지 못한 답이 남아 있으면 조용히 다시 보낸다
  const p=store.get(K+'pending');if(p&&API)call({action:'submit',rec:p}).then(r=>{if(r&&r.ok){store.del(K+'pending');store.del(K+'save');offer()}}).catch(()=>{});
 {const v=location.hash==='#read'?'r':store.get(K+'mode');setMode(v==='pc'||v==='m'||location.hash==='#read'?v:matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches?'m':'pc')}
