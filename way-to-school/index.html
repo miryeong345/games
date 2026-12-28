@@ -100,10 +100,14 @@ h1:focus,h2:focus,#e-r:focus{outline:none}
 #toast{width:max-content}#toast.show{opacity:1}
 #act{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);background:var(--star);color:#231a00;font-size:20px;min-height:56px;display:flex;align-items:center;gap:12px;box-shadow:0 5px 0 #b98700}
 kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);border-radius:5px;padding:6px 9px;border-bottom:3px solid #aaa}
-.arm{position:absolute;left:16px;bottom:16px;width:190px;background:rgba(29,27,34,.86);color:#fff;border-radius:8px;padding:8px 12px 12px;font-weight:600;font-size:14px}
-.arm div{height:10px;background:#5b5563;border-radius:5px;margin-top:5px;overflow:hidden}
+.arm{position:absolute;left:50%;top:124px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));background:var(--ink);color:#fff;border:4px solid var(--star);border-radius:12px;padding:9px 16px 14px;font-weight:800;font-size:18px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.arm p{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.arm b{font:400 28px/1.1 var(--head)}
+.arm div{height:26px;background:#5b5563;border:2px solid #fff;border-radius:13px;margin-top:7px;overflow:hidden}
 .arm i{display:block;height:100%;width:100%;background:#7fd18b}
-.arm.tired i{background:#ff8b72}
+.arm.lv1 i{background:#ffc629}.arm.lv2 i{background:#ff7a5c}
+.arm.lv2{border-color:#ff7a5c;animation:armlow .7s ease-in-out infinite alternate}.arm.lv2 #armt{color:#ffb3a1}
+@keyframes armlow{to{box-shadow:0 0 0 7px rgba(255,122,92,.6)}}
+#hud.slope #toast{top:236px}
 .keys{position:absolute;right:16px;bottom:16px;background:rgba(29,27,34,.86);color:#fff;border-radius:8px;padding:10px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;max-width:600px}
 #skip{position:absolute;left:50%;top:122px;transform:translateX(-50%);background:var(--line);color:#fff}
 .m .keys,html:not(.m) .touch{display:none}
@@ -113,10 +117,10 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
 #nub{width:62px;height:62px;border-radius:50%;background:#fff;border-bottom:5px solid var(--line)}
 #hud #stop{right:16px;bottom:22px;width:84px;height:84px;border-radius:50%;padding:0;background:var(--ink);color:#fff;border:3px solid rgba(255,255,255,.75);font-size:17px;line-height:1.25}
 .m #act{touch-action:none;user-select:none;-webkit-user-select:none;left:auto;right:16px;bottom:124px;transform:none;max-width:210px;min-height:64px;font-size:19px}
-.m .arm{left:14px;bottom:182px;width:132px}
+.m .arm{top:112px}.m #hud.slope #toast{top:222px}
 .m #toast{top:114px;width:max-content;font-size:17px;padding:9px 14px}
 @media (max-width:760px){.goal{font-size:15px;width:max-content}.metro{margin:0 4px}.metro b{width:14px;height:14px;border-width:3px}.stars,.clock{font-size:20px}#toast{font-size:17px}.bar{gap:9px}.bar button{padding:4px 8px}}
-@media (max-height:480px){.m .arm{left:178px;bottom:18px}.m #act{bottom:22px;right:116px}.goal{top:60px;padding:4px 12px}.m #toast{top:106px;font-size:16px;padding:7px 14px}.bar{min-height:48px;padding-block:3px}}
+@media (max-height:480px){.arm,.m .arm{top:102px;padding:5px 14px 8px}.arm div{height:18px;margin-top:4px}.arm b{font-size:22px}#hud.slope #toast,.m #hud.slope #toast{top:178px}.m #act{bottom:22px;right:116px}.goal{top:60px;padding:4px 12px}.m #toast{top:106px;font-size:16px;padding:7px 14px}.bar{min-height:48px;padding-block:3px}}
 @media (max-width:900px) and (min-width:761px){.keys{display:none}}
 .lk{display:grid;gap:8px;justify-items:start;padding:14px 0;border-top:1px solid #ded5e4}.lk a{color:var(--deep)}.lk img{width:180px;height:180px;image-rendering:pixelated}
 #fade{position:fixed;inset:0;background:#17151b;color:#fff;display:grid;place-items:center;font:400 30px/1.4 var(--head);text-align:center;opacity:0;pointer-events:none;transition:opacity .5s;padding:20px}
@@ -128,7 +132,7 @@ kbd{font:800 14px/1 "Gothic A1",sans-serif;background:#fff;color:var(--ink);bord
  <button id="skip" hidden>학교 정문으로 바로 가기</button>
  <div id="toast" role="status"></div>
  <button id="act" hidden></button>
- <div class="arm" id="arm" hidden>팔 힘<div><i id="armi"></i></div></div>
+ <div class="arm" id="arm" hidden><p><b>팔 힘</b><span id="armt"></span></p><div><i id="armi"></i></div></div>
  <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> 이동</span><span><kbd>Space</kbd> 부르기·전화하기</span><span><kbd>Shift</kbd> 브레이크</span><span><kbd>V</kbd> 시점</span></div>
  <div class="touch"><div id="joy" aria-label="이동 조이스틱"><div id="nub"></div></div><button id="stop">바퀴<br>멈춤</button></div>
 </section>
@@ -3028,7 +3032,7 @@ function step(dt){
  const t0=g.time;if(g.mode==='play')g.time+=dt; // 질문에 답하는 동안에는 시간이 멈춘다
  if(g.mode!=='play')return;
  if(g.time>=PLAY_LIMIT&&!g.over){g.over=true;if(prog()>=400)fade('시간이 다 되었어요.\n학교에 도착했어요!',()=>finish());
-  else fade('시간이 다 되었어요.\n학교 앞으로 가 볼게요.',()=>{Object.assign(g,{x:X0+8.5,z:Z0,th:Math.PI/2,v:0,w:0,stuck:0,mode:'look'});g.y=ground(g.x,g.z);zone();$('hud').hidden=false;$('act').hidden=$('skip').hidden=$('arm').hidden=true;$('goal').textContent=lastGoal='신명중학교 정문이에요';$('toast').classList.remove('show');setTimeout(()=>{if(g.mode==='look')finish()},3800)});return}
+  else fade('시간이 다 되었어요.\n학교 앞으로 가 볼게요.',()=>{Object.assign(g,{x:X0+8.5,z:Z0,th:Math.PI/2,v:0,w:0,stuck:0,mode:'look'});g.y=ground(g.x,g.z);zone();$('hud').hidden=false;$('hud').classList.remove('slope');$('act').hidden=$('skip').hidden=$('arm').hidden=true;$('goal').textContent=lastGoal='신명중학교 정문이에요';$('toast').classList.remove('show');setTimeout(()=>{if(g.mode==='look')finish()},3800)});return}
  const sf=surface(),inA=sf&&g.x<=-2.8&&g.x>-131.2,A=inA?proj(ALLEY,g.x,g.z):null,slope=inA&&A.s>44&&A.s<64,rough=sf&&g.x>-148.5&&g.x<-145&&g.z<-138.6&&g.z>-150.9,road=sf&&(g.x>2&&g.x<16||g.x>-145&&g.x<-136.5);g.slope=slope;
  if(stuck(A))return hudTick(t0);
  const f=V(-Math.sin(g.th),0,-Math.cos(g.th)),sd=slope?at(ALLEY,A.s).a:0,up=slope?Math.cos(g.th-sd):0; // +면 오르막 방향
@@ -3075,7 +3079,7 @@ function hudTick(t0){
  const go=goals.find((q,i)=>!q.hit&&!q.done()&&!(g.jump&&!q.end)),L=PLAY_LIMIT-g.time;const ms=missed();g.goal=aim(go,ms);g.goal0=go;
  let txt=go.t;if(ms>=0){txt='놓친 별이 뒤에 있어요. 돌아가서 주워요';if(!g.missSaid[ms]){g.missSaid[ms]=1;toast('놓친 별이 뒤에 있어요!',3);beep(300,.2)}}const wt=surface()&&(g.x>16&&g.x<18.6&&g.z<-38.8||g.x>-136.5&&g.x<-134&&g.z<-126.5),on=surface()&&(g.x>2&&g.x<=16||g.x>-145&&g.x<=-136.5);const wb=ms===2&&surface()&&g.x>-.6&&g.x<=2&&g.z>-43.5;if(on||wb||wt&&ms<0)txt=green?`초록불 ${Math.ceil(signalT)}초! 길을 건너요`:wt||wb?`빨간불이에요. ${Math.ceil(signalT)}초 기다려요`:'빨간불로 바뀌었어요. 서둘러요!';if(g.stuck)txt=(M?'조이스틱을 왼쪽·오른쪽으로 번갈아 흔들어요!':'←와 →를 번갈아 눌러 빠져나와요!')+` (${g.stuck}번)`;
  txt=txt.replace('@로',M?'‘바퀴 멈춤’으로':'Shift로');if(txt!==lastGoal)$('goal').textContent=lastGoal=txt;
- $('h-time').textContent=mmss(L);$('h-time').classList.toggle('low',L<60);$('arm').hidden=!g.slope;$('armi').style.width=g.arm*100+'%';$('arm').classList.toggle('tired',!!g.tired);
+ $('h-time').textContent=mmss(L);$('h-time').classList.toggle('low',L<60);$('arm').hidden=!g.slope;$('hud').classList.toggle('slope',!!g.slope);if(g.slope){const lv=g.tired||g.arm<.22?2:g.arm<.55?1:0,t=key.brake&&g.arm<1?'쉬는 중…':['충분해요','지치고 있어요','쉬어야 해요!'][lv];$('armi').style.width=g.arm*100+'%';$('arm').className='arm lv'+lv;if($('armt').textContent!==t)$('armt').textContent=t}
  if(Math.floor(g.time/5)>Math.floor(t0/5))save()}
 /* 배수구에 바퀴가 빠지는 순간 */
 function stuck(A){
